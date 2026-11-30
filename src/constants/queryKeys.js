@@ -306,9 +306,10 @@ export const QUERY_KEYS = {
 
   TICKETING: {
     ALL:           () => ['ticketing'],
-    LIST:          (partyId) => ['ticketing', 'list', partyId ?? 'store'],
+    LIST:          (partyId, range) => ['ticketing', 'list', partyId ?? 'store', range?.from ?? '', range?.to ?? ''],
     DETAIL:        (ticketNumber) => ['ticketing', 'detail', ticketNumber],
     NOTIFICATIONS: () => ['ticketing', 'notifications'],
+    SUMMARY:       (range) => ['ticketing', 'summary', range?.from ?? '', range?.to ?? ''],
   },
 
   VOC: {
