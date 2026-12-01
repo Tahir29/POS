@@ -115,6 +115,9 @@ export const QUERY_KEYS = {
   BUYERS: {
     LIST:    (companyId) => ['buyers', 'list', companyId],
     HISTORY: (customerId) => ['buyers', 'history', customerId],
+    CALLS:        (companyId) => ['buyers', 'calls', companyId],
+    CALL_HISTORY: (companyId, customerId) => ['buyers', 'calls', companyId, 'history', customerId],
+    FOLLOW_UPS:   (companyId) => ['buyers', 'follow-ups', companyId],
   },
 
   ORDERS: {
