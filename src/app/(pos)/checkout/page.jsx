@@ -8,6 +8,7 @@ import ConfirmDialog    from '@/components/shared/ConfirmDialog';
 import CheckoutCustomerSummary  from '@/components/features/checkout/CheckoutCustomerSummary';
 import CheckoutPanCapture       from '@/components/features/checkout/CheckoutPanCapture';
 import DiscountSection          from '@/components/features/checkout/DiscountSection';
+import SpecialInstructionsSection from '@/components/features/checkout/SpecialInstructionsSection';
 import CheckoutPaymentSection   from '@/components/features/checkout/CheckoutPaymentSection';
 import CheckoutTrustStrip       from '@/components/features/checkout/CheckoutTrustStrip';
 import SalesPersonSelect        from '@/components/features/checkout/SalesPersonSelect';
@@ -85,6 +86,7 @@ function CheckoutScreen() {
   const salesPersonName = salesPersons.find((p) => p.employee_id === salesPersonId)?.employee_name ?? null;
   const [panNumber, setPanNumber]     = useState(null);
   const [panDocument, setPanDocument] = useState(null);
+  const [specialInstructions, setSpecialInstructions] = useState('');
   const [isBackConfirmOpen, setIsBackConfirmOpen] = useState(false);
   const [isPaymentConfirmOpen, setIsPaymentConfirmOpen] = useState(false);
 
@@ -214,12 +216,12 @@ function CheckoutScreen() {
         ? await placeInvoice({
             paymentModes: payments, salesPersonId, salesPersonName,
             pricedLineItems: invoice.lineItems, promotionDetails: invoice.promotionDetails,
-            panNumber,
+            panNumber, specialInstructions,
           })
         : await placeOrder({
             paymentModes: payments, salesPersonId, salesPersonName,
             pricedLineItems: order.lineItems, promotionDetails: order.promotionDetails,
-            panNumber,
+            panNumber, specialInstructions,
           });
 
       dispatch(setCheckoutInProgress(false));
@@ -287,6 +289,13 @@ function CheckoutScreen() {
             />
           </section>
           <DiscountSection />
+          {!isPricing && documentType !== 'reserve' && hasDoc && (
+            <SpecialInstructionsSection
+              value={specialInstructions}
+              onChange={setSpecialInstructions}
+              disabled={isSubmitting}
+            />
+          )}
         </div>
         <div className="flex flex-col gap-5 w-full lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-12.5rem)] lg:overflow-y-auto">
           <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
