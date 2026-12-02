@@ -8,7 +8,7 @@ import ConfirmDialog    from '@/components/shared/ConfirmDialog';
 import CheckoutCustomerSummary  from '@/components/features/checkout/CheckoutCustomerSummary';
 import CheckoutPanCapture       from '@/components/features/checkout/CheckoutPanCapture';
 import DiscountSection          from '@/components/features/checkout/DiscountSection';
-import SpecialInstructionsSection from '@/components/features/checkout/SpecialInstructionsSection';
+import SpecialInstructionsSection, { isoDay } from '@/components/features/checkout/SpecialInstructionsSection';
 import CheckoutPaymentSection   from '@/components/features/checkout/CheckoutPaymentSection';
 import CheckoutTrustStrip       from '@/components/features/checkout/CheckoutTrustStrip';
 import SalesPersonSelect        from '@/components/features/checkout/SalesPersonSelect';
@@ -87,6 +87,23 @@ function CheckoutScreen() {
   const [panNumber, setPanNumber]     = useState(null);
   const [panDocument, setPanDocument] = useState(null);
   const [specialInstructions, setSpecialInstructions] = useState('');
+  // Expected delivery (Order only). OrnaVerse fills each order line's
+  // delivery_date itself when none is sent, so the date is only sent when the
+  // consultant actually changes it. The default shown is the priced lines' own
+  // delivery_date when SetSalesItems returns one, else OrnaVerse's observed
+  // default (document date + ORDER_DEFAULT_DELIVERY_DAYS).
+  const [deliveryDateOverride, setDeliveryDateOverride] = useState(null);
+  const defaultDeliveryDate = useMemo(() => {
+    const fromLines = order?.lineItems?.find((l) => l.delivery_date)?.delivery_date;
+    if (fromLines) return String(fromLines).slice(0, 10);
+    const d = new Date();
+    d.setDate(d.getDate() + APP_CONFIG.ORDER_DEFAULT_DELIVERY_DAYS);
+    return isoDay(d);
+  }, [order]);
+  const deliveryDate = deliveryDateOverride || defaultDeliveryDate;
+  const changedDeliveryDate = deliveryDateOverride && deliveryDateOverride !== defaultDeliveryDate
+    ? deliveryDateOverride
+    : null;
   const [isBackConfirmOpen, setIsBackConfirmOpen] = useState(false);
   const [isPaymentConfirmOpen, setIsPaymentConfirmOpen] = useState(false);
 
@@ -222,6 +239,7 @@ function CheckoutScreen() {
             paymentModes: payments, salesPersonId, salesPersonName,
             pricedLineItems: order.lineItems, promotionDetails: order.promotionDetails,
             panNumber, specialInstructions,
+            deliveryDate: changedDeliveryDate,
           });
 
       dispatch(setCheckoutInProgress(false));
@@ -293,6 +311,10 @@ function CheckoutScreen() {
             <SpecialInstructionsSection
               value={specialInstructions}
               onChange={setSpecialInstructions}
+              showDeliveryDate={documentType === 'order'}
+              deliveryDate={deliveryDate}
+              onDeliveryDateChange={setDeliveryDateOverride}
+              isDeliveryDateDefault={!changedDeliveryDate}
               disabled={isSubmitting}
             />
           )}

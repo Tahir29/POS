@@ -112,12 +112,13 @@ export function useCreateOrder() {
      *   promotionDetails?: object[],  // its invoice_promotions rows
      *   narration?:    string,
      *   specialInstructions?: string, // saved on every order line (OrderItemsRow.special_instructions)
+     *   deliveryDate?: string|null,   // YYYY-MM-DD; only when changed from OrnaVerse's default (OrderItemsRow.delivery_date)
      * }} params
      */
     mutationFn: async ({
       paymentModes, salesPersonId, pricedLineItems,
       promotionDetails: promotionDetailsArg, narration, panNumber,
-      specialInstructions,
+      specialInstructions, deliveryDate,
     }) => {
       if (!headerConfig.isReady) {
         if (headerConfig.isError) headerConfig.refetch();
@@ -179,6 +180,11 @@ export function useCreateOrder() {
       const instructions = specialInstructions?.trim();
       if (instructions) {
         lineItems = lineItems.map((row) => ({ ...row, special_instructions: instructions }));
+      }
+      // Same per-line shape for the expected delivery date. Left unset when the
+      // consultant kept the default, so OrnaVerse applies its own.
+      if (deliveryDate) {
+        lineItems = lineItems.map((row) => ({ ...row, delivery_date: `${deliveryDate}T00:00:00` }));
       }
 
       const entity = buildOrderEntity({
