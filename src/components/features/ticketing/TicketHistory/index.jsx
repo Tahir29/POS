@@ -299,6 +299,67 @@ function OrderSummary({ summary }) {
   );
 }
 
+const REQUEST_SPEC_KEYS = ['category', 'karat', 'metal', 'size', 'gold_weight', 'budget', 'requirement_notes', 'description'];
+
+/**
+ * The request as it was first raised: the current request with every later "Request updated" edit undone
+ * (those entries keep each field's previous value), and without images added by those edits.
+ */
+function originalRequests(requests, history) {
+  return requests.map((req) => {
+    const specs = { ...(req.specs ?? {}) };
+    const added = new Set();
+    for (const h of [...history].reverse()) {
+      if (h.action !== 'request_updated' || (h.item_id ?? null) !== (req.item_id ?? null)) continue;
+      const c = h.changes ?? {};
+      for (const key of REQUEST_SPEC_KEYS) {
+        if (c[key] && typeof c[key] === 'object' && 'from' in c[key]) specs[key] = c[key].from;
+      }
+      (c.reference_images_added ?? []).forEach((name) => added.add(name));
+    }
+    return { ...req, specs, images: (req.images ?? []).filter((f) => !added.has(f.file_name)) };
+  });
+}
+
+function RequestSummary({ request, showItemId }) {
+  const sp = request.specs ?? {};
+  const metal = [sp.karat, sp.metal].filter((v) => !isBlank(v)).join(' ');
+  const facts = [
+    ['Category', sp.category],
+    ['Metal', metal],
+    ['Size', sp.size],
+    ['Metal weight', isBlank(sp.gold_weight) ? null : `${sp.gold_weight} g`],
+    ['Budget', isBlank(sp.budget) ? null : formatAmountOrDash(sp.budget)],
+  ].filter(([, v]) => !isBlank(v));
+  return (
+    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-muted/30 p-2.5 text-xs">
+      <p className="font-medium text-foreground">
+        {showItemId && request.item_id ? `${request.item_id} · ` : ''}Request raised
+      </p>
+      {facts.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {facts.map(([label, value]) => (
+            <span key={label} className="rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px]">
+              <span className="text-muted-foreground">{label}: </span><span className="font-medium text-foreground">{value}</span>
+            </span>
+          ))}
+        </div>
+      )}
+      {!isBlank(sp.requirement_notes) && (
+        <p className="text-foreground"><span className="text-muted-foreground">Requirement: </span><ClampedText text={sp.requirement_notes} /></p>
+      )}
+      {!isBlank(sp.description) && (
+        <p className="text-foreground"><span className="text-muted-foreground">Description / offer: </span><ClampedText text={sp.description} /></p>
+      )}
+      {request.images?.length > 0 && (
+        <div className="flex flex-wrap gap-2 pt-0.5">
+          {request.images.map((file) => <TicketFileThumb key={file.id ?? file.url} file={file} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ClampedText({ text }) {
   const [open, setOpen] = useState(false);
   const long = String(text).length > 160;
@@ -345,7 +406,7 @@ function ChangeTable({ rows }) {
   );
 }
 
-function HistoryEntry({ entry, labels, showItemIds, requirementTexts }) {
+function HistoryEntry({ entry, labels, showItemIds, requirementTexts, raised = [] }) {
   const style = ACTION_STYLE[entry.action] ?? {};
   const actor = actorOf(entry);
   const tone = style.tone ?? actor.team;
@@ -385,6 +446,8 @@ function HistoryEntry({ entry, labels, showItemIds, requirementTexts }) {
             <span className="font-medium text-foreground/70">Status: </span>{transition}
           </p>
         )}
+
+        {raised.map((req) => <RequestSummary key={req.item_id ?? 'request'} request={req} showItemId={showItemIds} />)}
 
         {facts.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -458,9 +521,21 @@ const PAGE_SIZE = 8;
  *   Card: React.ComponentType,         // the page's own card shell
  *   showItemIds?: boolean,             // multi-product tickets tag entries with their product id
  *   requirementTexts?: string[],       // the customer requirement(s), so notes that only repeat them are collapsed
+ *   requests?: { item_id: string|null, specs: object, images?: object[] }[], // current request per product, shown as raised on "Ticket created" / "Product added"
  * }} props
  */
-export default function TicketHistory({ history = [], labels, Card, showItemIds = false, requirementTexts = [] }) {
+export default function TicketHistory({ history = [], labels, Card, showItemIds = false, requirementTexts = [], requests = [] }) {
+  const raisedRequests = useMemo(() => originalRequests(requests, history), [requests, history]);
+  const addedLater = useMemo(
+    () => new Set(history.filter((h) => h.action === 'item_added' && h.item_id).map((h) => h.item_id)),
+    [history],
+  );
+  const firstCreated = useMemo(() => history.find((h) => h.action === 'ticket_created'), [history]);
+  const raisedFor = (entry) => {
+    if (entry === firstCreated) return raisedRequests.filter((r) => !r.item_id || !addedLater.has(r.item_id));
+    if (entry.action === 'item_added') return raisedRequests.filter((r) => r.item_id === entry.item_id);
+    return [];
+  };
   const [showTimings, setShowTimings] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
@@ -509,6 +584,7 @@ export default function TicketHistory({ history = [], labels, Card, showItemIds 
                     labels={labels}
                     showItemIds={showItemIds}
                     requirementTexts={requirementTexts}
+                    raised={raisedFor(entry)}
                   />
                 )))}
               </ol>

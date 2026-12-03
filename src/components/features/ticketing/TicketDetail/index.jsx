@@ -935,7 +935,7 @@ export default function TicketDetail({ ticket, partyId }) {
           </StepCard>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 [scrollbar-width:thin]">
           <Card title="Customer">
             <InfoGrid
               columns="sm:grid-cols-2 lg:grid-cols-1"
@@ -970,6 +970,7 @@ export default function TicketDetail({ ticket, partyId }) {
             history={ticket.history ?? []}
             labels={ACTION_LABELS}
             Card={Card}
+            requests={[{ item_id: null, specs: requested, images: ticket.reference_images ?? [] }]}
             requirementTexts={[requested.requirement_notes, requested.description]}
           />
         </div>

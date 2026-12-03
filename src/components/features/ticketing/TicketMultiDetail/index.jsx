@@ -837,7 +837,7 @@ export default function TicketMultiDetail({ ticket, partyId }) {
           ))}
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 [scrollbar-width:thin]">
           <Card title="Customer">
             <InfoGrid
               columns="sm:grid-cols-2 lg:grid-cols-1"
@@ -881,6 +881,7 @@ export default function TicketMultiDetail({ ticket, partyId }) {
             history={ticket.history ?? []}
             labels={MULTI_ACTION_LABELS}
             Card={Card}
+            requests={items.map((item) => ({ item_id: item.item_id, specs: item.requested_specs, images: item.reference_images ?? [] }))}
             showItemIds
             requirementTexts={items.flatMap((item) => [item.requested_specs?.requirement_notes, item.requested_specs?.description])}
           />
