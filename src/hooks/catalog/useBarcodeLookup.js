@@ -28,13 +28,10 @@ export function useBarcodeLookup({ storeId, partyId: partyIdOverride = null }) {
       if (skuMatch?.item_id) {
         tracker.track(EVENTS.BARCODE_SCANNED, { code: trimmed, itemId: skuMatch.item_id });
         createItemEnquiry({
-          itemId:          skuMatch.item_id,
-          itemAttributeId: skuMatch.item_attribute_id,
-          companyId:       skuMatch.company_id ?? storeId,
-          itemLineNo:      skuMatch.item_line_no,
-          sku:             skuMatch.sku,
+          row:         skuMatch,
+          companyId:   skuMatch.company_id ?? storeId,
+          scannedCode: trimmed,
           partyId,
-          image:           skuMatch.image,
         }).catch((err) => {
           console.warn('[BarcodeScanner] item enquiry log failed (non-blocking)', { sku: trimmed, err });
         });

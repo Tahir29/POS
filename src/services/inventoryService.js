@@ -156,22 +156,32 @@ export const getStockPieceBySku = async ({ sku, companyId }) => {
  * Callers should fire this best-effort and never let its failure block or
  * fail the scan itself.
  *
- * @param {{ itemId: number, itemAttributeId: number, companyId: number,
- *   itemLineNo: number, sku: string, partyId?: number|null, image?: string }} params
+ * Payload re-checked on LIVE 2026-12-09 against OV's `recordEstimationScan`: it also sends the piece's
+ * pieces/weights, item_size_id and `request_source` ("stock" for the scan bar), with the sku upper-cased.
+ *
+ * @param {{ row: object, companyId: number, scannedCode?: string, partyId?: number|null }} params
+ *   row — the StockJournal/List row the scan resolved to
  * @returns {Promise<import('axios').AxiosResponse>}
  */
-export const createItemEnquiry = ({
-  itemId, itemAttributeId, companyId, itemLineNo, sku, partyId = null, image,
-}) =>
+export const createItemEnquiry = ({ row, companyId, scannedCode = '', partyId = null }) =>
   axiosInstance.post(API.INVENTORY.ITEM_ENQUIRIES_CREATE, {
     Entity: {
-      item_id:           itemId,
-      item_attribute_id: itemAttributeId,
+      item_id:           row.item_id,
+      item_attribute_id: row.item_attribute_id,
       date:              new Date().toUTCString(),
       company_id:        companyId,
-      item_line_no:      itemLineNo,
-      sku,
       ...(partyId != null && { party_id: partyId }),
-      image:             image ?? '',
+      item_line_no:      row.item_line_no,
+      sku:               scannedCode.trim().toUpperCase() || row.sku,
+      image:             row.image,
+      pieces:           row.pieces,
+      weight:            row.weight,
+      net_weight:        row.net_weight,
+      diamond_pieces:    row.diamond_pieces,
+      diamond_weight:    row.diamond_weight,
+      stone_pieces:      row.stone_pieces,
+      stone_weight:      row.stone_weight,
+      item_size_id:      row.item_size_id,
+      request_source:    'stock',
     },
   });
