@@ -22,6 +22,7 @@ import {
   Target,
   PhoneCall,
   Workflow,
+  ListChecks,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
@@ -44,6 +45,7 @@ export const NAV_ITEMS = [
   { label: 'Walk-ins',     href: '/walkins',      icon: Footprints      },
   { label: 'Buyers',       href: '/buyers',       icon: UserCheck       },
   { label: 'Non-Buyers',   href: '/non-buyers',   icon: UserX           },
+  { label: 'HQ Follow-ups', href: '/hq-follow-ups', icon: ListChecks    },
   { label: 'Voice of Lucira', href: '/voc',     icon: MessageSquareHeart },
   { label: 'Frejun Calls', href: '/frejun',       icon: PhoneCall       },
   { label: 'Reports',      href: '/reports',      icon: BarChart3       },

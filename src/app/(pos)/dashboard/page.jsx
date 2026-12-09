@@ -15,6 +15,9 @@ import SchemeRemindersCard  from '@/components/features/dashboard/SchemeReminder
 import LapsedBuyersCard     from '@/components/features/dashboard/LapsedBuyersCard';
 import NonBuyersCard        from '@/components/features/dashboard/NonBuyersCard';
 import VocTodayCard         from '@/components/features/dashboard/VocTodayCard';
+import Announcements        from '@/components/features/dashboard/Announcements';
+import StoreTargetsCard     from '@/components/features/dashboard/StoreTargetsCard';
+import HqFollowUpsCard      from '@/components/features/dashboard/HqFollowUpsCard';
 import InlineLoader         from '@/components/shared/InlineLoader';
 import ErrorState           from '@/components/shared/ErrorState';
 import {
@@ -85,6 +88,10 @@ function DashboardScreen() {
             description="Today's revenue, orders, and activity counts couldn't be fetched. Quick actions below still work normally."
             onRetry={refetch}
           />
+          {/* Targets come from the POS's own database, so they still show when OrnaVerse fails. */}
+          <div className="mt-6">
+            <StoreTargetsCard />
+          </div>
           <div className="mt-6">
             <QuickActionGrid />
           </div>
@@ -142,6 +149,9 @@ function DashboardScreen() {
           />
         </div>
 
+        {/* Store targets from head office (hidden when none are set). Store-level even when a JC is picked. */}
+        <StoreTargetsCard />
+
         {/* ── ROW 2: Recent orders + Quick actions ──────────────────── */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="lg:col-span-2">
@@ -174,6 +184,7 @@ function DashboardScreen() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <HqFollowUpsCard />
           <VocTodayCard jcId={jcId} />
           <LapsedBuyersCard />
           <NonBuyersCard />
@@ -197,8 +208,12 @@ function DashboardScreen() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<InlineLoader className="py-16" label="Loading dashboard…" />}>
-      <DashboardScreen />
-    </Suspense>
+    <>
+      {/* Outside the Suspense and DashboardScreen's error state: admin announcements show even if the dashboard data fails. */}
+      <Announcements />
+      <Suspense fallback={<InlineLoader className="py-16" label="Loading dashboard…" />}>
+        <DashboardScreen />
+      </Suspense>
+    </>
   );
 }
