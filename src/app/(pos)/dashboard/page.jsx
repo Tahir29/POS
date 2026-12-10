@@ -83,6 +83,8 @@ function DashboardScreen() {
       <>
         <MetalRatesTicker />
         <div className="max-w-[1600px] mx-auto w-full px-4 py-4 md:px-6">
+          {/* Admin announcements show even when the dashboard data fails. */}
+          <Announcements className="mb-6" />
           <ErrorState
             title="Couldn't load today's activity."
             description="Today's revenue, orders, and activity counts couldn't be fetched. Quick actions below still work normally."
@@ -120,13 +122,20 @@ function DashboardScreen() {
 
       <div className="flex flex-col gap-6 max-w-[1600px] mx-auto w-full px-4 py-4 md:px-6">
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+        {/* Top row: head-office announcements (left, hidden when there are none) beside the JC filter (right).
+            Stacks on small screens; with no announcement the filter stays on the right as before. */}
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3 md:flex-row md:items-start">
+            <Announcements className="min-w-0 md:flex-1" />
+            <div className="flex sm:justify-end md:ml-auto md:shrink-0">
+              <JcFilter storeId={activeStoreId} value={jcId} onChange={setJcId} documentJcs={[...schemeJcs, ...jcOptions]} />
+            </div>
+          </div>
           {jcId != null && (
-            <p className="text-xs text-muted-foreground sm:mr-auto">
+            <p className="text-xs text-muted-foreground sm:text-right">
               Showing this jewelry consultant&rsquo;s sales, orders, schemes and feedback. Returns, exchanges and URD aren&rsquo;t tracked per consultant.
             </p>
           )}
-          <JcFilter storeId={activeStoreId} value={jcId} onChange={setJcId} documentJcs={[...schemeJcs, ...jcOptions]} />
         </div>
 
         {/* ── ROW 1: KPI cards ───────────────────────────────────── */}
@@ -208,12 +217,8 @@ function DashboardScreen() {
 
 export default function DashboardPage() {
   return (
-    <>
-      {/* Outside the Suspense and DashboardScreen's error state: admin announcements show even if the dashboard data fails. */}
-      <Announcements />
-      <Suspense fallback={<InlineLoader className="py-16" label="Loading dashboard…" />}>
-        <DashboardScreen />
-      </Suspense>
-    </>
+    <Suspense fallback={<InlineLoader className="py-16" label="Loading dashboard…" />}>
+      <DashboardScreen />
+    </Suspense>
   );
 }

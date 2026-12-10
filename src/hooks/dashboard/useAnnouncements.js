@@ -34,11 +34,12 @@ export function useAnnouncements() {
   });
 }
 
-export async function markAnnouncementSeen({ id, revision }) {
+/** action: 'shown' when the pop-up appears, 'acknowledged' when they press "Got it". */
+export async function markAnnouncementSeen({ id, revision }, action = 'acknowledged') {
   const res = await fetch('/api/announcements/seen', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, revision }),
+    body: JSON.stringify({ id, revision, action }),
   });
   if (!res.ok) throw new Error(`Mark seen failed (${res.status})`);
 }
