@@ -110,23 +110,6 @@ async function waitForRunningSync(env, companyId) {
  * that, today's full pass or a flagged top-up runs in the background when due. onChanged runs after a
  * background run that changed anything.
  */
-/** After the response: today's full pass if due, else a flagged top-up; both claim the shared slot first. */
-function syncAfterResponse(session, companyId, slot, isDueToday, onChanged) {
-  after(async () => {
-    try {
-      let result = null;
-      if (isDueToday && await claimFullPass(session, companyId)) {
-        result = await runVisitSync(session, companyId, { full: true });
-      } else if (slot?.watermarkAt && await claimTopUp(session, companyId)) {
-        result = await runVisitSync(session, companyId, { full: false, sinceDay: daysBefore(slot.watermarkAt, OVERLAP_DAYS) });
-      }
-      if (result?.changed) onChanged?.();
-    } catch (err) {
-      console.error('[nonBuyers/visitSync] background sync failed', companyId, err?.message);
-    }
-  });
-}
-
 export async function loadStoreVisits(session, companyId, fromDate = '', { onChanged } = {}) {
   const slot = await readSyncSlot(slotId(session.env, companyId));
   const isDueToday = !slot?.lastFullAt || new Date(slot.lastFullAt) < startOfTodayIst();
@@ -136,7 +119,19 @@ export async function loadStoreVisits(session, companyId, fromDate = '', { onCha
     if (claimed) await runVisitSync(session, companyId, { full: true });
     else await waitForRunningSync(session.env, companyId);
   } else if (isDueToday || slot.dirty) {
-    syncAfterResponse(session, companyId, slot, isDueToday, onChanged);
+    after(async () => {
+      try {
+        let result = null;
+        if (isDueToday && await claimFullPass(session, companyId)) {
+          result = await runVisitSync(session, companyId, { full: true });
+        } else if (await claimTopUp(session, companyId)) {
+          result = await runVisitSync(session, companyId, { full: false, sinceDay: daysBefore(slot.watermarkAt, OVERLAP_DAYS) });
+        }
+        if (result?.changed) onChanged?.();
+      } catch (err) {
+        console.error('[nonBuyers/visitSync] background sync failed', companyId, err?.message);
+      }
+    });
   }
   return listStoreVisits(session.env, companyId, fromDate ? daysBefore(`${fromDate}T00:00:00Z`, 1) : '');
 }
@@ -145,11 +140,25 @@ export async function loadStoreVisits(session, companyId, fromDate = '', { onCha
  * Keeps a store's walk-in copy fresh WITHOUT waiting on OrnaVerse (store targets on the dashboard): the same
  * daily full pass / flagged top-up as loadStoreVisits, always after the response, through the same slot and
  * background limit. A store never synced before gets its first full pass in the background too.
+ * Only called for stores that have targets (lib/targets/progress.js); loadStoreVisits above is unchanged.
  * @returns {Promise<{ ready: boolean, syncedAt: Date|null }>} ready: the copy has completed a pass
  */
 export async function refreshStoreVisits(session, companyId) {
   const slot = await readSyncSlot(slotId(session.env, companyId));
   const isDueToday = !slot?.lastFullAt || new Date(slot.lastFullAt) < startOfTodayIst();
-  if (!slot?.watermarkAt || isDueToday || slot.dirty) syncAfterResponse(session, companyId, slot, isDueToday);
+  if (slot?.watermarkAt && !isDueToday && !slot.dirty) {
+    return { ready: true, syncedAt: slot.watermarkAt };
+  }
+  after(async () => {
+    try {
+      if (isDueToday && await claimFullPass(session, companyId)) {
+        await runVisitSync(session, companyId, { full: true });
+      } else if (slot?.watermarkAt && await claimTopUp(session, companyId)) {
+        await runVisitSync(session, companyId, { full: false, sinceDay: daysBefore(slot.watermarkAt, OVERLAP_DAYS) });
+      }
+    } catch (err) {
+      console.error('[nonBuyers/visitSync] background refresh failed', companyId, err?.message);
+    }
+  });
   return { ready: !!slot?.watermarkAt, syncedAt: slot?.watermarkAt ?? null };
 }

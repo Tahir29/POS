@@ -28,6 +28,21 @@ export function useHqFollowUps() {
   });
 }
 
+/**
+ * Whether head office has sent this store any open list — for the sidebar, which shows "HQ Follow-ups" only then.
+ * Never fetches by itself (enabled: false): it reads what the dashboard's follow-ups card already loaded, so the
+ * sidebar adds no request on any page.
+ */
+export function useHasHqFollowUps() {
+  const storeId = useSelector(selectActiveStoreId);
+  const { data } = useQuery({
+    queryKey: hqFollowUpsKey(storeId),
+    queryFn: () => request('/api/hq-follow-ups'),
+    enabled: false,
+  });
+  return (data?.lists?.length ?? 0) > 0;
+}
+
 /** This store line's recent FreJun calls to one follow-up customer — only while the log sheet is open. */
 export function useHqFollowUpCalls(itemId) {
   return useQuery({

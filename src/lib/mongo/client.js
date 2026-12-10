@@ -13,10 +13,13 @@ import { MongoClient } from 'mongodb';
 // up behind each other and the whole POS stalls. 8 s to find a server and
 // 10 s to open a connection is ample for a healthy cluster. No per-query
 // limit here: background syncs and reports legitimately run longer.
-export const MONGO_CLIENT_OPTIONS = {
-  serverSelectionTimeoutMS: 8000,
-  connectTimeoutMS: 10000,
-};
+//
+// OFF unless MONGO_FAST_FAIL=1 is set in the server's environment: without it the
+// client is created exactly as before (driver defaults, failed connect cached).
+export const MONGO_FAST_FAIL = process.env.MONGO_FAST_FAIL === '1';
+export const MONGO_CLIENT_OPTIONS = MONGO_FAST_FAIL
+  ? { serverSelectionTimeoutMS: 8000, connectTimeoutMS: 10000 }
+  : undefined;
 
 let cachedClientPromise = globalThis._mongoClientPromise;
 
@@ -33,7 +36,7 @@ export async function getDb() {
     // A failed first connect (an Atlas blip at startup) must not be cached for
     // the life of the process — every later request would fail until a restart.
     // Forget it so the next request connects again.
-    attempt.catch(() => {
+    if (MONGO_FAST_FAIL) attempt.catch(() => {
       if (cachedClientPromise === attempt) cachedClientPromise = null;
       if (globalThis._mongoClientPromise === attempt) globalThis._mongoClientPromise = null;
       client.close().catch(() => {});

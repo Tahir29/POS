@@ -1,7 +1,7 @@
 import { MongoClient } from 'mongodb';
-import { MONGO_CLIENT_OPTIONS } from './client';
+import { MONGO_CLIENT_OPTIONS, MONGO_FAST_FAIL } from './client';
 
-// Same fail-fast options and failed-connect handling as client.js: the website
+// Same fail-fast options and failed-connect handling as client.js (only with MONGO_FAST_FAIL=1): the website
 // cluster is separate, and a slow website database must never hold up billing.
 let cachedClientPromise = globalThis._websiteMongoClientPromise;
 
@@ -15,7 +15,7 @@ export async function getWebsiteDb() {
     const attempt = client.connect();
     cachedClientPromise = attempt;
     globalThis._websiteMongoClientPromise = attempt;
-    attempt.catch(() => {
+    if (MONGO_FAST_FAIL) attempt.catch(() => {
       if (cachedClientPromise === attempt) cachedClientPromise = null;
       if (globalThis._websiteMongoClientPromise === attempt) globalThis._websiteMongoClientPromise = null;
       client.close().catch(() => {});
