@@ -30,6 +30,7 @@ export const NAV_ITEMS = [
   { label: 'Catalog',      href: '/catalog',      icon: ShoppingBag     },
   { label: 'Cart',         href: '/cart',         icon: ShoppingCart    },
   { label: 'Orders',       href: '/orders',       icon: ClipboardList   },
+  // { label: 'Order Fulfilment', href: '/fulfilment', icon: PackageCheck },
   { label: 'Invoices',     href: '/invoices',     icon: FileText        },
   // { label: 'Reservations', href: '/reservations', icon: Bookmark        },
   { label: 'Transactions', href: '/transactions', icon: ArrowLeftRight  },
