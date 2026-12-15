@@ -233,11 +233,12 @@ const ticketOrderNumbers = (ticket) => [...new Set([ticket.order_number, ticket.
 export async function getWorkflowStatusForTicket(ticket) {
   if (workflowOnPostgres()) {
     // The live panel lists a ticket's order under the OrnaVerse order it placed ("#PN1-RPO-…").
+    // Tickets with no OrnaVerse order yet only have the old copy's "#ORD-<ticket>" entry: kept as before.
     const posDoc = ticket.pos_order?.document_no;
     const d = posDoc ? (await workflowDocsByDocumentNos([posDoc])).get(posDoc) : null;
-    return d
-      ? { order_number: d.orderNumber ?? null, current_step: d.currentStep ?? null, status: d.status ?? null, updated_at: d.updatedAt ?? null }
-      : null;
+    if (d) {
+      return { order_number: d.orderNumber ?? null, current_step: d.currentStep ?? null, status: d.status ?? null, updated_at: d.updatedAt ?? null };
+    }
   }
   const col = (await getWebsiteDb()).collection(COLLECTION);
   const projection = { orderNumber: 1, currentStep: 1, status: 1, updatedAt: 1 };
@@ -300,11 +301,18 @@ async function findBoundWorkflows(docNos, env, projection) {
 export async function getWorkflowStatusesByDocumentNos(docNos, { env } = {}) {
   if (workflowOnPostgres()) {
     const found = await workflowDocsByDocumentNos(docNos);
-    return Object.fromEntries([...found].map(([no, d]) => [no, {
+    const live = Object.fromEntries([...found].map(([no, d]) => [no, {
       order_number: d.orderNumber ?? null, current_step: d.currentStep ?? null, status: d.status ?? null, updated_at: d.updatedAt ?? null,
       sub_stage: workflowSubStage(d),
     }]));
+    // Orders the live table doesn't have keep what the old copy showed, as before.
+    const missing = docNos.filter((no) => !live[no]);
+    return missing.length ? { ...(await statusesFromMongo(missing, env)), ...live } : live;
   }
+  return statusesFromMongo(docNos, env);
+}
+
+async function statusesFromMongo(docNos, env) {
   const bound = await findBoundWorkflows(docNos, env, SUB_STAGE_PROJECTION);
   return Object.fromEntries([...bound].map(([no, d]) => [no, {
     order_number: d.orderNumber ?? null, current_step: d.currentStep ?? null, status: d.status ?? null, updated_at: d.updatedAt ?? null,
@@ -316,7 +324,7 @@ export async function getWorkflowStatusesByDocumentNos(docNos, { env } = {}) {
 export async function getWorkflowOrderByDocumentNo(docNo, { env } = {}) {
   if (workflowOnPostgres()) {
     const d = (await workflowDocsByDocumentNos([docNo])).get(docNo);
-    return d ? toApiOrder(d) : null;
+    if (d) return toApiOrder(d);
   }
   const match = (await findBoundWorkflows([docNo], env, {})).get(docNo);
   if (!match) return null;
