@@ -12,6 +12,7 @@ import APP_CONFIG from '@/constants/appConfig';
 import { after } from 'next/server';
 import { forgetPartyPoints } from '@/lib/loyalty/pointsCache';
 import { markVisitsDirty } from '@/lib/nonBuyers/visitSync';
+import { rememberTypedLeadMobile } from '@/lib/mongo/leadMobiles';
 import { withUpstreamSlot, laneFor, UpstreamBusyError, ClientGoneError } from '@/lib/ornaverse/upstreamGate';
 import { refreshDocument } from '@/lib/ornaverse/buyerSync';
 
@@ -42,6 +43,21 @@ const SWITCH_COMPANY_PATH = 'account/switchcompany';
 // Post/Cancel calls carry only the document id, so the customer from the same session's last save is used.
 const SAVE_PATH = /^services\/pos\/[^/]+\/(create|update|post|cancel)$/i;
 const WALKIN_REGISTER_PATH = 'services/pos/walkin/register';
+// Register / Lookup Walk-in: the number staff typed is saved for the CRM lead OrnaVerse answers with, since a
+// store login only ever gets that lead's number back masked (see rememberTypedLeadMobile).
+const WALKIN_MOBILE_PATHS = new Set([WALKIN_REGISTER_PATH, 'services/pos/walkin/lookup']);
+
+function rememberWalkInMobile(session, body, responseBytes) {
+  after(async () => {
+    try {
+      const typed = JSON.parse(Buffer.from(body).toString('utf-8'))?.mobile;
+      const lead = JSON.parse(Buffer.from(responseBytes).toString('utf-8'))?.Customer;
+      if (typed && lead?.customer_id) await rememberTypedLeadMobile(session.env, lead.customer_id, typed, lead.mobile);
+    } catch (err) {
+      console.error('[api proxy] remember walk-in mobile', err?.message ?? err);
+    }
+  });
+}
 // A saved metal rate changes every price: shared price checks and cached rates are dropped at once.
 const METAL_RATE_SAVE = /^services\/costing\/metalrates\/(create|update)$/i;
 const lastSavedParty = (globalThis.__posLastSavedParty ??= new Map());
@@ -332,6 +348,13 @@ async function proxy(request, { params }) {
   if (cacheKey && upstreamRes.ok) {
     const bytes = await upstreamRes.arrayBuffer();
     setCachedRead(cacheKey, { bytes, status: upstreamRes.status, contentType: responseContentType });
+    const res = new Response(bytes, { status: upstreamRes.status, headers: { 'Content-Type': responseContentType } });
+    for (const header of setCookieHeaders) res.headers.append('Set-Cookie', header);
+    return res;
+  }
+  if (session && body && upstreamRes.ok && WALKIN_MOBILE_PATHS.has(resolvedPath.toLowerCase())) {
+    const bytes = await upstreamRes.arrayBuffer();
+    rememberWalkInMobile(session, body, bytes);
     const res = new Response(bytes, { status: upstreamRes.status, headers: { 'Content-Type': responseContentType } });
     for (const header of setCookieHeaders) res.headers.append('Set-Cookie', header);
     return res;
