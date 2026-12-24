@@ -1014,7 +1014,10 @@ export default function TicketDetail({ ticket, partyId }) {
           >
             {status === TICKET_STATUS.FINAL_RECEIVED && ticket.final_details && (
               <TicketOrderPanel
-                key={`${ticket.ticket_number}|${ticket.updated_at ?? ''}`}
+                // Reset only when new final details arrive. Keying on updated_at remounted the panel mid-checkout
+                // (saving the price acknowledgement updates the ticket), which dropped the double-click lock and let
+                // a second click on a slow connection add the order line to the cart again.
+                key={`${ticket.ticket_number}|${JSON.stringify(ticket.final_details ?? null)}`}
                 ticket={ticket}
                 partyId={partyId}
                 onRequestChanges={() => setDialog('reopen_final')}
