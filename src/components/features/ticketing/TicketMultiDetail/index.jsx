@@ -647,8 +647,8 @@ function ConfirmTicketOrderDialog({ ticket, pendingItems, isOpen, onOpenChange, 
           )}
           <p className="text-xs text-muted-foreground sm:col-span-2">
             {advanceCredit
-              ? `The advance is ${advanceCredit.label.toLowerCase()} ${advanceCredit.documentNo}; at checkout apply it from the customer's credits.`
-              : 'One advance receipt covers the whole ticket; at checkout use “Advance Paid” to adjust it against the order.'}
+              ? `The advance is ${advanceCredit.label.toLowerCase()} ${advanceCredit.documentNo}; checkout applies it automatically.`
+              : 'One advance receipt covers the whole ticket; checkout applies it against the order automatically.'}
           </p>
         </FormSection>
 
