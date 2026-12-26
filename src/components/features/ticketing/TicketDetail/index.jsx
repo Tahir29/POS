@@ -619,7 +619,7 @@ function ConfirmOrderDialog({ ticket, isOpen, onOpenChange, isPending, onSave, a
           )}
           <p className="text-xs text-muted-foreground sm:col-span-2">
             {advanceCredit
-              ? `The advance is ${advanceCredit.label.toLowerCase()} ${advanceCredit.documentNo}; at checkout apply it from the customer's credits.`
+              ? `The advance is ${advanceCredit.label.toLowerCase()} ${advanceCredit.documentNo}; checkout applies it automatically.`
               : `The advance is booked as an OrnaVerse advance receipt for ${ticket.customer_name}; at checkout use “Advance Paid” to adjust it against the order.`}
           </p>
         </FormSection>
