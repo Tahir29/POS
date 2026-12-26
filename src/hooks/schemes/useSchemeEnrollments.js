@@ -58,6 +58,9 @@ function normalizeEnrollment(raw) {
     schemeUniqueCode:  raw.scheme_unique_code ?? '',
     status:            isCancelled ? 'cancelled' : isRedeemed ? 'redeemed' : isMatured ? 'matured' : (isFullyPaid ? 'completed' : 'active'),
     hasPendingInstallment,
+    // Display only (schemes redesign 2026-12-26): instalments paid out of the schedule loaded.
+    paidMonths:        monthlyDetails.filter((m) => m.payment_made).length,
+    scheduleMonths:    monthlyDetails.length,
     documentDate:      raw.document_date,
     schemeAmount:      raw.scheme_amount    ?? 0,
     tenure:            raw.tenure           ?? 0,

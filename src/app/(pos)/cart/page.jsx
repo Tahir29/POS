@@ -12,6 +12,8 @@ import { useCart } from '@/hooks/cart/useCart';
 import { useCheckoutPricing } from '@/hooks/checkout/useCheckoutPricing';
 import { buildCartDisplayRows, combineGroupTotals, getPromoBreakdown } from '@/services/checkoutPricingService';
 import { useRedirectOnCustomerChange } from '@/hooks/checkout/useRedirectOnCustomerChange';
+import { roundToNearestRupee } from '@/lib/priceUtils';
+import { useCartTotals } from '@/hooks/cart/useCartTotals';
 
 export default function CartPage() {
   useRedirectOnCustomerChange();
@@ -43,27 +45,45 @@ export default function CartPage() {
     ...(order?.promotionDetails ?? []),
   ]);
 
-  return (
-    <div className="flex flex-col gap-6 max-w-5xl mx-auto w-full pb-28 p-4 md:p-6">
+  // Shown in the phone/tablet checkout dock; the full bill is in CartSummary.
+  const cartTotals = useCartTotals();
+  const dockTotal = roundToNearestRupee(pricedTotals ? pricedTotals.netAmount : cartTotals.total);
+  const itemCount = displayRows.reduce((sum, row) => sum + (row.displayQuantity ?? 1), 0);
 
-      {isEmpty ? (
-        <CartEmptyState />
-      ) : (
-        <>
+  if (isEmpty) {
+    return (
+      <div className="mx-auto flex w-full max-w-6xl flex-col p-4 md:p-6">
+        <div className="app-card rounded-3xl">
+          <CartEmptyState />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    // Redesign 2026-12-26: items on the left; on lg+ the offers, bill and checkout
+    // button sit in a sticky panel on the right. Below lg it is one column with a
+    // frosted checkout dock at the bottom (same pattern as the product page).
+    <div className="mx-auto flex w-full max-w-6xl flex-col">
+      <div className="flex flex-col gap-4 p-4 md:p-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
           <CartCustomerTag
             customerName={customerName}
             customerMobile={customerMobile}
             onDetach={detachCustomer}
           />
-          <DiscountSection />
 
           {pricingError && (
-            <p className="text-sm text-status-error">
+            <p className="rounded-2xl bg-[#FAE6E3] px-4 py-3 text-sm text-[#86352E]">
               {pricingError.serverMessage ?? pricingError.message}
             </p>
           )}
 
-          <div className="app-card px-4">
+          <section className="app-card rounded-3xl px-4 md:px-5">
+            <div className="flex items-center justify-between border-b border-(--pearl-edge) py-3.5">
+              <h2 className="text-sm font-semibold text-foreground">Items in cart</h2>
+              <span className="app-chip">{itemCount} {itemCount === 1 ? 'piece' : 'pieces'}</span>
+            </div>
             {displayRows.map((row) => (
               <CartItemRow
                 key={row.key}
@@ -83,20 +103,38 @@ export default function CartPage() {
                 showStockAcrossStores
               />
             ))}
-          </div>
+          </section>
           <DeferredFreeGiftNote items={items} invoice={invoice} order={order} />
+        </div>
 
-          <div className="app-card p-4">
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
+          <DiscountSection />
+
+          <section className="app-card rounded-3xl p-4 md:p-5">
+            <h2 className="mb-1 text-sm font-semibold text-foreground">Bill summary</h2>
             <CartSummary totals={pricedTotals} isPricing={isPricing} discountBreakdown={discountBreakdown} />
-          </div>
+          </section>
 
-          <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-card p-4 sm:static sm:border-0 sm:bg-transparent sm:p-0">
-            <div className="max-w-5xl mx-auto w-full">
-              <ProceedToCheckoutButton />
-            </div>
+          <div className="hidden lg:block">
+            <ProceedToCheckoutButton />
           </div>
-        </>
-      )}
+        </aside>
+      </div>
+
+      {/* Phone / tablet: frosted dock pinned to the bottom of the scroll area. */}
+      <div className="sticky bottom-0 z-20 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-3 md:px-6 lg:hidden">
+        <div className="glass-strong flex items-center gap-3 rounded-2xl p-3">
+          <div className="flex min-w-0 flex-col">
+            <span className="text-xs text-muted-foreground">Total</span>
+            <span className="truncate text-lg font-semibold tabular-nums text-primary">
+              ₹{dockTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+            </span>
+          </div>
+          <div className="ml-auto shrink-0 sm:w-full sm:max-w-xs">
+            <ProceedToCheckoutButton />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

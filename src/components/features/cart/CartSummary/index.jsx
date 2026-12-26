@@ -15,6 +15,9 @@ import { roundToNearestRupee } from '@/lib/priceUtils';
  * }} props
  */
 
+// Same soft gold band as the product page's Price Breakdown total (redesign 2026-12-26).
+const TOTAL_BAND = 'mt-1 flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)]';
+
 export default function CartSummary({
   totals = null, isPricing = false, creditApplied = 0, collapsible = false, discountBreakdown = [],
 }) {
@@ -33,7 +36,7 @@ export default function CartSummary({
 
   const totalRow = (
     <>
-      <span className="flex items-center gap-1 text-base font-bold text-foreground">
+      <span className="flex items-center gap-1 text-sm font-semibold text-[#6E4A1C]">
         Total
         {collapsible && (
           expanded
@@ -41,7 +44,7 @@ export default function CartSummary({
             : <ChevronDown size={16} className="text-muted-foreground" aria-hidden="true" />
         )}
       </span>
-      <span className="font-heading text-xl font-semibold text-primary tabular-nums">
+      <span className="text-xl font-semibold text-primary tabular-nums">
         ₹{total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
       </span>
     </>
@@ -51,16 +54,16 @@ export default function CartSummary({
     <div className="flex flex-col gap-2 py-2" aria-busy={isPricing || undefined}>
       {showBreakdown && (
         <>
-          <div className="flex items-center justify-between text-sm text-foreground">
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>Subtotal</span>
-            <span className="font-medium text-foreground">
+            <span className="font-medium text-foreground tabular-nums">
               ₹{subtotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
             </span>
           </div>
 
           {discount > 0 && (
             <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between text-sm text-foreground">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Discount</span>
                 <span className="font-medium text-status-in-stock">
                   −₹{discount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
@@ -78,7 +81,7 @@ export default function CartSummary({
           )}
 
           {creditApplied > 0 && (
-            <div className="flex items-center justify-between text-sm text-foreground">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
               <span>Credit Applied</span>
               <span className="font-medium text-status-in-stock">
                 −₹{creditApplied.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
@@ -87,9 +90,9 @@ export default function CartSummary({
           )}
           
           {totals && discount > 0 && (
-            <div className="flex items-center justify-between text-sm text-foreground">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
               <span>Taxable Value</span>
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-foreground tabular-nums">
                 ₹{totals.taxableAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
               </span>
             </div>
@@ -97,15 +100,15 @@ export default function CartSummary({
 
           {gst && (
             <>
-              <div className="flex items-center justify-between text-sm text-foreground">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>CGST (1.5%)</span>
-                <span className="font-medium text-foreground">
+                <span className="font-medium text-foreground tabular-nums">
                   ₹{gst.cgst.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-sm text-foreground">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>SGST (1.5%)</span>
-                <span className="font-medium text-foreground">
+                <span className="font-medium text-foreground tabular-nums">
                   ₹{gst.sgst.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                 </span>
               </div>
@@ -113,15 +116,14 @@ export default function CartSummary({
           )}
 
           {roundOff !== 0 && (
-            <div className="flex items-center justify-between text-sm text-foreground">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
               <span>Round Off</span>
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-foreground tabular-nums">
                 {roundOff > 0 ? '+' : '−'}₹{Math.abs(roundOff).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
               </span>
             </div>
           )}
 
-          <div className="h-px w-full bg-grad-hairline mt-1" aria-hidden="true" />
         </>
       )}
 
@@ -130,12 +132,12 @@ export default function CartSummary({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="flex w-full items-center justify-between pt-1 text-left"
+          className={TOTAL_BAND + ' w-full text-left'}
         >
           {totalRow}
         </button>
       ) : (
-        <div className="flex items-center justify-between pt-1">
+        <div className={TOTAL_BAND}>
           {totalRow}
         </div>
       )}

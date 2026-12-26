@@ -23,15 +23,28 @@ import { formatDateNumeric } from '@/lib/dateUtils';
 import { resolveImageSrc } from '@/lib/resolveImageSrc';
 import PhoneLink from '@/components/shared/PhoneLink';
 
+// Redesign 2026-12-26 (Pearl), matching OrderDetailSheet: a summary card up top
+// (number, status, total), then grouped white cards for the customer, the items,
+// the money and the payments. Same data as before.
+
 function Row({ label, value, bold, border }) {
   if (value === null || value === undefined || value === '') return null;
   return (
-    <div className={`flex justify-between ${border ? 'border-t border-border pt-2' : ''}`}>
+    <div className={`flex items-baseline justify-between gap-4 py-1 ${border ? 'mt-1 border-t border-(--pearl-edge) pt-2.5' : ''}`}>
       <span className="text-muted-foreground">{label}</span>
-      <span className={bold ? 'font-bold text-foreground' : 'font-medium text-foreground'}>
+      <span className={`text-right ${bold ? 'text-base font-semibold text-foreground' : 'font-medium text-foreground'}`}>
         {value}
       </span>
     </div>
+  );
+}
+
+function Section({ title, children }) {
+  return (
+    <section className="app-card p-4">
+      {title && <h3 className="mb-2 text-[13px] font-semibold text-foreground">{title}</h3>}
+      {children}
+    </section>
   );
 }
 
@@ -39,105 +52,135 @@ function InvoiceContent({ raw }) {
   const lineItems = raw?.line_items ?? [];
   const payments = raw?.receipt_details ?? [];
   const gst = sumRealGst(lineItems);
+  const pieces = lineItems.reduce((sum, item) => sum + (Number(item.pieces) || 1), 0);
+  const consultant = raw.employee_name ?? lineItems.find((l) => l.employee_name)?.employee_name;
+  const balance = (raw.balance_amount ?? 0) > 0 ? formatCurrency(raw.balance_amount) : null;
 
   return (
-    <div className="flex flex-col gap-2 text-sm">
-      <Row label="Invoice No." value={raw.document_no} />
-      <Row label="Date" value={formatDateNumeric(raw.document_date)} />
-      <Row label="Customer" value={raw.party_name} />
-      <Row label="Mobile" value={raw.mobile ? <PhoneLink phone={raw.mobile} /> : null} />
-      <Row label="Email" value={raw.email} />
-      <Row label="Store" value={raw.location_name ?? raw.company_name} />
-      <Row label="Jewelry Consultant" value={raw.employee_name ?? lineItems.find((l) => l.employee_name)?.employee_name} />
+    <div className="flex flex-col gap-3 text-sm">
+      {/* Summary — number, status, date and the total, like a rate tile. */}
+      <section className="rates-card">
+        <div className="relative z-[1] p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-[15px] font-semibold tracking-tight text-foreground">{raw.document_no}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{formatDateNumeric(raw.document_date)}</p>
+            </div>
+            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${balance
+              ? 'bg-destructive/8 text-destructive shadow-[inset_0_0_0_1px_rgba(248,62,80,0.2)]'
+              : 'bg-status-in-stock/10 text-status-in-stock shadow-[inset_0_0_0_1px_rgba(24,147,81,0.2)]'}`}
+            >
+              {balance ? 'Payment Due' : 'Paid'}
+            </span>
+          </div>
+          <div className="mt-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-medium text-muted-foreground">Total</p>
+              <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{formatCurrency(raw.net_amount)}</p>
+            </div>
+            {balance && (
+              <div className="text-right">
+                <p className="text-[11px] font-medium text-muted-foreground">Balance due</p>
+                <p className="text-base font-semibold tabular-nums text-destructive">{balance}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <Section title="Customer">
+        <div className="flex flex-col">
+          <Row label="Name" value={raw.party_name} />
+          <Row label="Mobile" value={raw.mobile ? <PhoneLink phone={raw.mobile} /> : null} />
+          <Row label="Email" value={raw.email} />
+          <Row label="Store" value={raw.location_name ?? raw.company_name} />
+          <Row label="Jewelry Consultant" value={consultant} />
+        </div>
+      </Section>
 
       {lineItems.length > 0 && (
-        <div className="border-t border-border pt-2 flex flex-col gap-2">
-          <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
-            Items ({lineItems.reduce((sum, item) => sum + (Number(item.pieces) || 1), 0)})
-          </span>
-          {lineItems.map((item, i) => {
-            const imageSrc = resolveImageSrc(item.image);
-            const specs = [
-              `Qty ${Number(item.pieces) || 1}`,
-              item.item_group_name,
-              item.karat_name,
-              item.metal_color_name,
-              item.weight ? `${item.weight}g` : null,
-              item.diamond_weight ? `${item.diamond_weight}ct` : null,
-            ].filter(Boolean).join(' · ') || null;
+        <Section title={`Items (${pieces})`}>
+          <div className="flex flex-col divide-y divide-(--pearl-edge)">
+            {lineItems.map((item, i) => {
+              const imageSrc = resolveImageSrc(item.image);
+              const specs = [
+                `Qty ${Number(item.pieces) || 1}`,
+                item.item_group_name,
+                item.karat_name,
+                item.metal_color_name,
+                item.weight ? `${item.weight}g` : null,
+                item.diamond_weight ? `${item.diamond_weight}ct` : null,
+              ].filter(Boolean).join(' · ') || null;
 
-            return (
-              <div key={item.transaction_item_id ?? i} className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 items-start gap-2">
-                  {imageSrc && (
-                    // eslint-disable-next-line @next/next/no-img-element -- small fixed thumbnail, not worth Next/Image's server-side optimization path here
-                    <img
-                      src={imageSrc}
-                      alt=""
-                      className="h-9 w-9 shrink-0 rounded-md border border-border object-cover"
-                    />
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-foreground/80 truncate">{item.item_name}</p>
-                    {item.item_code && (
-                      <p className="text-xs text-muted-foreground truncate">{item.item_code}</p>
-                    )}
-                    {specs && (
-                      <p className="text-xs text-muted-foreground truncate">{specs}</p>
-                    )}
-                    {item.special_instructions && (
-                      <p className="text-xs text-foreground/70 whitespace-pre-line break-words">
-                        <span className="font-medium">Instructions:</span> {item.special_instructions}
-                      </p>
-                    )}
+              return (
+                <div key={item.transaction_item_id ?? i} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FBF8F6] shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+                      {imageSrc && (
+                        // eslint-disable-next-line @next/next/no-img-element -- small fixed thumbnail, not worth Next/Image's server-side optimization path here
+                        <img src={imageSrc} alt="" className="size-full object-cover" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">{item.item_name}</p>
+                      {item.item_code && (
+                        <p className="text-xs text-muted-foreground truncate">{item.item_code}</p>
+                      )}
+                      {specs && (
+                        <p className="text-xs text-muted-foreground truncate">{specs}</p>
+                      )}
+                      {item.special_instructions && (
+                        <p className="mt-1 text-xs text-foreground/70 whitespace-pre-line break-words">
+                          <span className="font-medium">Instructions:</span> {item.special_instructions}
+                        </p>
+                      )}
+                    </div>
                   </div>
+                  <span className="shrink-0 font-semibold tabular-nums text-foreground">
+                    {formatCurrency(item.gross_amount ?? item.net_amount)}
+                  </span>
                 </div>
-                <span className="font-medium text-foreground shrink-0">
-                  {formatCurrency(item.gross_amount ?? item.net_amount)}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </Section>
       )}
 
       {/* sub_total is the pre-tax amount, net_amount the final total —
           gross_amount does not exist on InvoiceRow. */}
-      <Row label="Subtotal" value={formatCurrency(raw.sub_total)} border />
-      <Row label="Discount" value={raw.discount ? `– ${formatCurrency(raw.discount)}` : null} />
-      <Row label="CGST (1.5%)" value={gst && formatCurrency(gst.cgst)} />
-      <Row label="SGST (1.5%)" value={gst && formatCurrency(gst.sgst)} />
-      <Row label="Total" value={formatCurrency(raw.net_amount)} bold border />
-      <Row label="Received" value={formatCurrency(raw.receipt_amount)} />
-      <Row
-        label="Balance Due"
-        value={(raw.balance_amount ?? 0) > 0 ? formatCurrency(raw.balance_amount) : null}
-      />
+      <Section title="Payment summary">
+        <div className="flex flex-col tabular-nums">
+          <Row label="Subtotal" value={formatCurrency(raw.sub_total)} />
+          <Row label="Discount" value={raw.discount ? `– ${formatCurrency(raw.discount)}` : null} />
+          <Row label="CGST (1.5%)" value={gst && formatCurrency(gst.cgst)} />
+          <Row label="SGST (1.5%)" value={gst && formatCurrency(gst.sgst)} />
+          <Row label="Total" value={formatCurrency(raw.net_amount)} bold border />
+          <Row label="Received" value={formatCurrency(raw.receipt_amount)} />
+          <Row label="Balance Due" value={balance} />
+        </div>
+      </Section>
 
       {payments.length > 0 && (
-        <div className="border-t border-border pt-2 flex flex-col gap-1.5">
-          <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">Payments</span>
-          {payments.map((p) => (
-            <div key={p.receipt_id} className="flex justify-between gap-2">
-              <span className="text-foreground/80">
-                {p.mode_name}
-                {/* Reference number + settling bank/ledger — already saved
-                    on every real tender (see documentFields.js's
-                    buildReceiptDetails: ref_no, bank_pos) but never shown
-                    here before. ledger_name is OrnaVerse's own resolved
-                    name for the bank/ledger this settled to, same
-                    convention as item_group_name alongside item_group_id
-                    elsewhere — no extra lookup needed. */}
-                {(p.ledger_name || p.ref_no) && (
-                  <span className="block text-xs text-muted-foreground">
-                    {[p.ledger_name, p.ref_no ? `Ref: ${p.ref_no}` : null].filter(Boolean).join(' · ')}
-                  </span>
-                )}
-              </span>
-              <span className="font-medium text-foreground">{formatCurrency(p.amount)}</span>
-            </div>
-          ))}
-        </div>
+        <Section title="Payments">
+          <div className="flex flex-col gap-2">
+            {payments.map((p, i) => (
+              <div key={p.receipt_id ?? i} className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 flex-col items-start gap-0.5">
+                  <span className="app-chip">{p.mode_name}</span>
+                  {/* Reference number + settling bank/ledger — saved on every real tender
+                      (documentFields.js's buildReceiptDetails: ref_no, bank_pos); ledger_name is
+                      OrnaVerse's own resolved name for the bank/ledger it settled to. */}
+                  {(p.ledger_name || p.ref_no) && (
+                    <span className="truncate pl-1 text-xs text-muted-foreground">
+                      {[p.ledger_name, p.ref_no ? `Ref: ${p.ref_no}` : null].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </span>
+                <span className="shrink-0 font-semibold tabular-nums text-foreground">{formatCurrency(p.amount)}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
       )}
     </div>
   );
@@ -203,7 +246,7 @@ function CollectPaymentPanel({ raw, onDone, onDismiss }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="app-card p-4 flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="app-card flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-foreground">Collect Payment</p>
         <span className="text-xs text-muted-foreground">Balance: {formatCurrency(balanceDue)}</span>
@@ -221,10 +264,10 @@ function CollectPaymentPanel({ raw, onDone, onDismiss }) {
       />
 
       <div className="flex gap-2 mt-2">
-        <Button type="submit" size="sm" className="flex-1" disabled={submitting || !payments.length}>
+        <Button type="submit" className="h-11 flex-1 rounded-xl" disabled={submitting || !payments.length}>
           {submitting ? 'Recording…' : 'Record Payment'}
         </Button>
-        <Button type="button" variant="outline" size="sm" className="flex-1" onClick={onDismiss} disabled={submitting}>
+        <Button type="button" variant="outline" className="h-11 flex-1 rounded-xl" onClick={onDismiss} disabled={submitting}>
           Cancel
         </Button>
       </div>
@@ -235,7 +278,7 @@ function CollectPaymentPanel({ raw, onDone, onDismiss }) {
 // ── Cancel confirmation inline banner — identical to OrderDetailSheet's ─
 function CancelConfirmBanner({ onConfirm, onDismiss, isPending }) {
   return (
-    <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 flex flex-col gap-3">
+    <div className="rounded-2xl bg-white p-4 flex flex-col gap-3 shadow-[inset_0_0_0_1px_rgba(248,62,80,0.25),0_10px_24px_-16px_rgba(248,62,80,0.45)]">
       <div className="flex items-start gap-2.5">
         <AlertTriangle size={16} className="shrink-0 text-destructive mt-0.5" />
         <p className="text-sm text-destructive font-medium">
@@ -304,9 +347,7 @@ export default function InvoiceDetailSheet({ invoice, isOpen, onClose }) {
     <BottomSheet isOpen={isOpen} onClose={handleClose} title="Invoice">
       {raw ? (
         <div className="flex flex-col gap-4">
-          <div className="app-card p-4">
-            <InvoiceContent raw={raw} />
-          </div>
+          <InvoiceContent raw={raw} />
 
           <InvoiceReportButton transactionId={raw.transaction_id} />
 
@@ -321,7 +362,7 @@ export default function InvoiceDetailSheet({ invoice, isOpen, onClose }) {
           {hasBalance && !showCollectPayment && !showCancelConfirm && (
             <Button
               variant="outline"
-              className="w-full gap-2"
+              className="h-11 w-full gap-2 rounded-xl bg-white/80"
               onClick={() => setShowCollectPayment(true)}
             >
               <CreditCard size={16} />
@@ -340,7 +381,7 @@ export default function InvoiceDetailSheet({ invoice, isOpen, onClose }) {
           {isCancellable && !showCancelConfirm && !showCollectPayment && (
             <Button
               variant="outline"
-              className="w-full border-destructive/40 text-destructive hover:bg-destructive/5 hover:text-destructive"
+              className="w-full rounded-xl border-destructive/25 bg-white/80 text-destructive hover:bg-destructive/5 hover:text-destructive"
               onClick={() => setShowCancelConfirm(true)}
             >
               Cancel Invoice

@@ -3,7 +3,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
-import { ShieldCheck, Package, Receipt, CreditCard, UserCog, Bookmark } from 'lucide-react';
+import { ShieldCheck, Package, Receipt, CreditCard, UserCog, Bookmark, Hammer, Loader2, CheckCircle2 } from 'lucide-react';
+import StepHeader, { StepBadge } from '@/components/features/checkout/CheckoutStep';
 import ConfirmDialog    from '@/components/shared/ConfirmDialog';
 import CheckoutCustomerSummary  from '@/components/features/checkout/CheckoutCustomerSummary';
 import CheckoutPanCapture       from '@/components/features/checkout/CheckoutPanCapture';
@@ -290,56 +291,143 @@ function CheckoutScreen() {
   }
 
   // ── Checkout form ──────────────────────────────────────────────────────────
+  // Redesign 2026-12-26. Left: the steps in the order staff fill them in. Right
+  // (lg+): an order summary that never scrolls away, with the bill, what is paid
+  // so far and the Complete Sale button. Below lg: one column, and the summary
+  // lives in a frosted dock at the bottom (tap the total for the full bill).
+  // Layout and look only: every value, rule and handler below is unchanged.
+  const hasInstructions = !isPricing && documentType === 'order' && hasDoc;
+  // Sections show their icon (no step numbers — staff don't fill them in a fixed order);
+  // the icon turns into a green tick once that section is done.
+  const steps = {};
+
+  const paidSoFar = Math.max(0, amountCollected - creditApplied);
+  const balance = payableTotal - amountCollected;
+  const isPaidInFull = hasDoc && payments.length > 0 && Math.abs(balance) < 0.01;
+  const pieceCount = displayRows.reduce((sum, row) => sum + (row.displayQuantity ?? 1), 0);
+  const balanceLabel = balance < -0.005 ? 'Over total'
+    : documentType === 'invoice' ? 'Balance to pay' : 'Balance on collection';
+  const money = (n) => `₹${Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+  const paymentProgress = hasDoc && payments.length > 0 && (
+    isPaidInFull ? (
+      <p className="flex items-center justify-center gap-1.5 rounded-xl bg-[#E2F3E8] px-3 py-2 text-xs font-semibold text-[#145C37]">
+        <CheckCircle2 size={14} aria-hidden="true" />
+        Paid in full · {money(paidSoFar)}
+      </p>
+    ) : (
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF7F5] px-3 py-2 text-xs">
+        <span className="text-muted-foreground">
+          Paid <span className="font-semibold text-foreground tabular-nums">{money(paidSoFar)}</span>
+        </span>
+        <span className="text-muted-foreground">
+          {balanceLabel}{' '}
+          <span className={`font-semibold tabular-nums ${balance < -0.005 ? 'text-[#A8742F]' : documentType === 'invoice' ? 'text-destructive' : 'text-foreground'}`}>
+            {money(balance)}
+          </span>
+        </span>
+      </div>
+    )
+  );
+
+  const notices = (
+    <>
+      {isReserve && (
+        <section className="flex items-start gap-3 rounded-2xl bg-[#FDF6EA] p-3.5 shadow-[inset_0_0_0_1px_rgba(192,138,62,0.28)]">
+          <Bookmark size={18} className="mt-0.5 shrink-0 text-[#A8742F]" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-[#6F4A1B]">
+              Reserving{customerName ? ` for ${customerName}` : ''}
+            </p>
+            <p className={`text-xs ${reserveIssue ? 'text-status-error' : 'text-[#8A5A1F]'}`}>
+              {reserveIssue ?? 'Holds these pieces for the customer.'}
+            </p>
+          </div>
+          <button type="button" onClick={() => setSaleMode('sale')} className="shrink-0 rounded-full px-2 py-1 text-xs font-semibold text-primary hover:bg-white/70">
+            Sell instead
+          </button>
+        </section>
+      )}
+
+      {!isPricing && documentType === 'order' && hasDoc && (
+        <p className="flex items-start gap-2 rounded-2xl bg-[#FDF6EA] px-3.5 py-3 text-xs text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(192,138,62,0.28)]">
+          <Hammer size={14} className="mt-0.5 shrink-0 text-[#A8742F]" aria-hidden="true" />
+          {items.some((i) => i.makeToOrder)
+            ? 'Made to order on request — this will be booked as an order and billed when the new piece is ready.'
+            : 'Not in stock at this store — this will be booked as an order and billed when the piece arrives.'}
+        </p>
+      )}
+
+      {isPricing && (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+          Pricing items against today&apos;s rates…
+        </p>
+      )}
+      {pricingError && (
+        <p className="rounded-2xl bg-[#FAE6E3] px-3.5 py-3 text-sm text-[#86352E]">
+          {pricingError.serverMessage ?? pricingError.message}
+        </p>
+      )}
+    </>
+  );
+
+  const placeOrderButton = (
+    <>
+      {metalRateGuard.message && (
+        <p role="alert" className="text-center text-sm font-medium text-destructive">{metalRateGuard.message}</p>
+      )}
+      <PlaceOrderButton
+        isValid={isValid && !metalRateGuard.rateMissing}
+        isPlacingOrder={isSubmitting}
+        onPlaceOrder={handlePlaceOrderClick}
+        amountDue={payableTotal}
+        amountCollected={amountCollected}
+        creditApplied={creditApplied}
+        isPricing={isPricing}
+        documentType={documentType}
+      />
+    </>
+  );
+
   return (
     <>
-    <div className="flex flex-col gap-6 max-w-6xl mx-auto w-full p-4 md:p-6">
-      <p className="text-sm text-muted-foreground -mb-2">Review your order and complete the payment</p>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
+      <p className="text-sm text-muted-foreground">Review your order and complete the payment</p>
 
-      <div className='grid grid-cols-1 items-start gap-5 lg:grid-cols-2'>
-        <div className="flex flex-col gap-5 w-full">
-          <CheckoutCustomerSummary />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:gap-6">
+        {/* ── Steps ── */}
+        <div className="flex min-w-0 flex-col gap-4">
+          <CheckoutCustomerSummary step={steps.customer} />
           <CheckoutPanCapture
             key={customerId}
             totalAmount={payableTotal}
             onPanResolved={setPanNumber}
             onPanDocumentResolved={setPanDocument}
           />
-          <section className="app-card p-5 ">
-            <h2 className="text-sm font-bold text-foreground mb-2 flex items-center gap-1.5">
-              <UserCog size={16} className="text-accent shrink-0" aria-hidden="true" />
-              Jewelry Consultant <span className="text-destructive">*</span>
-            </h2>
+
+          <section className="app-card flex flex-col gap-3 rounded-3xl p-4 md:p-5">
+            <StepHeader step={steps.consultant} done={salesPersonId != null} icon={UserCog} title="Jewelry Consultant" required />
             <SalesPersonSelect
               companyId={activeStoreId}
               value={salesPersonId}
               onChange={setSalesPersonId}
             />
             {isBillingOrder && orderSalesPersonListed && salesPersonId === orderSalesPersonId && (
-              <p className="mt-1.5 text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 From order {fulfillmentOrderNo}. Change it if someone else is billing.
               </p>
             )}
           </section>
-          <DiscountSection />
-          {/* Instructions are for the making of an order; an invoice bills a finished piece, so none are taken. */}
-          {!isPricing && documentType === 'order' && hasDoc && (
-            <SpecialInstructionsSection
-              value={specialInstructions}
-              onChange={setSpecialInstructions}
-              showDeliveryDate={documentType === 'order'}
-              deliveryDate={deliveryDate}
-              onDeliveryDateChange={setDeliveryDateOverride}
-              isDeliveryDateDefault={!changedDeliveryDate}
-              disabled={isSubmitting}
+
+          <section className="app-card flex flex-col rounded-3xl px-4 pt-4 md:px-5 md:pt-5">
+            <StepHeader
+              step={steps.items}
+              icon={Package}
+              title="Order Items"
+              action={<span className="app-chip">{pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}</span>}
+              className="border-b border-(--pearl-edge) pb-3.5"
             />
-          )}
-        </div>
-        <div className="flex flex-col gap-5 w-full lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-12.5rem)] lg:overflow-y-auto">
-          <section className="app-card p-5 ">
-            <h2 className="text-sm font-bold text-foreground mb-1 flex items-center gap-1.5">
-              <Package size={16} className="text-accent shrink-0" aria-hidden="true" />
-              Order Items <span className="text-muted-foreground font-normal text-xs">({displayRows.length} item{displayRows.length !== 1 ? 's' : ''})</span>
-            </h2>
             <div>
               {displayRows.map((row) => (
                 <CartItemRow
@@ -356,47 +444,28 @@ function CheckoutScreen() {
                 />
               ))}
             </div>
-            <DeferredFreeGiftNote items={items} invoice={invoice} order={order} className="mt-3" />
+            <DeferredFreeGiftNote items={items} invoice={invoice} order={order} className="mb-4" />
           </section>
 
-          {hasDoc && (
-            <section className="app-card p-5 ">
-              <h2 className="text-sm font-bold text-foreground mb-1 flex items-center gap-1.5">
-                <Receipt size={16} className="text-accent shrink-0" aria-hidden="true" />
-                Order Summary
-              </h2>
-              <CartSummary
-                totals={doc.totals}
-                isPricing={isPricing}
-                creditApplied={creditApplied}
-                discountBreakdown={discountBreakdown}
-              />
-            </section>
-          )}
+          <DiscountSection step={steps.discounts} />
 
-          {isReserve && (
-            <section className="flex items-start gap-3 rounded-xl border border-status-made-order/20 bg-status-made-order/10 p-4">
-              <Bookmark size={18} className="mt-0.5 shrink-0 text-status-made-order" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-status-made-order">
-                  Reserving{customerName ? ` for ${customerName}` : ''}
-                </p>
-                <p className={`text-xs ${reserveIssue ? 'text-status-error' : 'text-status-made-order/70'}`}>
-                  {reserveIssue ?? 'Holds these pieces for the customer.'}
-                </p>
-              </div>
-              <button type="button" onClick={() => setSaleMode('sale')} className="shrink-0 text-xs font-medium text-primary underline-offset-2 hover:underline">
-                Sell instead
-              </button>
-            </section>
+          {/* Instructions are for the making of an order; an invoice bills a finished piece, so none are taken. */}
+          {hasInstructions && (
+            <SpecialInstructionsSection
+              step={steps.instructions}
+              value={specialInstructions}
+              onChange={setSpecialInstructions}
+              showDeliveryDate={documentType === 'order'}
+              deliveryDate={deliveryDate}
+              onDeliveryDateChange={setDeliveryDateOverride}
+              isDeliveryDateDefault={!changedDeliveryDate}
+              disabled={isSubmitting}
+            />
           )}
 
           {hasDoc && (
-            <section className="flex flex-col gap-3 app-card p-5 ">
-              <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-                <CreditCard size={16} className="text-accent shrink-0" aria-hidden="true" />
-                Payment
-              </h2>
+            <section className="app-card flex flex-col gap-4 rounded-3xl p-4 md:p-5">
+              <StepHeader step={steps.payment} done={isPaidInFull} icon={CreditCard} title="Payment" />
               <CheckoutPaymentSection
                 key={`payment-${customerId}-${documentType}`}
                 bare
@@ -408,51 +477,65 @@ function CheckoutScreen() {
             </section>
           )}
 
-          {!isPricing && documentType === 'order' && hasDoc && (
-            <p className="rounded-lg border border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
-              {items.some((i) => i.makeToOrder)
-                ? 'Made to order on request — this will be booked as an order and billed when the new piece is ready.'
-                : 'Not in stock at this store — this will be booked as an order and billed when the piece arrives.'}
-            </p>
-          )}
+          {/* Below lg the notices sit in the flow; on lg+ they are in the summary panel. */}
+          <div className="flex flex-col gap-3 lg:hidden">{notices}</div>
 
-          {isPricing && (
-            <p className="text-xs text-muted-foreground">
-              Pricing items against today&apos;s rates…
-            </p>
-          )}
-          {pricingError && (
-            <p className="text-sm text-status-error">
-              {pricingError.serverMessage ?? pricingError.message}
-            </p>
-          )}
+          <CheckoutTrustStrip />
         </div>
+
+        {/* ── Order summary (lg+): stays in view while the steps scroll ── */}
+        <aside className="hidden lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-8rem)] lg:flex-col">
+          <section className="app-card flex min-h-0 flex-col gap-4 overflow-y-auto rounded-3xl p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
+                <StepBadge icon={Receipt} />
+                Order Summary
+              </h2>
+              <span className="app-chip">{pieceCount} {pieceCount === 1 ? 'piece' : 'pieces'}</span>
+            </div>
+
+            {hasDoc ? (
+              <CartSummary
+                totals={doc.totals}
+                isPricing={isPricing}
+                creditApplied={creditApplied}
+                discountBreakdown={discountBreakdown}
+              />
+            ) : (
+              <div className="flex flex-col gap-2" aria-hidden="true">
+                <div className="h-4 w-2/3 animate-pulse rounded bg-[#F1ECEA]" />
+                <div className="h-4 w-1/2 animate-pulse rounded bg-[#F1ECEA]" />
+                <div className="h-12 animate-pulse rounded-xl bg-[#F8EDDA]" />
+              </div>
+            )}
+
+            {paymentProgress}
+            {notices}
+            {placeOrderButton}
+
+            <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+              <ShieldCheck size={13} className="text-primary/70" aria-hidden="true" />
+              Secure checkout · Your data is safe with us
+            </p>
+          </section>
+        </aside>
       </div>
-      
-      <CheckoutTrustStrip />
     </div>
 
-    {/* sticky (not fixed) so this bar stays bounded to <main>'s own width —
-        a fixed bar spans the full viewport and overlapped the sidebar. */}
-    <div className="sticky bottom-0 z-20 border-t border-border bg-card p-4 shadow-lg md:px-6">
-      <div className="max-w-6xl mx-auto w-full flex flex-col items-center gap-2">
-        {metalRateGuard.message && (
-          <p role="alert" className="text-sm font-medium text-destructive">{metalRateGuard.message}</p>
+    {/* Phone / tablet dock. sticky (not fixed) so it stays inside <main>'s own width. */}
+    <div className="sticky bottom-0 z-20 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-3 md:px-6 lg:hidden">
+      <div className="glass-strong mx-auto flex w-full max-w-3xl flex-col gap-2.5 rounded-2xl p-3">
+        {hasDoc && (
+          <CartSummary
+            totals={doc.totals}
+            isPricing={isPricing}
+            creditApplied={creditApplied}
+            discountBreakdown={discountBreakdown}
+            collapsible
+          />
         )}
-        <PlaceOrderButton
-          isValid={isValid && !metalRateGuard.rateMissing}
-          isPlacingOrder={isSubmitting}
-          onPlaceOrder={handlePlaceOrderClick}
-          amountDue={payableTotal}
-          amountCollected={amountCollected}
-          creditApplied={creditApplied}
-          isPricing={isPricing}
-          documentType={documentType}
-        />
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <ShieldCheck size={13} className="text-accent" aria-hidden="true" />
-          Secure checkout · Your data is safe with us
-        </p>
+        {paymentProgress}
+        {placeOrderButton}
       </div>
     </div>
 

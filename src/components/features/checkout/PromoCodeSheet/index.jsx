@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Percent, Tag, ChevronDown } from 'lucide-react';
+import { Percent, ChevronDown } from 'lucide-react';
 import BottomSheet from '@/components/shared/BottomSheet';
 import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/shared/EmptyState';
@@ -219,13 +219,12 @@ export default function PromoCodeSheet({ onApply, isApplying, appliedPromos = []
         variant="outline"
         onClick={() => setOpen(true)}
         className={cn(
-          'h-auto min-h-9 justify-center gap-2 whitespace-normal text-center text-xs font-semibold leading-tight py-2 sm:text-sm',
-          'border-accent/40 bg-accent/5 hover:border-accent hover:bg-accent/10',
+          'h-auto min-h-9 justify-center gap-2 whitespace-nowrap text-center text-xs font-semibold leading-tight py-2 sm:text-sm',
+          'border-(--pearl-edge) bg-white hover:border-primary/25 hover:bg-[#FBF7F5] hover:shadow-[var(--pearl-shadow-hover)]',
           triggerClassName,
         )}
       >
-        <Tag className="size-4 shrink-0 text-accent" aria-hidden="true" />
-        View available offers
+        Available Offers
       </Button>
 
       <BottomSheet
@@ -233,17 +232,17 @@ export default function PromoCodeSheet({ onApply, isApplying, appliedPromos = []
         onClose={() => handleOpenChange(false)}
         title="Available Offers"
         footer={
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col gap-2.5">
             <span className="text-xs text-muted-foreground">
               {selected.size} promotion{selected.size === 1 ? '' : 's'} selected
             </span>
-            <div className="flex gap-2">
-              <Button type="button" variant="outline" className="h-11" onClick={() => handleOpenChange(false)}>
+            <div className="grid grid-cols-[1fr_2fr] gap-3">
+              <Button type="button" variant="outline" className="h-12 rounded-xl text-sm font-semibold" onClick={() => handleOpenChange(false)}>
                 Cancel
               </Button>
               <Button
                 type="button"
-                className="h-11"
+                className="h-12 rounded-xl text-sm font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]"
                 disabled={selected.size === 0 || isApplying}
                 onClick={handleApplySelected}
               >

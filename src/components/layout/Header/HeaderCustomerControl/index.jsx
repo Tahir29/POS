@@ -9,7 +9,6 @@ import CustomerSessionSheet from '@/components/features/customers/CustomerSessio
 import { useCustomerSession } from '@/hooks/customer/useCustomerSession';
 import { useEndCustomerVisit } from '@/components/features/voc/VocEndVisitProvider';
 import { selectCheckoutInProgress } from '@/store/slices/uiSlice';
-import { cn } from '@/lib/utils';
 import PhoneLink from '@/components/shared/PhoneLink';
 
 function getInitials(name) {
@@ -49,7 +48,7 @@ export default function HeaderCustomerControl() {
           type="button"
           variant="outline"
           onClick={guardedSheetOpen}
-          className="flex items-center gap-2 min-h-[44px] px-3 sm:px-4"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border-(--pearl-edge) bg-white px-3 shadow-[var(--pearl-shadow)] hover:border-primary/25 hover:bg-[#FBF7F5] sm:px-4"
           aria-label="Add customer"
         >
           <UserPlus size={16} aria-hidden="true" />
@@ -66,39 +65,36 @@ export default function HeaderCustomerControl() {
 
   return (
     <>
-      <div
-        className={cn(
-          'flex items-center gap-2 rounded-sm pl-1.5 pr-2 py-1.5 min-h-[40px]',
-          'border border-status-in-stock/20 bg-status-in-stock/10'
-        )}
-      >
-        <div className="flex items-center gap-1 text-sm font-medium text-status-in-stock">
-          <button
-            type="button"
-            onClick={guardedSheetOpen}
-            className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-            aria-label={`Customer: ${customerName}. Tap to view details.`}
-          >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-status-in-stock text-[10px] font-bold text-white">
-              {getInitials(customerName)}
-            </span>
-            <span className="hidden sm:inline-block truncate max-w-[120px]">{customerName}</span>
-          </button>
-          {customerMobile && (
-            <span className="hidden sm:inline-flex items-center gap-1">
-              <span aria-hidden="true">·</span>
-              <PhoneLink phone={customerMobile} className="tabular-nums" />
-            </span>
-          )}
-        </div>
+      {/* Redesign 2026-12-26: an app-style "in session" pill — avatar with a live dot,
+          name over number, soft round remove button. Same actions as before. */}
+      <div className="flex min-h-[44px] items-center gap-1 rounded-full border border-(--pearl-edge) bg-white py-1 pl-1 pr-1 shadow-[var(--pearl-shadow)] sm:gap-2.5">
+        <button
+          type="button"
+          onClick={guardedSheetOpen}
+          className="flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`Customer: ${customerName}. Tap to view details.`}
+        >
+          <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#7A5A57,#5A413F)] text-xs font-semibold tracking-wide text-white shadow-[0_4px_10px_-4px_rgba(90,65,63,0.6)]">
+            {getInitials(customerName)}
+            <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#1F9D5B] ring-2 ring-white" aria-hidden="true" />
+          </span>
+          <span className="hidden min-w-0 flex-col items-start text-left leading-tight sm:flex">
+            <span className="max-w-[140px] truncate text-sm font-semibold text-foreground">{customerName}</span>
+            {customerMobile && (
+              <span className="text-[11px] text-muted-foreground tabular-nums">
+                <PhoneLink phone={customerMobile} className="tabular-nums" />
+              </span>
+            )}
+          </span>
+        </button>
         <button
           type="button"
           onClick={guardedDetach}
           disabled={checking}
           aria-label={`Remove customer ${customerName}`}
-          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-status-in-stock/70 hover:bg-status-in-stock/20 hover:text-status-in-stock focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#F4EFEC] text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
-          <X size={13} aria-hidden="true" />
+          <X size={14} aria-hidden="true" />
         </button>
       </div>
 

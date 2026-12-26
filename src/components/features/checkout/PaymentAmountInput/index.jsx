@@ -32,7 +32,7 @@ export default function PaymentAmountInput({ modeName, amount, onChange, readOnl
           value={amount}
           onChange={(e) => onChange(e.target.value)}
           readOnly={readOnly}
-          className={`h-11 pl-7 text-right ${readOnly ? 'bg-muted text-muted-foreground' : ''}`}
+          className={`h-11 rounded-xl pl-7 text-right tabular-nums ${readOnly ? 'bg-[#F4EFEC] text-muted-foreground' : 'bg-white'}`}
           aria-label={`Amount for ${modeName}`}
         />
       </div>

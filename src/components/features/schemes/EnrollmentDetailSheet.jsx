@@ -251,7 +251,7 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
   return (
     <div className="flex flex-col gap-3">
       {enrollmentStatus === 'matured' && (
-        <div className="flex flex-col gap-1.5 rounded-xl border border-primary/30 bg-primary/5 p-3">
+        <div className="flex flex-col gap-1.5 rounded-2xl bg-[#F6EEEC] p-3.5 shadow-[inset_0_0_0_1px_rgba(90,65,63,0.15)]">
           <p className="text-sm font-medium text-foreground">This enrollment is Matured.</p>
           <p className="text-xs text-muted-foreground">
             Redeem it to reach the final state — CONFIRMED LIVE 2026-09-18:
@@ -264,7 +264,7 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
             type="button"
             onClick={handleRedeem}
             disabled={redeemMutation.isPending}
-            className="flex min-h-10 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+            className="flex min-h-11 items-center justify-center rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)] disabled:opacity-60"
           >
             {redeemMutation.isPending ? 'Redeeming…' : 'Redeem'}
           </button>
@@ -287,7 +287,7 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
             type="button"
             onClick={() => calculate(action.key)}
             disabled={isLoading}
-            className="flex min-h-11 items-center justify-between gap-3 app-card px-3 py-2.5 text-left transition-colors hover:bg-muted disabled:opacity-60"
+            className="flex min-h-11 items-center justify-between gap-3 app-card rounded-2xl px-3.5 py-3 text-left transition-all hover:shadow-[var(--pearl-shadow-hover)] disabled:opacity-60"
           >
             <span className="min-w-0">
               <span className="block text-sm font-medium text-foreground">{action.label}</span>
@@ -301,14 +301,14 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
       {isLoading && <LoadingRow />}
 
       {error && !isLoading && (
-        <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2.5">
+        <div className="flex items-start gap-2 rounded-2xl bg-[#FAE6E3] px-3.5 py-3 shadow-[inset_0_0_0_1px_rgba(194,97,90,0.22)]">
           <AlertCircle size={16} className="mt-0.5 shrink-0 text-destructive" />
           <p className="text-sm text-destructive">{error}</p>
         </div>
       )}
 
       {result && !isLoading && !error && (
-        <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted p-3">
+        <div className="app-card flex flex-col gap-2 rounded-2xl p-3.5">
           <p className="text-sm font-medium text-foreground">
             {CLOSURE_ACTIONS.find((a) => a.key === kind)?.label} calculation
           </p>
@@ -357,7 +357,7 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
                 type="button"
                 onClick={handleRecord}
                 disabled={closeMutation.isPending}
-                className="flex min-h-10 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                className="flex min-h-11 items-center justify-center rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)] disabled:opacity-60"
               >
                 {closeMutation.isPending ? 'Recording…' : `Record ${formatCurrency(payoutAmount)} on this enrollment`}
               </button>
@@ -379,17 +379,36 @@ export default function EnrollmentDetailSheet({ enrollment, isOpen, onClose }) {
 
   if (!enrollment) return null;
 
+  // scheme_display_name reads "HO-SEN-12-26-30 | Vault of dream": number and scheme name.
+  const [enrolNo, schemeTitle] = enrollment.schemeName.includes('|')
+    ? enrollment.schemeName.split('|').map((p) => p.trim())
+    : [null, enrollment.schemeName];
+
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Enrollment Details">
       <div className="flex flex-col gap-4">
 
-        <div className="rounded-xl border border-border bg-muted p-3 text-sm flex flex-col gap-1">
-          <p className="font-medium text-foreground">{enrollment.schemeName}</p>
-          <p className="text-muted-foreground">{enrollment.partyName} · <PhoneLink phone={enrollment.mobile} /></p>
-          <p className="text-muted-foreground">
-            Monthly: {formatCurrency(enrollment.schemeAmount)} · Tenure: {enrollment.tenure} months
-          </p>
-        </div>
+        {/* Redesign 2026-12-26 (Pearl): summary card like the order/invoice sheets. */}
+        <section className="rates-card">
+          <div className="relative z-[1] flex flex-col gap-3 p-4 text-sm">
+            <div className="min-w-0">
+              <p className="truncate text-[15px] font-semibold tracking-tight text-foreground">{enrolNo ?? schemeTitle}</p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                {enrollment.partyName} · <PhoneLink phone={enrollment.mobile} />
+              </p>
+            </div>
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-medium text-muted-foreground">Monthly</p>
+                <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{formatCurrency(enrollment.schemeAmount)}</p>
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                {enrolNo && <span className="app-chip-gold">{schemeTitle}</span>}
+                <span className="text-xs font-medium text-muted-foreground">{enrollment.tenure} months</span>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <PillTabs tabs={TABS} value={activeTab} onChange={setActiveTab} />
 

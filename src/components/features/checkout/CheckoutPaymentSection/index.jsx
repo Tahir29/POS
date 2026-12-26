@@ -57,9 +57,9 @@ function HelperBalanceRow({ label, amount, modeCode, rows, isApplied, onToggle, 
         }
       }}
       className={`
-        flex w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2.5 text-left
+        flex w-full cursor-pointer items-center justify-between rounded-2xl border px-3.5 py-3 text-left
         transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
-        ${isApplied ? 'border-primary/40 bg-primary/5' : 'border-border bg-muted'}
+        ${isApplied ? 'border-primary/40 bg-[#F6EEEC]' : 'border-(--pearl-edge) bg-white hover:border-primary/25'}
       `}
     >
       <div>
@@ -449,7 +449,7 @@ export default function CheckoutPaymentSection({
         </div>
       )}
       {isCashBlocked ? (
-        <p className="rounded-lg border border-status-error/30 bg-status-error/10 px-3 py-2 text-xs text-status-error">
+        <p className="rounded-2xl bg-[#FAE6E3] px-3.5 py-3 text-xs text-[#86352E] shadow-[inset_0_0_0_1px_rgba(194,97,90,0.22)]">
           This customer has already taken{' '}
           {APP_CONFIG.CURRENCY.INR_SYMBOL}
           {dailyCashTaken.toLocaleString('en-IN', { maximumFractionDigits: 2 })} in cash today,
@@ -478,7 +478,7 @@ export default function CheckoutPaymentSection({
       />
 
       {payments.length > 0 && (
-        <div className="flex flex-col gap-2 pt-2 border-t border-border">
+        <div className="flex flex-col gap-3 border-t border-(--pearl-edge) pt-3">
           {payments.map((p) => (
             <div key={p.key} className="flex flex-col gap-1.5">
               <PaymentAmountInput
@@ -499,7 +499,7 @@ export default function CheckoutPaymentSection({
                     value={p.refNo ?? ''}
                     onChange={(e) => handleRefNoChange(p.key, e.target.value)}
                     placeholder={collectBank ? 'Reference number' : 'Reference number (optional)'}
-                    className="h-10"
+                    className="h-11 rounded-xl bg-white"
                     aria-label={`Reference for ${p.modeName}`}
                   />
                 </>
@@ -507,7 +507,7 @@ export default function CheckoutPaymentSection({
             </div>
           ))}
 
-          <div className="flex flex-col gap-1 text-sm pt-2 border-t border-border">
+          <div className="flex flex-col gap-1.5 rounded-2xl bg-[#FAF7F5] px-3.5 py-3 text-sm">
             {balancesApplied > 0 && (
               <div className="flex items-center justify-between text-muted-foreground">
                 <span>Balances applied</span>

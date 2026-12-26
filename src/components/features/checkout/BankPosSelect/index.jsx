@@ -17,7 +17,7 @@ export default function BankPosSelect({ value, onChange }) {
       onValueChange={(v) => onChange(Number(v))}
       disabled={isLoading}
     >
-      <SelectTrigger className="h-10 w-full">
+      <SelectTrigger className="h-11 w-full rounded-xl bg-white">
         <SelectValue placeholder={isLoading ? 'Loading…' : 'Select bank account'} />
       </SelectTrigger>
       <SelectContent className="max-h-56 overflow-y-auto">

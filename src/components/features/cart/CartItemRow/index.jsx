@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { Trash2, Coins, Store, ChevronDown, Loader2 } from 'lucide-react';
 import Logo from '@/components/shared/Logo';
-import StockStatusBadge from '@/components/shared/StockStatusBadge';
+import ProductStockTag from '@/components/features/products/ProductStockTag';
 import CartItemQuantityControl from '@/components/features/cart/CartItemQuantityControl';
 import PriceBreakdown from '@/components/features/products/PriceBreakdown';
 import CrossStoreStockPanel from '@/components/features/products/CrossStoreStockPanel';
@@ -79,22 +79,40 @@ export default function CartItemRow({
   const canChooseMakeToOrder = !item.freeGiftPromoCode && !item.customLine && item.fulfillmentItemLineNo == null
     && (item.makeToOrder || item.hasStock === true || priced?.documentType === 'invoice');
 
+  const priceBlock = (
+    <>
+      <p className="text-[11px] text-muted-foreground tabular-nums">
+        ₹{unitPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })} each
+      </p>
+      <p className="text-base font-semibold tabular-nums text-primary">
+        ₹{lineTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+      </p>
+      {/* A free-gift line (see cartSlice.js's freeGiftPromoCode) already reads ₹0 each / ₹0
+          above — OrnaVerse's own cart shows nothing more than that for one, no "off" annotation. */}
+      {priced?.discount > 0 && !item.freeGiftPromoCode && (
+        <p className="text-xs font-medium text-status-in-stock">
+          −₹{priced.discount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} off
+        </p>
+      )}
+    </>
+  );
+
   return (
-    <div className="flex flex-col gap-3 py-3 border-b border-border last:border-b-0">
+    <div className="flex flex-col gap-3 border-b border-(--pearl-edge) py-4 last:border-b-0">
       <div className="flex gap-3">
         <button
           type="button"
           onClick={handleViewProduct}
           disabled={!canViewProduct}
           aria-label={`View ${item.itemName ?? 'product'}`}
-          className="relative shrink-0 h-16 w-16 rounded-lg overflow-hidden bg-muted flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+          className="product-well relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default sm:size-24"
         >
           {showImage ? (
             <Image
               src={imageSrc}
               alt={item.itemName ?? 'Product image'}
               fill
-              sizes="64px"
+              sizes="96px"
               className="object-cover"
               loading="lazy"
               fetchPriority="low"
@@ -112,35 +130,36 @@ export default function CartItemRow({
               type="button"
               onClick={handleViewProduct}
               disabled={!canViewProduct}
-              className="text-left text-sm font-semibold text-foreground leading-snug line-clamp-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm disabled:cursor-default disabled:hover:no-underline"
+              className="text-left text-sm font-semibold leading-snug text-foreground line-clamp-2 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm disabled:cursor-default disabled:hover:text-foreground sm:text-[15px]"
             >
               {item.itemName ?? 'Unknown Product'}
             </button>
-            {item.sku && (
-              <p className="text-xs text-muted-foreground">Item Code: {item.sku}</p>
+            {metaParts.length > 0 && (
+              <p className="text-xs text-foreground/70">{metaParts.join(' · ')}</p>
             )}
-            
-            {priced?.skus?.length > 0 && (
-              <p className="text-xs text-muted-foreground">
-                SKU{priced.skus.length > 1 ? 's' : ''}: {priced.skus.join(', ')}
+
+            {(item.sku || priced?.skus?.length > 0) && (
+              <p className="flex flex-wrap gap-x-1.5 text-[11px] leading-snug text-muted-foreground">
+                {item.sku && <span className="whitespace-nowrap">{item.sku}</span>}
+                {priced?.skus?.length > 0 && (
+                  <span>
+                    {item.sku && '· '}SKU{priced.skus.length > 1 ? 's' : ''} {priced.skus.join(', ')}
+                  </span>
+                )}
               </p>
             )}
 
-            {metaParts.length > 0 && (
-              <p className="text-xs text-muted-foreground">{metaParts.join(' • ')}</p>
-            )}
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              {/* The In Stock / Made to Order switch already shows the state when it is offered. */}
+              {stockStatus && !(canChooseMakeToOrder && (item.makeToOrder || onToggleMakeToOrder)) && (
+                <ProductStockTag status={stockStatus} className="px-2.5 py-0.5 text-[11px]" />
+              )}
+              {canChooseMakeToOrder ? (
+                <MakeToOrderToggle item={item} onChange={onToggleMakeToOrder} />
+              ) : null}
+            </div>
 
-            {canChooseMakeToOrder ? (
-              <MakeToOrderToggle item={item} onChange={onToggleMakeToOrder} />
-            ) : null}
-
-            {stockStatus && !(canChooseMakeToOrder && item.makeToOrder) && (
-              <div>
-                <StockStatusBadge status={stockStatus} size="sm" />
-              </div>
-            )}
-
-            <div className="mt-1">
+            <div className="mt-1 flex items-end justify-between gap-3">
               {isDiscoveringQuantity ? (
                 <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Loader2 size={12} className="animate-spin" aria-hidden="true" />
@@ -163,6 +182,8 @@ export default function CartItemRow({
                   onDecrement={() => onUpdateQuantity(item, item.quantity - 1)}
                 />
               )}
+              {/* Phone: price sits beside the stepper so the details keep the full width. */}
+              <div className="text-right sm:hidden">{priceBlock}</div>
             </div>
           </div>
 
@@ -178,65 +199,37 @@ export default function CartItemRow({
               </button>
             )}
 
-            <div className="text-right mt-auto">
-              <p className="text-xs text-muted-foreground">
-                ₹{unitPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })} each
-              </p>
-              <p className="text-sm font-bold text-foreground">
-                ₹{lineTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-              </p>
-              {/* A free-gift line (see cartSlice.js's freeGiftPromoCode) already
-                  reads ₹0 each / ₹0 above — OrnaVerse's own cart shows nothing
-                  more than that for one, no "off" annotation, so this matches
-                  rather than inventing an extra line their own client doesn't
-                  have (confirmed live 2026-10-07). */}
-              {priced?.discount > 0 && !item.freeGiftPromoCode && (
-                <p className="text-xs font-medium text-status-in-stock">
-                  −₹{priced.discount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} off
-                </p>
-              )}
-            </div>
+            <div className="mt-auto hidden text-right sm:block">{priceBlock}</div>
           </div>
         </div>
       </div>
       
-      {showPriceBreakdown && priced?.breakdown && (
-        <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => setBreakdownOpen((open) => !open)}
-            aria-expanded={breakdownOpen}
-            className="flex w-fit items-center gap-1.5 text-xs font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-          >
-            <Coins size={12} aria-hidden="true" />
-            {breakdownOpen ? 'Hide Price Breakdown' : 'View Price Breakdown'}
-            <ChevronDown
-              size={12}
-              aria-hidden="true"
-              className={cn('transition-transform', breakdownOpen && 'rotate-180')}
-            />
-          </button>
-          {breakdownOpen && <PriceBreakdown priced={priced.breakdown} showComponents={showComponentDetails} />}
-        </div>
-      )}
-      
-      {showStockAcrossStores && item.itemId && (
-        <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => setStockPanelOpen((open) => !open)}
-            aria-expanded={stockPanelOpen}
-            className="flex w-fit items-center gap-1.5 text-xs font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-          >
-            <Store size={12} aria-hidden="true" />
-            {stockPanelOpen ? 'Hide Stock Across Stores' : 'View Stock Across Stores'}
-            <ChevronDown
-              size={12}
-              aria-hidden="true"
-              className={cn('transition-transform', stockPanelOpen && 'rotate-180')}
-            />
-          </button>
-          {stockPanelOpen && (
+      {/* Redesign 2026-12-26: the two panels are opened from a pair of pills at the
+          foot of the card (were terracotta link text); the open one turns cocoa. */}
+      {((showPriceBreakdown && priced?.breakdown) || (showStockAcrossStores && item.itemId)) && (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap gap-2">
+            {showPriceBreakdown && priced?.breakdown && (
+              <PanelToggle
+                open={breakdownOpen}
+                onClick={() => setBreakdownOpen((open) => !open)}
+                icon={Coins}
+                label="Price Breakdown"
+              />
+            )}
+            {showStockAcrossStores && item.itemId && (
+              <PanelToggle
+                open={stockPanelOpen}
+                onClick={() => setStockPanelOpen((open) => !open)}
+                icon={Store}
+                label="Stock Across Stores"
+              />
+            )}
+          </div>
+          {showPriceBreakdown && priced?.breakdown && breakdownOpen && (
+            <PriceBreakdown priced={priced.breakdown} showComponents={showComponentDetails} />
+          )}
+          {showStockAcrossStores && item.itemId && stockPanelOpen && (
             <CrossStoreStockPanel
               storeStocks={storeStocks}
               isLoading={stockLoading}
@@ -249,5 +242,26 @@ export default function CartItemRow({
         </div>
       )}
     </div>
+  );
+}
+
+function PanelToggle({ open, onClick, icon: Icon, label }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      className={cn(
+        'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-all',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]',
+        open
+          ? 'border-primary/40 bg-[#F6EEEC] text-primary'
+          : 'border-(--pearl-edge) bg-white text-foreground/80 hover:border-primary/25 hover:text-primary hover:shadow-[var(--pearl-shadow-hover)]',
+      )}
+    >
+      <Icon size={14} aria-hidden="true" />
+      {open ? `Hide ${label}` : label}
+      <ChevronDown size={14} aria-hidden="true" className={cn('transition-transform', open && 'rotate-180')} />
+    </button>
   );
 }

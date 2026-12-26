@@ -64,7 +64,7 @@ export default function PaymentModeSelector({
   }
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(90px,1fr))] gap-2">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(80px,1fr))] gap-2">
       {paymentModes.map((mode) => {
         const isSelected = selectedModeIds.includes(mode.modeId);
         const isDisabled = disabledModeIds.includes(mode.modeId);
@@ -80,13 +80,13 @@ export default function PaymentModeSelector({
             title={isDisabled ? disabledReasons[mode.modeId] : undefined}
             className={`
               relative flex flex-col items-center justify-center gap-1.5
-              min-h-18 px-2 py-3 rounded-xl border text-sm font-medium
-              transition-colors
+              min-h-18 px-2 py-3 rounded-2xl border text-sm font-medium
+              transition-all active:scale-[0.98]
               ${isDisabled
-                ? 'cursor-not-allowed border-border bg-muted text-muted-foreground/50 opacity-60'
+                ? 'cursor-not-allowed border-(--pearl-edge) bg-[#F4EFEC] text-muted-foreground/50 opacity-60'
                 : isSelected
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border bg-card text-foreground/80 hover:border-muted-foreground/30'}
+                  ? 'border-primary bg-[#F6EEEC] text-primary font-semibold shadow-[0_6px_14px_-8px_rgba(90,65,63,0.5)]'
+                  : 'border-(--pearl-edge) bg-white text-foreground/80 hover:border-primary/25 hover:shadow-[var(--pearl-shadow-hover)]'}
             `}
           >
             {isSelected && !isDisabled && (

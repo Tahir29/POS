@@ -17,21 +17,21 @@ export default function CustomerAttachedBanner({
   return (
     <>
       <div
-        className={`rounded-xl border p-3 text-sm ${
+        className={`rounded-2xl p-3 text-sm ${
           customerId
-            ? 'border-status-in-stock/30 bg-status-in-stock/10'
-            : 'border-status-made-order/30 bg-status-made-order/10'
+            ? 'bg-[#E2F3E8] shadow-[inset_0_0_0_1px_rgba(31,157,91,0.2)]'
+            : 'bg-[#FDF6EA] shadow-[inset_0_0_0_1px_rgba(201,162,107,0.35)]'
         }`}
       >
         {customerId ? (
-          <p className="text-status-in-stock">
+          <p className="text-[#145C37]">
             {attachedLabel} <strong>{customerName}</strong>
           </p>
         ) : (
           <button
             type="button"
             onClick={() => setIsSheetOpen(true)}
-            className="w-full text-left text-status-made-order underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-sm"
+            className="w-full text-left font-medium text-[#6F4A1B] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-sm"
           >
             ⚠ {emptyMessage}
           </button>

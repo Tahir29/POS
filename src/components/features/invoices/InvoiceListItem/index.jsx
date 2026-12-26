@@ -1,8 +1,7 @@
 'use client';
 
-import { User, UserCheck, Calendar, Store, Phone, Mail } from 'lucide-react';
-import ListItemCard from '@/components/shared/ListItemCard';
-import { formatDateSlashed } from '@/lib/dateUtils';
+import { UserCheck, Store, Phone, Mail } from 'lucide-react';
+import DocumentCard from '@/components/shared/DocumentCard';
 import PhoneLink from '@/components/shared/PhoneLink';
 
 /**
@@ -30,55 +29,19 @@ export default function InvoiceListItem({ invoice, onSelect }) {
   const jcName = invoice.salesPersonName ?? raw?.employee_name ?? null;
 
   return (
-    <ListItemCard
+    <DocumentCard
       onSelect={onSelect}
-      header={invoiceNo || 'Invoice'}
-      footer={totalAmount != null && (
-        <p className="text-[18px] font-bold text-foreground">
-          &#8377;{Number(totalAmount).toLocaleString('en-IN')}
-        </p>
-      )}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-[13px] text-muted-foreground min-w-0">
-          <User size={13} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
-          <span className="truncate">{customerName || '—'}</span>
-        </span>
-        {invoiceDate && (
-          <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground shrink-0">
-            <Calendar size={13} className="text-muted-foreground/70" aria-hidden="true" />
-            {formatDateSlashed(invoiceDate)}
-          </span>
-        )}
-      </div>
-
-      {storeName && (
-        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <Store size={13} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
-          <span className="truncate">{storeName}</span>
-        </div>
-      )}
-
-      {jcName && (
-        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <UserCheck size={13} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
-          <span className="truncate">JC: {jcName}</span>
-        </div>
-      )}
-
-      {customerMobile && (
-        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <Phone size={13} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
-          <PhoneLink phone={customerMobile} className="truncate" />
-        </div>
-      )}
-
-      {customerEmail && (
-        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-          <Mail size={13} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
-          <span className="truncate">{customerEmail}</span>
-        </div>
-      )}
-    </ListItemCard>
+      docNo={invoiceNo || 'Invoice'}
+      customerName={customerName}
+      date={invoiceDate}
+      meta={[
+        customerMobile && { icon: Phone, text: <PhoneLink phone={customerMobile} className="truncate" /> },
+        customerEmail && { icon: Mail, text: customerEmail },
+        storeName && { icon: Store, text: storeName },
+        jcName && { icon: UserCheck, text: `JC: ${jcName}` },
+      ]}
+      amountLabel="Invoice value"
+      amount={totalAmount}
+    />
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { CheckCircle2, Loader2, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Confetti from '@/components/shared/Confetti';
 import InvoiceReportButton from '@/components/features/checkout/InvoiceReportButton';
@@ -85,126 +85,114 @@ export default function OrderConfirmationScreen({
     router.push('/catalog');
   };
 
+  // Redesign 2026-12-26: a success hero (tick, title, number, amount), then one
+  // receipt card — details, bill, gold total, what was paid and how — then the
+  // actions. Same data and actions as before; only the layout and look changed.
+  const row = (label, value, valueClass = 'text-foreground') => (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={`text-right tabular-nums ${valueClass}`}>{value}</span>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col items-center gap-6 px-4 py-10 text-center">
+    <div className="flex flex-col items-center gap-6 py-6 md:py-10">
       {showConfetti && <Confetti onDone={() => setShowConfetti(false)} />}
 
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-status-in-stock/15">
-        <CheckCircle2 size={36} className="text-status-in-stock" aria-hidden="true" />
+      {/* ── Hero ── */}
+      <div className="flex flex-col items-center gap-3 text-center">
+        <div className="relative flex size-20 items-center justify-center">
+          <span className="absolute inset-0 animate-ping rounded-full bg-[#1F9D5B]/15 [animation-iteration-count:2]" aria-hidden="true" />
+          <span className="relative flex size-20 items-center justify-center rounded-full bg-[linear-gradient(145deg,#E9F7EE,#CFEBDA)] shadow-[inset_0_0_0_1px_rgba(31,157,91,0.25),0_14px_30px_-14px_rgba(31,157,91,0.55)]">
+            <CheckCircle2 size={40} className="text-[#1F8A50]" aria-hidden="true" />
+          </span>
+        </div>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            {isOrder ? 'Order placed' : 'Sale completed'}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {docLabel} #{displayNo}{invoiceDate ? ` · ${fmtDate(invoiceDate)}` : ''}
+          </p>
+        </div>
+        {totalAmount != null && (
+          <p className="text-3xl font-semibold tabular-nums text-primary">{fmt(totalAmount)}</p>
+        )}
+        {customerName && (
+          <span className="app-chip">{customerName}</span>
+        )}
       </div>
 
-      <div>
-        <h1 className="text-xl font-bold text-foreground">
-          {isOrder ? 'Order placed' : 'Sale completed'}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{docLabel} #{displayNo}</p>
-      </div>
-
-      <div className="w-full max-w-md app-card p-4 text-left ">
+      {/* ── Receipt ── */}
+      <div className="app-card w-full max-w-lg overflow-hidden rounded-3xl text-left">
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-            Loading invoice…
+            Loading {docLabel.toLowerCase()}…
           </div>
         ) : invoice ? (
-          <div className="flex flex-col gap-2 text-sm">
-            {invoiceDate && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Date</span>
-                <span className="text-foreground/80">{fmtDate(invoiceDate)}</span>
-              </div>
-            )}
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">{docLabel} No.</span>
-              <span className="font-medium text-foreground">{displayNo}</span>
+          <div className="flex flex-col gap-4 p-4 text-sm md:p-5">
+            {/* Number, date and customer are in the hero above, so the card starts at the bill. */}
+            <div className="flex flex-col gap-2">
+              {discountAmt != null && discountAmt > 0 && row('Discount', `-${fmt(discountAmt)}`, 'font-medium text-status-in-stock')}
+              {gst && (
+                <>
+                  {row('CGST (1.5%)', fmt(gst.cgst))}
+                  {row('SGST (1.5%)', fmt(gst.sgst))}
+                </>
+              )}
+              {roundOffAmt != null && roundOffAmt !== 0 && row(
+                'Round Off',
+                `${roundOffAmt > 0 ? '+' : '−'}${fmt(Math.abs(roundOffAmt))}`,
+              )}
+              {totalAmount != null && (
+                <div className="mt-1 flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)]">
+                  <span className="text-sm font-semibold text-[#6E4A1C]">Total</span>
+                  <span className="text-xl font-semibold tabular-nums text-primary">{fmt(totalAmount)}</span>
+                </div>
+              )}
             </div>
-            {customerName && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Customer</span>
-                <span className="font-medium text-foreground">{customerName}</span>
-              </div>
-            )}
-            {discountAmt != null && discountAmt > 0 && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Discount</span>
-                <span className="text-status-in-stock font-medium">-{fmt(discountAmt)}</span>
-              </div>
-            )}
-            {gst && (
-              <>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">CGST (1.5%)</span>
-                  <span className="text-foreground/80">{fmt(gst.cgst)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">SGST (1.5%)</span>
-                  <span className="text-foreground/80">{fmt(gst.sgst)}</span>
-                </div>
-              </>
-            )}
-            {roundOffAmt != null && roundOffAmt !== 0 && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Round Off</span>
-                <span className="text-foreground/80">
-                  {roundOffAmt > 0 ? '+' : '−'}{fmt(Math.abs(roundOffAmt))}
-                </span>
-              </div>
-            )}
-            {totalAmount != null && (
-              <div className="flex justify-between border-t border-border pt-2 mt-1">
-                <span className="text-muted-foreground">Total</span>
-                <span className="font-bold text-foreground">{fmt(totalAmount)}</span>
-              </div>
-            )}
-            {receiptAmt != null && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">{isOrder ? 'Advance paid' : 'Paid'}</span>
-                <span className="text-status-in-stock font-medium">{fmt(receiptAmt)}</span>
-              </div>
-            )}
-            {/* How that payment was actually made — reported directly
-                (2026-10-12): a credit-card sale with a real bank + reference
-                number entered at checkout showed only the total "Paid"
-                figure here, nothing about mode/bank/reference. Same fields
-                InvoiceDetailSheet now shows, same reasoning: already saved
-                on every real tender (documentFields.js's buildReceiptDetails),
-                just never surfaced here before. */}
-            {payments.length > 0 && (
-              <div className="flex flex-col gap-1 border-t border-border pt-2 mt-1">
-                <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
-                  Payment Details
-                </span>
-                {payments.map((p) => (
-                  <div key={p.receipt_id} className="flex justify-between gap-2">
-                    <span className="text-foreground/80">
-                      {p.mode_name}
-                      {(p.ledger_name || p.ref_no) && (
-                        <span className="block text-xs text-muted-foreground">
-                          {[p.ledger_name, p.ref_no ? `Ref: ${p.ref_no}` : null].filter(Boolean).join(' · ')}
+
+            {(receiptAmt != null || payments.length > 0 || (balanceAmt != null && balanceAmt > 0)) && (
+              <div className="flex flex-col gap-2 border-t border-(--pearl-edge) pt-4">
+                {receiptAmt != null && row(isOrder ? 'Advance paid' : 'Paid', fmt(receiptAmt), 'font-semibold text-status-in-stock')}
+                {/* How that payment was actually made — reported directly
+                    (2026-10-12): a credit-card sale with a real bank + reference
+                    number entered at checkout showed only the total "Paid"
+                    figure here, nothing about mode/bank/reference. Same fields
+                    InvoiceDetailSheet shows (documentFields.js's buildReceiptDetails). */}
+                {payments.length > 0 && (
+                  <div className="flex flex-col gap-1.5">
+                    {payments.map((p) => (
+                      <div key={p.receipt_id} className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF7F5] px-3 py-2">
+                        <span className="min-w-0">
+                          <span className="block font-medium text-foreground">{p.mode_name}</span>
+                          {(p.ledger_name || p.ref_no) && (
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {[p.ledger_name, p.ref_no ? `Ref: ${p.ref_no}` : null].filter(Boolean).join(' · ')}
+                            </span>
+                          )}
                         </span>
-                      )}
-                    </span>
-                    <span className="font-medium text-foreground">{fmt(p.amount)}</span>
+                        <span className="shrink-0 font-semibold tabular-nums text-foreground">{fmt(p.amount)}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            )}
-            {balanceAmt != null && balanceAmt > 0 && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">
-                  {isOrder ? 'Balance on collection' : 'Balance Due'}
-                </span>
-                <span className={`font-medium ${isOrder ? 'text-foreground/80' : 'text-status-error'}`}>
-                  {fmt(balanceAmt)}
-                </span>
+                )}
+                {balanceAmt != null && balanceAmt > 0 && row(
+                  isOrder ? 'Balance on collection' : 'Balance Due',
+                  fmt(balanceAmt),
+                  `font-semibold ${isOrder ? 'text-foreground' : 'text-status-error'}`,
+                )}
               </div>
             )}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground text-center py-4">Invoice details unavailable.</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">{docLabel} details unavailable.</p>
         )}
       </div>
-      <div className="flex w-full max-w-md flex-col gap-2 text-left">
+
+      {/* ── Actions ── */}
+      <div className="flex w-full max-w-lg flex-col gap-3 text-left">
         {/* Same section the invoice sheet uses. "Not now" on the nudge
             leaves the plain Generate Insurance button here, so the
             salesperson can still change their mind before leaving. */}
@@ -221,8 +209,9 @@ export default function OrderConfirmationScreen({
         <Button
           type="button"
           onClick={handleNewSale}
-          className="h-12 w-full text-base font-semibold"
+          className="h-12 w-full rounded-xl text-base font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]"
         >
+          <ShoppingBag size={18} aria-hidden="true" />
           New Sale
         </Button>
       </div>

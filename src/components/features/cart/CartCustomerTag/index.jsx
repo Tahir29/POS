@@ -16,9 +16,9 @@ export default function CartCustomerTag({ customerName, customerMobile, onDetach
   if (!customerName) return null;
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--brand-cream)] px-3 py-2">
-      <div className="flex items-center gap-2 min-w-0">
-        <User size={16} className="text-[var(--brand-primary)] shrink-0" aria-hidden="true" />
+    <div className="app-card flex items-center justify-between gap-2 rounded-2xl py-2 pl-3 pr-1">
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="brand-coin flex size-9 shrink-0 items-center justify-center rounded-full"><User size={16} aria-hidden="true" /></span>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground truncate">{customerName}</p>
           {customerMobile && (

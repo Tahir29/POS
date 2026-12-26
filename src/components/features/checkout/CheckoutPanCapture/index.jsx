@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CheckCircle2, IdCard, ShieldAlert } from 'lucide-react';
+import StepHeader from '@/components/features/checkout/CheckoutStep';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import PanDocumentUpload from '@/components/shared/PanDocumentUpload';
@@ -94,12 +95,9 @@ export default function CheckoutPanCapture({ totalAmount, onPanResolved, onPanDo
 
   if (panOnFile) {
     return (
-      <section className="app-card p-5 ">
-        <h2 className="text-sm font-bold text-foreground mb-2 flex items-center gap-1.5">
-          <IdCard size={16} className="text-accent shrink-0" aria-hidden="true" />
-          PAN Details <span className="text-destructive">*</span>
-        </h2>
-        <p className="flex items-center gap-1.5 text-sm text-status-in-stock mb-3">
+      <section className="app-card flex flex-col gap-4 rounded-3xl p-4 md:p-5">
+        <StepHeader done icon={IdCard} title="PAN Details" />
+        <p className="flex items-center gap-1.5 text-sm text-status-in-stock">
           <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
           PAN on file: <span className="font-mono font-semibold">{panOnFile}</span>
         </p>
@@ -109,12 +107,9 @@ export default function CheckoutPanCapture({ totalAmount, onPanResolved, onPanDo
   }
 
   return (
-    <section className="app-card p-5 ">
-      <h2 className="text-sm font-bold text-foreground mb-1 flex items-center gap-1.5">
-        <IdCard size={16} className="text-accent shrink-0" aria-hidden="true" />
-        PAN Details <span className="text-destructive">*</span>
-      </h2>
-      <p className="flex items-center gap-1.5 text-xs text-status-made-order mb-3">
+    <section className="app-card flex flex-col gap-4 rounded-3xl p-4 md:p-5">
+      <StepHeader icon={IdCard} title="PAN Details" required />
+      <p className="-mt-1 flex items-center gap-1.5 text-xs text-[#8A5A1F]">
         <ShieldAlert size={13} className="shrink-0" aria-hidden="true" />
         PAN is mandatory for orders above ₹{APP_CONFIG.COMPLIANCE.PAN_MANDATORY_THRESHOLD.toLocaleString('en-IN')}
       </p>
@@ -129,7 +124,7 @@ export default function CheckoutPanCapture({ totalAmount, onPanResolved, onPanDo
               maxLength={10}
               disabled={isLoading || updateCustomer.isPending}
               aria-label="Customer PAN"
-              className="h-11 uppercase"
+              className="h-11 rounded-xl bg-white font-mono tracking-wider uppercase"
             />
             {value.length > 0 && !isValid && (
               <p className="mt-1 text-xs text-destructive">Enter a valid PAN (e.g. ABCDE1234F)</p>
@@ -139,7 +134,7 @@ export default function CheckoutPanCapture({ totalAmount, onPanResolved, onPanDo
             type="button"
             onClick={handleSave}
             disabled={!isValid || isLoading || updateCustomer.isPending}
-            className="h-11 shrink-0"
+            className="h-11 shrink-0 rounded-xl px-5"
           >
             {updateCustomer.isPending ? 'Saving…' : 'Save'}
           </Button>

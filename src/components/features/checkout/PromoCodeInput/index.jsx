@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Tag } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import BottomSheet from '@/components/shared/BottomSheet';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -56,9 +56,8 @@ export default function PromoCodeInput({
         variant="outline"
         onClick={() => setOpen(true)}
         disabled={isDisabled}
-        className="h-auto min-h-9 w-full justify-center gap-2 whitespace-normal py-2 text-center text-xs font-semibold leading-tight border-accent/40 bg-accent/5 hover:border-accent hover:bg-accent/10 disabled:opacity-100 sm:text-sm"
+        className="h-auto min-h-9 w-full justify-center gap-2 whitespace-nowrap py-2 text-center text-xs font-semibold leading-tight border-(--pearl-edge) bg-white hover:border-primary/25 hover:bg-[#FBF7F5] hover:shadow-[var(--pearl-shadow-hover)] disabled:opacity-100 sm:text-sm"
       >
-        <Tag className="size-4 shrink-0 text-accent" aria-hidden="true" />
         Enter Promo
       </Button>
 
@@ -67,13 +66,14 @@ export default function PromoCodeInput({
         onClose={() => handleOpenChange(false)}
         title="Enter Promo Code"
         footer={
-          <div className="flex items-center justify-end gap-2">
-            <Button type="button" variant="outline" className="h-11" onClick={() => handleOpenChange(false)}>
+          // Redesign 2026-12-26: the two buttons share the full width (Apply twice Cancel).
+          <div className="grid grid-cols-[1fr_2fr] gap-3">
+            <Button type="button" variant="outline" className="h-12 rounded-xl text-sm font-semibold" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
             <Button
               type="button"
-              className="h-11"
+              className="h-12 rounded-xl text-sm font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]"
               disabled={!code.trim() || isDisabled}
               onClick={handleApply}
             >
@@ -86,41 +86,44 @@ export default function PromoCodeInput({
           </div>
         }
       >
-        <p className="mb-3 text-sm text-muted-foreground">
+        <p className="mb-4 text-sm text-muted-foreground">
           Enter a promo code, optionally with an override amount.
         </p>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
+          <label className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold text-foreground">Promo code</span>
           <Input
             type="text"
             inputMode="text"
             autoCapitalize="characters"
-            placeholder="Enter promo code"
+            placeholder="e.g. DIAMOND25"
             aria-label="Promo code"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isDisabled}
-            className="h-11 uppercase"
+            className="h-12 rounded-xl bg-white text-base font-semibold tracking-wide uppercase placeholder:font-normal placeholder:normal-case placeholder:tracking-normal"
             autoFocus
           />
+          </label>
 
-          <div className="flex flex-col gap-1.5">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-foreground">
+              Override amount <span className="font-normal text-muted-foreground">(optional)</span>
+            </span>
             <Input
               type="number"
               inputMode="decimal"
-              placeholder="Override Amount (optional)"
+              placeholder="₹ 0"
               aria-label="Override amount"
               value={overrideAmount}
               onChange={(e) => setOverrideAmount(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isDisabled}
-              className="h-11"
+              className="h-12 rounded-xl bg-white text-base tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <p className="px-1 text-xs text-muted-foreground">
-              For invoice Net/Gross promos, enter the amount off the final payable (e.g. 653 to go 48653 → 48000). Tax is recalculated.
-            </p>
-          </div>
+          </label>
         </div>
       </BottomSheet>
     </div>

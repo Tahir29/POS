@@ -3,6 +3,7 @@
 import { NotebookPen } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
+import StepHeader from '@/components/features/checkout/CheckoutStep';
 
 // OrnaVerse keeps special instructions and the expected delivery date per line
 // (POS.OrderItemsRow / POS.InvoiceItemsRow special_instructions and
@@ -32,16 +33,13 @@ export function isoDay(date) {
 export default function SpecialInstructionsSection({
   value, onChange,
   showDeliveryDate = false, deliveryDate = '', onDeliveryDateChange, isDeliveryDateDefault = true,
-  disabled = false,
+  disabled = false, step,
 }) {
   const minDate = isoDay(new Date());
 
   return (
-    <section className="flex flex-col gap-4 app-card p-5 ">
-      <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-        <NotebookPen size={16} className="text-accent shrink-0" aria-hidden="true" />
-        {showDeliveryDate ? 'Delivery & Instructions' : 'Special Instructions'}
-      </h2>
+    <section className="app-card flex flex-col gap-4 rounded-3xl p-4 md:p-5">
+      <StepHeader step={step} icon={NotebookPen} title={showDeliveryDate ? 'Delivery & Instructions' : 'Special Instructions'} />
 
       {showDeliveryDate && (
         <div className="flex flex-col gap-1.5">
@@ -51,7 +49,7 @@ export default function SpecialInstructionsSection({
           <Input
             id="expected-delivery-date"
             type="date"
-            className="h-10"
+            className="h-11 rounded-xl bg-white"
             min={minDate}
             value={deliveryDate}
             disabled={disabled}
@@ -77,7 +75,7 @@ export default function SpecialInstructionsSection({
           disabled={disabled}
           rows={3}
           placeholder="E.g. engrave initials inside the band, customer wants a matte finish"
-          className="resize-none"
+          className="resize-none rounded-xl bg-white"
         />
         <p className="flex justify-between gap-2 text-xs text-muted-foreground">
           <span>Saved on every item of this {showDeliveryDate ? 'order' : 'invoice'} in OrnaVerse.</span>

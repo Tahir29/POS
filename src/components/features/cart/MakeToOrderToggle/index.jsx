@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Hammer, Undo2 } from 'lucide-react';
+import { Hammer } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import {
   Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
@@ -10,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 
 export function MakeToOrderBadge() {
   return (
-    <Badge className="h-auto rounded-full px-2 py-0.5 text-[11px] font-medium bg-status-made-order/10 text-status-made-order ring-1 ring-status-made-order/20">
+    <Badge className="h-auto rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#F8EBD5] text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(192,138,62,0.25)]">
       <Hammer aria-hidden="true" />
       Made to Order · on request
     </Badge>
@@ -23,47 +24,52 @@ export function MakeToOrderBadge() {
 export default function MakeToOrderToggle({ item, onChange, disabled = false }) {
   const [open, setOpen] = useState(false);
 
-  if (item.makeToOrder) {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <MakeToOrderBadge />
-        {onChange && (
-          <Button
-            type="button"
-            variant="link"
-            size="xs"
-            className="h-auto px-0 text-accent"
-            disabled={disabled}
-            onClick={() => onChange(item, false)}
-          >
-            <Undo2 aria-hidden="true" />
-            Use stock piece
-          </Button>
-        )}
-      </div>
-    );
-  }
-
-  if (!onChange) return null;
+  // Billing a booked order (no onChange): just show the state, nothing to switch.
+  if (!onChange) return item.makeToOrder ? <MakeToOrderBadge /> : null;
 
   const confirm = () => {
     onChange(item, true);
     setOpen(false);
   };
 
+  // Redesign 2026-12-26: one two-way switch instead of an outlined button one way and a
+  // link the other way. In Stock goes back to the stock piece at once (as "Use stock
+  // piece" did); Made to Order still asks first, through the dialog below.
+  const segment = (active, tone) => cn(
+    'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold transition-all',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+    active ? tone : 'text-foreground/60 hover:text-primary',
+  );
+
   return (
     <>
-      <Button
-        type="button"
-        variant="outline"
-        size="xs"
-        className="w-fit"
-        disabled={disabled}
-        onClick={() => setOpen(true)}
+      <div
+        role="radiogroup"
+        aria-label="How this piece is supplied"
+        className="inline-flex w-fit items-center gap-0.5 rounded-full bg-[#F4EFEC] p-0.5 shadow-[inset_0_0_0_1px_var(--pearl-edge)]"
       >
-        <Hammer aria-hidden="true" />
-        Make to order instead
-      </Button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={!item.makeToOrder}
+          disabled={disabled}
+          onClick={() => item.makeToOrder && onChange(item, false)}
+          className={segment(!item.makeToOrder, 'bg-[#E2F3E8] text-[#145C37] shadow-[inset_0_0_0_1px_rgba(31,157,91,0.22),0_2px_6px_-3px_rgba(31,157,91,0.4)]')}
+        >
+          In Stock
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={!!item.makeToOrder}
+          disabled={disabled}
+          onClick={() => !item.makeToOrder && setOpen(true)}
+          className={segment(!!item.makeToOrder, 'bg-[#F8EBD5] text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(192,138,62,0.25),0_2px_6px_-3px_rgba(192,138,62,0.45)]')}
+        >
+          <Hammer size={11} aria-hidden="true" />
+          Made to Order
+        </button>
+      </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">

@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { RefreshCw, LayoutGrid, Plus, X } from 'lucide-react';
+import { RefreshCw, LayoutGrid, Plus, X, UserCheck, CalendarDays, SlidersHorizontal } from 'lucide-react';
 
 import EmptyState from '@/components/shared/EmptyState';
 import ErrorState from '@/components/shared/ErrorState';
@@ -43,14 +43,123 @@ import { formatCurrency, formatDate, MONTH_NAMES } from '@/lib/schemeFormat';
 import PhoneLink from '@/components/shared/PhoneLink';
 
 const STATUS_STYLES = {
-  active:    'bg-status-in-stock/10 text-status-in-stock',
-  completed: 'bg-blue-50    text-blue-700',
-  inactive:  'bg-muted  text-muted-foreground',
-  matured:   'bg-blue-50    text-blue-700',
-  redeemed:  'bg-blue-50    text-blue-700',
-  cancelled: 'bg-status-error/10 text-status-error',
-  default:   'bg-muted  text-muted-foreground',
+  active:    'bg-[#E2F3E8] text-[#145C37] shadow-[inset_0_0_0_1px_rgba(31,157,91,0.22)]',
+  completed: 'bg-[#F8EBD5] text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(192,138,62,0.25)]',
+  inactive:  'bg-[#F1ECEA] text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]',
+  matured:   'bg-[#F8EBD5] text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(192,138,62,0.25)]',
+  redeemed:  'bg-[#F6EEEC] text-primary shadow-[inset_0_0_0_1px_rgba(90,65,63,0.15)]',
+  cancelled: 'bg-[#FAE6E3] text-[#86352E] shadow-[inset_0_0_0_1px_rgba(194,97,90,0.22)]',
+  default:   'bg-[#F1ECEA] text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]',
 };
+
+// "Closed" groups every finished enrollment: fully paid, matured or redeemed.
+const STATUS_FILTERS = [
+  { key: 'all',       label: 'All',       match: () => true },
+  { key: 'active',    label: 'Active',    dot: 'bg-[#1F9D5B]', match: (st) => st === 'active' },
+  { key: 'closed',    label: 'Closed',    dot: 'bg-[#C08A3E]', match: (st) => st === 'completed' || st === 'matured' || st === 'redeemed' },
+  { key: 'cancelled', label: 'Cancelled', dot: 'bg-[#C2615A]', match: (st) => st === 'cancelled' },
+];
+
+function initials(name) {
+  const parts = (name ?? '').split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+  if (!parts.length) return '?';
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
+
+// Redesign 2026-12-26 (Pearl): enrollment card — number + status, the customer, the
+// scheme, a progress bar of instalments paid, the key figures as tiles, and the two
+// actions at the foot. Same data and actions as before.
+function EnrollmentCard({ enrollment, onDetails, onRecordPayment }) {
+  // scheme_display_name reads "HO-SEN-12-26-30 | Vault of dream": number and scheme name.
+  const [enrolNo, schemeTitle] = enrollment.schemeName.includes('|')
+    ? enrollment.schemeName.split('|').map((p) => p.trim())
+    : [null, enrollment.schemeName];
+  const total = enrollment.scheduleMonths || enrollment.tenure || 0;
+  const paid = enrollment.scheduleMonths ? enrollment.paidMonths : null;
+  const pct = paid != null && total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : null;
+  const canPay = enrollment.hasPendingInstallment && enrollment.status !== 'cancelled';
+
+  return (
+    <div className="app-tile flex flex-col overflow-hidden rounded-3xl">
+      <div className="flex flex-1 flex-col gap-3.5 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[13px] font-bold tracking-tight text-primary">{enrolNo ?? schemeTitle}</span>
+          <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
+            STATUS_STYLES[enrollment.status] ?? STATUS_STYLES.default
+          }`}>
+            {enrollment.status}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="brand-coin flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold tracking-wide">
+            {initials(enrollment.partyName)}
+          </span>
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-[15px] font-semibold leading-tight text-foreground">{enrollment.partyName || '—'}</span>
+            {enrollment.mobile && (
+              <span className="mt-0.5 truncate text-xs text-muted-foreground"><PhoneLink phone={enrollment.mobile} /></span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {enrolNo && <span className="app-chip-gold">{schemeTitle}</span>}
+          <span className="app-chip">{formatCurrency(enrollment.schemeAmount)} × {enrollment.tenure} months</span>
+        </div>
+
+        {pct != null && (
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">Instalments paid</span>
+              <span className="font-semibold tabular-nums text-foreground">{paid} of {total}</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-[#F1ECEA]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Instalments paid">
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,#C9A26B,#A8742F)] transition-[width] duration-500" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-2xl bg-[#FAF7F5] px-3 py-2 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+            <p className="text-[11px] text-muted-foreground">Invested</p>
+            <p className="text-sm font-semibold tabular-nums text-foreground">{formatCurrency(enrollment.investedAmount)}</p>
+          </div>
+          <div className="rounded-2xl bg-[#FAF7F5] px-3 py-2 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+            <p className="text-[11px] text-muted-foreground">{enrollment.benefitAmount > 0 ? 'Benefit' : 'Enrolled'}</p>
+            <p className={`text-sm font-semibold tabular-nums ${enrollment.benefitAmount > 0 ? 'text-status-in-stock' : 'text-foreground'}`}>
+              {enrollment.benefitAmount > 0 ? formatCurrency(enrollment.benefitAmount) : formatDate(enrollment.documentDate)}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <UserCheck size={12} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
+            <span className="truncate">JC: {enrollment.jcName ?? 'Not assigned'}</span>
+          </span>
+          {enrollment.benefitAmount > 0 && (
+            <span className="flex items-center gap-1.5">
+              <CalendarDays size={12} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
+              Enrolled {formatDate(enrollment.documentDate)}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className={`grid gap-2 border-t border-(--pearl-edge) bg-[#FBF8F6] p-3 ${canPay ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <Button variant="outline" className="h-10 rounded-xl bg-white" onClick={onDetails}>
+          View Details
+        </Button>
+        {canPay && (
+          <Button className="h-10 rounded-xl" onClick={onRecordPayment}>
+            Record Payment
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 const ALL_JC = 'all';
 const NO_JC  = 'none';
@@ -176,13 +285,35 @@ function ReceiptSheet({ enrollment, isOpen, onClose }) {
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Record Payment">
       <div className="flex flex-col gap-4">
 
-        <div className="rounded-xl border border-border bg-muted p-3 text-sm flex flex-col gap-1">
-          <p className="font-medium text-foreground">{enrollment.schemeName}</p>
-          <p className="text-muted-foreground">
-            Monthly: {formatCurrency(enrollment.schemeAmount)} ·{' '}
-            Paid so far: {formatCurrency(enrollment.investedAmount)}
-          </p>
-        </div>
+        {(() => {
+          const [enrolNo, ...rest] = String(enrollment.schemeName ?? '').split('|').map((x) => x.trim());
+          const schemeTitle = rest.join(' | ');
+          return (
+            <section className="rates-card">
+              <div className="relative z-[1] p-4">
+                <p className="truncate text-[15px] font-semibold tracking-tight text-foreground">{enrolNo}</p>
+                {enrollment.partyName && (
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{enrollment.partyName}</p>
+                )}
+                {schemeTitle && (
+                  <span className="mt-2 inline-flex max-w-full truncate rounded-full bg-[#F8EBD5] px-2.5 py-1 text-[11px] font-semibold text-[#6F4A1B]">
+                    {schemeTitle}
+                  </span>
+                )}
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div>
+                    <p className="text-[11px] font-medium text-muted-foreground">Monthly</p>
+                    <p className="text-xl font-semibold tracking-tight tabular-nums text-foreground">{formatCurrency(enrollment.schemeAmount)}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[11px] font-medium text-muted-foreground">Paid so far</p>
+                    <p className="text-base font-semibold tabular-nums text-foreground">{formatCurrency(enrollment.investedAmount)}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          );
+        })()}
 
         <form onSubmit={handleSubmit(prepareSubmit)} className="flex flex-col gap-4">
 
@@ -197,7 +328,7 @@ function ReceiptSheet({ enrollment, isOpen, onClose }) {
                 type="number"
                 inputMode="decimal"
                 {...register('amount')}
-                className="h-11 pl-7"
+                className="h-11 rounded-xl bg-white pl-7 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
             </div>
             {errors.amount && <p className="text-xs text-destructive">{errors.amount.message}</p>}
@@ -227,15 +358,15 @@ function ReceiptSheet({ enrollment, isOpen, onClose }) {
                           setValue('amount', next.length * Number(enrollment.schemeAmount), { shouldValidate: true });
                         }
                       }}
-                      className={`min-h-11 rounded-xl border px-3 py-2 text-sm transition-colors ${
+                      className={`min-h-11 rounded-2xl border px-3.5 py-2 text-sm transition-colors ${
                         isSelected
-                          ? 'border-primary bg-primary/10 text-primary font-medium'
-                          : 'border-border bg-card text-foreground hover:bg-muted'
+                          ? 'border-primary bg-[#F6EEEC] text-primary font-semibold'
+                          : 'border-[var(--pearl-edge)] bg-white text-foreground hover:bg-[#FBF8F6]'
                       }`}
                     >
                       {MONTH_NAMES[m.monthId] ?? `Month ${m.monthId}`}
                       {m.isOverdue && (
-                        <span className="ml-1.5 text-xs text-destructive">overdue</span>
+                        <span className="ml-1.5 rounded-full bg-[#FAE6E3] px-1.5 py-0.5 text-[10px] font-semibold text-[#86352E]">overdue</span>
                       )}
                     </button>
                   );
@@ -261,11 +392,11 @@ function ReceiptSheet({ enrollment, isOpen, onClose }) {
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="rcpt_date">Payment Date <span className="text-destructive">*</span></Label>
-            <Input id="rcpt_date" type="date" max={today} {...register('document_date')} className="h-11" />
+            <Input id="rcpt_date" type="date" max={today} {...register('document_date')} className="h-11 rounded-xl bg-white" />
             {errors.document_date && <p className="text-xs text-destructive">{errors.document_date.message}</p>}
           </div>
 
-          <Button type="submit" disabled={createReceipt.isPending} className="h-11">
+          <Button type="submit" disabled={createReceipt.isPending} className="h-12 rounded-xl text-[15px] font-semibold shadow-[0_8px_20px_-8px_rgba(90,65,63,0.55)]">
             {createReceipt.isPending ? 'Recording…' : 'Record Payment'}
           </Button>
         </form>
@@ -333,7 +464,7 @@ function JcFilterSelect({ value, onChange }) {
   const { options, hasUnassigned } = getJcOptions(enrollments);
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="h-11 w-full bg-card sm:w-56" aria-label="Filter by jewelry consultant">
+      <SelectTrigger className="h-11 w-full rounded-xl bg-white" aria-label="Filter by jewelry consultant">
         <SelectValue placeholder="All consultants" />
       </SelectTrigger>
       <SelectContent className="max-h-64 overflow-y-auto">
@@ -347,22 +478,135 @@ function JcFilterSelect({ value, onChange }) {
   );
 }
 
-function EnrollmentsTab({ jcFilter }) {
+const DEFAULT_ENROLLMENT_FILTERS = { status: 'all', jc: ALL_JC, onlyCustomer: false };
+
+function filterEnrollments(list, { status, jc, onlyCustomer }, customerId) {
+  const statusMatch = (STATUS_FILTERS.find((f) => f.key === status) ?? STATUS_FILTERS[0]).match;
+  return list.filter((e) => {
+    if (onlyCustomer && customerId && e.partyId !== customerId) return false;
+    if (jc === NO_JC && e.jcId != null) return false;
+    if (jc !== ALL_JC && jc !== NO_JC && String(e.jcId) !== jc) return false;
+    return statusMatch(e.status);
+  });
+}
+
+function countActiveFilters(filters, customerId) {
+  return (filters.status !== 'all' ? 1 : 0)
+    + (filters.jc !== ALL_JC ? 1 : 0)
+    + (filters.onlyCustomer && customerId ? 1 : 0);
+}
+
+// Redesign 2026-12-26: every enrollment filter lives in one sheet (side sheet on
+// tablet/desktop, bottom sheet on phones), like the catalog. Changes are a draft
+// until Apply Filters; the sheet remounts on each open so the draft starts fresh.
+function EnrollmentFiltersSheet({ isOpen, onClose, applied, onApply, allEnrollments, customerId, customerName }) {
+  const [draft, setDraft] = useState(applied);
+  const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
+
+  const draftScope = { ...draft, status: 'all' };
+  const scoped = filterEnrollments(allEnrollments, draftScope, customerId);
+  const statusCounts = Object.fromEntries(
+    STATUS_FILTERS.map((f) => [f.key, scoped.filter((e) => f.match(e.status)).length]),
+  );
+  const resultCount = filterEnrollments(allEnrollments, draft, customerId).length;
+
+  return (
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Filters"
+      footerClassName="p-3"
+      footer={
+        <div className="grid grid-cols-[1fr_2fr] gap-3">
+          <Button type="button" variant="outline" className="h-12 rounded-xl bg-white" onClick={() => setDraft(DEFAULT_ENROLLMENT_FILTERS)}>
+            Clear All
+          </Button>
+          <Button
+            type="button"
+            className="h-12 rounded-xl shadow-[0_10px_24px_-12px_rgba(90,65,63,0.7)]"
+            onClick={() => { onApply(draft); onClose(); }}
+          >
+            Apply Filters · {resultCount}
+          </Button>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-5">
+        <section className="flex flex-col gap-2.5">
+          <h3 className="text-sm font-semibold text-foreground">Status</h3>
+          <div role="radiogroup" aria-label="Status" className="grid grid-cols-2 gap-2">
+            {STATUS_FILTERS.map((f) => {
+              const isOn = draft.status === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={isOn}
+                  onClick={() => set({ status: f.key })}
+                  className={`flex min-h-12 items-center justify-between gap-2 rounded-2xl border px-3.5 text-sm font-medium transition-colors ${
+                    isOn
+                      ? 'border-primary bg-[#F6EEEC] text-primary'
+                      : 'border-[var(--pearl-edge)] bg-white text-foreground hover:bg-[#FBF8F6]'
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={`size-2 shrink-0 rounded-full ${f.dot ?? 'bg-primary/40'}`} aria-hidden="true" />
+                    <span className="truncate">{f.label}</span>
+                  </span>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                    isOn ? 'bg-primary text-primary-foreground' : 'bg-[#F4EFEC] text-muted-foreground'
+                  }`}>
+                    {statusCounts[f.key]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-2.5">
+          <h3 className="text-sm font-semibold text-foreground">Jewelry consultant</h3>
+          <JcFilterSelect value={draft.jc} onChange={(v) => set({ jc: v })} />
+        </section>
+
+        {customerId && (
+          <section className="flex flex-col gap-2.5">
+            <h3 className="text-sm font-semibold text-foreground">Customer</h3>
+            <label className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-[var(--pearl-edge)] bg-white px-3.5 py-2">
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium text-foreground">Only {customerName ?? 'this customer'}</span>
+                <span className="block text-xs text-muted-foreground">The customer attached in the header</span>
+              </span>
+              <Switch checked={draft.onlyCustomer} onCheckedChange={(v) => set({ onlyCustomer: v })} />
+            </label>
+          </section>
+        )}
+      </div>
+    </BottomSheet>
+  );
+}
+
+function EnrollmentsTab({ filters, onFiltersChange, isFilterOpen, onFilterClose }) {
   const customerId   = useSelector(selectCartCustomerId);
   const customerName = useSelector(selectCartCustomerName);
 
-  const isAttached   = !!customerId;
-  const [showOnlyCustomer, setShowOnlyCustomer] = useState(false);
-
   const { data: allEnrollments = [], isLoading, isError, refetch } = useSchemeEnrollments();
 
-  const enrollments = allEnrollments.filter((e) => {
-    if (showOnlyCustomer && isAttached && e.partyId !== customerId) return false;
-    if (jcFilter === NO_JC) return e.jcId == null;
-    if (jcFilter !== ALL_JC) return String(e.jcId) === jcFilter;
-    return true;
-  });
-  const isFiltered = (showOnlyCustomer && isAttached) || jcFilter !== ALL_JC;
+  const enrollments = filterEnrollments(allEnrollments, filters, customerId);
+  const isFiltered  = countActiveFilters(filters, customerId) > 0;
+  const jcName = filters.jc === NO_JC
+    ? 'Not assigned'
+    : getJcOptions(allEnrollments).options.find(([id]) => id === filters.jc)?.[1];
+  const appliedChips = [
+    filters.status !== 'all' && {
+      key: 'status',
+      label: STATUS_FILTERS.find((f) => f.key === filters.status)?.label,
+      clear: { status: 'all' },
+    },
+    filters.jc !== ALL_JC && { key: 'jc', label: `JC: ${jcName ?? '—'}`, clear: { jc: ALL_JC } },
+    filters.onlyCustomer && customerId && { key: 'cust', label: customerName ?? 'This customer', clear: { onlyCustomer: false } },
+  ].filter(Boolean);
 
   const [receiptTarget, setReceiptTarget] = useState(null);
   const [detailTargetId, setDetailTargetId] = useState(null);
@@ -370,6 +614,19 @@ function EnrollmentsTab({ jcFilter }) {
   // 'schemes' query, this sheet picks up the fresh status on the next
   // render instead of keeping a stale snapshot from when it was opened.
   const detailTarget = allEnrollments.find((e) => e.enrollmentId === detailTargetId) ?? null;
+
+  const filterSheet = (
+    <EnrollmentFiltersSheet
+      key={isFilterOpen ? 'open' : 'closed'}
+      isOpen={isFilterOpen}
+      onClose={onFilterClose}
+      applied={filters}
+      onApply={onFiltersChange}
+      allEnrollments={allEnrollments}
+      customerId={customerId}
+      customerName={customerName}
+    />
+  );
 
   if (isLoading) {
     return <InlineLoader className="py-16" label="Loading enrollments…" />;
@@ -381,14 +638,33 @@ function EnrollmentsTab({ jcFilter }) {
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-      {isAttached && (
-        <label className="col-span-full flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-border bg-card px-4">
-          <span className="truncate text-sm font-medium text-foreground">
-            Show only {customerName ?? 'this customer'}&apos;s enrollments
-          </span>
-          <Switch checked={showOnlyCustomer} onCheckedChange={setShowOnlyCustomer} />
-        </label>
-      )}
+      <div className="col-span-full flex flex-wrap items-center gap-2">
+        <p className="mr-1 text-sm text-muted-foreground">
+          <span className="font-semibold tabular-nums text-foreground">{enrollments.length}</span>
+          {' '}enrollment{enrollments.length === 1 ? '' : 's'}{isFiltered ? ' match' : ''}
+        </p>
+        {appliedChips.map((chip) => (
+          <button
+            key={chip.key}
+            type="button"
+            onClick={() => onFiltersChange({ ...filters, ...chip.clear })}
+            aria-label={`Remove filter ${chip.label}`}
+            className="flex h-8 max-w-[14rem] items-center gap-1.5 rounded-full bg-[#F6EEEC] pl-3 pr-2 text-xs font-medium text-primary shadow-[inset_0_0_0_1px_rgba(90,65,63,0.15)] transition-colors hover:bg-[#EFE3E0]"
+          >
+            <span className="truncate">{chip.label}</span>
+            <X size={13} aria-hidden="true" />
+          </button>
+        ))}
+        {appliedChips.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onFiltersChange(DEFAULT_ENROLLMENT_FILTERS)}
+            className="h-8 px-2 text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          >
+            Clear all
+          </button>
+        )}
+      </div>
 
       {enrollments.length === 0 ? (
         <EmptyState
@@ -403,76 +679,16 @@ function EnrollmentsTab({ jcFilter }) {
         />
       ) : (
         enrollments.map((enrollment) => (
-          <div key={enrollment.enrollmentId} className="app-card p-4 flex flex-col gap-3">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-sm font-semibold text-foreground">{enrollment.schemeName}</p>
-                <p className="text-xs text-muted-foreground">{enrollment.partyName} · <PhoneLink phone={enrollment.mobile} /></p>
-              </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                STATUS_STYLES[enrollment.status] ?? STATUS_STYLES.default
-              }`}>
-                {enrollment.status}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-              <span className="text-muted-foreground">Jewelry Consultant</span>
-              <span className={`truncate text-right font-medium ${enrollment.jcName ? 'text-foreground/80' : 'text-muted-foreground'}`}>
-                {enrollment.jcName ?? 'Not assigned'}
-              </span>
-
-              <span className="text-muted-foreground">Monthly</span>
-              <span className="text-right font-medium text-foreground/80">
-                {formatCurrency(enrollment.schemeAmount)}
-              </span>
-
-              <span className="text-muted-foreground">Tenure</span>
-              <span className="text-right font-medium text-foreground/80">
-                {enrollment.tenure} months
-              </span>
-
-              <span className="text-muted-foreground">Invested</span>
-              <span className="text-right font-medium text-foreground/80">
-                {formatCurrency(enrollment.investedAmount)}
-              </span>
-
-              {enrollment.benefitAmount > 0 && (
-                <>
-                  <span className="text-muted-foreground">Benefit</span>
-                  <span className="text-right font-medium text-status-in-stock">
-                    {formatCurrency(enrollment.benefitAmount)}
-                  </span>
-                </>
-              )}
-
-              <span className="text-muted-foreground">Enrolled</span>
-              <span className="text-right text-muted-foreground text-xs">
-                {formatDate(enrollment.documentDate)}
-              </span>
-            </div>
-
-            <div className="flex gap-2 mt-1">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDetailTargetId(enrollment.enrollmentId)}
-              >
-                View Details
-              </Button>
-              {enrollment.hasPendingInstallment && enrollment.status !== 'cancelled' && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setReceiptTarget(enrollment)}
-                >
-                  Record Payment
-                </Button>
-              )}
-            </div>
-          </div>
+          <EnrollmentCard
+            key={enrollment.enrollmentId}
+            enrollment={enrollment}
+            onDetails={() => setDetailTargetId(enrollment.enrollmentId)}
+            onRecordPayment={() => setReceiptTarget(enrollment)}
+          />
         ))
       )}
+
+      {filterSheet}
 
       <ReceiptSheet
         enrollment={receiptTarget}
@@ -491,7 +707,11 @@ function EnrollmentsTab({ jcFilter }) {
 
 function SchemesScreen() {
   const [activeTab, setActiveTab] = useState('schemes');
-  const [jcFilter, setJcFilter] = useState(ALL_JC);
+  const [filters, setFilters] = useState(DEFAULT_ENROLLMENT_FILTERS);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const customerId = useSelector(selectCartCustomerId);
+  const filterCount = countActiveFilters(filters, customerId);
+  const isEnrollments = activeTab === 'enrollments';
 
   const TABS = [
     { key: 'schemes',     label: 'Schemes' },
@@ -499,14 +719,29 @@ function SchemesScreen() {
   ];
 
   return (
-    <div className="p-4 pb-8">
+    <div className={`p-4 md:p-6 md:pb-8 ${isEnrollments ? 'pb-28' : 'pb-8'}`}>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="w-full sm:max-w-md">
           <PillTabs tabs={TABS} value={activeTab} onChange={setActiveTab} />
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:shrink-0">
-          {activeTab === 'enrollments' && <JcFilterSelect value={jcFilter} onChange={setJcFilter} />}
-          <Button asChild className="h-11 w-full gap-2 sm:w-auto sm:shrink-0">
+          {isEnrollments && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsFilterOpen(true)}
+              className="hidden h-11 gap-2 rounded-xl border-(--pearl-edge) bg-white px-4 text-sm font-medium text-foreground shadow-[var(--pearl-shadow)] hover:bg-white md:flex"
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              Filters
+              {filterCount > 0 && (
+                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground tabular-nums">
+                  {filterCount}
+                </span>
+              )}
+            </Button>
+          )}
+          <Button asChild className="h-11 w-full gap-2 rounded-xl shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)] sm:w-auto sm:shrink-0">
             <Link href="/schemes/enroll">
               <Plus size={16} /> Enroll Customer
             </Link>
@@ -514,8 +749,34 @@ function SchemesScreen() {
         </div>
       </div>
 
-      {activeTab === 'schemes'     && <SchemesTab />}
-      {activeTab === 'enrollments' && <EnrollmentsTab jcFilter={jcFilter} />}
+      {activeTab === 'schemes' && <SchemesTab />}
+      {isEnrollments && (
+        <EnrollmentsTab
+          filters={filters}
+          onFiltersChange={setFilters}
+          isFilterOpen={isFilterOpen}
+          onFilterClose={() => setIsFilterOpen(false)}
+        />
+      )}
+
+      {/* Phones: floating Filter button, like the catalog. */}
+      {isEnrollments && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center md:hidden">
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen(true)}
+            className="sidebar-glass pointer-events-auto flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-background shadow-[0_14px_32px_-12px_rgba(40,30,28,0.55)] active:bg-white/10"
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            Filter
+            {filterCount > 0 && (
+              <span className="flex size-5 items-center justify-center rounded-full bg-background text-[11px] font-semibold text-primary tabular-nums">
+                {filterCount}
+              </span>
+            )}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -18,11 +18,11 @@ const PAYMENT_LOGOS = [
 
 export default function CheckoutTrustStrip() {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-border bg-muted/40 px-4 py-4 sm:flex-row sm:items-center justify-center sm:px-5">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+    <section className="flex flex-col justify-center gap-4 rounded-3xl bg-white/60 px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--pearl-edge)] sm:flex-row sm:items-center sm:px-5">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
         {TRUST_ITEMS.map(({ icon: Icon, label }) => (
           <div key={label} className="flex items-center gap-1.5">
-            <Icon size={14} className="text-accent shrink-0" aria-hidden="true" />
+            <Icon size={14} className="text-primary/70 shrink-0" aria-hidden="true" />
             <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
               {label}
             </span>
