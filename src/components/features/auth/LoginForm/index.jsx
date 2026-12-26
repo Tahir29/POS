@@ -163,10 +163,12 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <div className="flex w-full overflow-hidden sm:shadow-lg">
+    <div className="flex min-h-screen">
+      {/* Redesign 2026-12-26: the pearl backdrop on <body> shows through; the photo panel floats with rounded corners and
+          the form sits on a frosted card. */}
+      <div className="flex w-full overflow-hidden">
 
-        <div className="relative hidden w-[42%] shrink-0 flex-col overflow-hidden bg-primary sm:flex">
+        <div className="relative hidden w-[42%] shrink-0 flex-col overflow-hidden bg-primary shadow-lg sm:m-3 sm:flex sm:rounded-3xl">
           <Image
             src="/images/login-banner.png"
             alt=""
@@ -199,8 +201,8 @@ export default function LoginForm() {
           </div>
         </div>
 
-        <div className="flex flex-1 items-center justify-center bg-card px-6 py-10 sm:px-14 sm:py-12">
-          <div className="w-full max-w-sm">
+        <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-10 sm:py-12">
+          <div className="glass-strong w-full max-w-md rounded-3xl px-6 py-8 sm:px-10 sm:py-10">
 
             <div className="mb-8 flex justify-center sm:hidden">
               <Logo variant="full" width={130} height={42} priority />

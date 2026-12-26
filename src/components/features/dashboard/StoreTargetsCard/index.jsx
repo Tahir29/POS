@@ -71,7 +71,7 @@ function Metric({ m, day, daysInMonth }) {
         </span>
       </div>
       <div
-        className="relative mt-2 h-2.5 overflow-hidden rounded-full bg-muted"
+        className="relative mt-2 h-2.5 overflow-hidden rounded-full bg-[rgba(90,65,63,0.07)] shadow-[inset_0_1px_2px_rgba(40,30,28,0.08)]"
         role="progressbar"
         aria-label={`${m.label}: ${Math.round(share * 100)}% of target`}
         aria-valuemin={0}
@@ -105,9 +105,9 @@ export default function StoreTargetsCard() {
   const monthName = MONTHS[Number(data.month.slice(5, 7)) - 1] ?? '';
 
   return (
-    <section className="rounded-xl border border-border bg-card shadow-sm p-5" aria-labelledby="store-targets-title">
+    <section className="app-card p-5" aria-labelledby="store-targets-title">
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="store-targets-title" className="flex items-center gap-2 font-heading text-base text-foreground">
+        <h2 id="store-targets-title" className="flex items-center gap-2 app-section-title">
           <Target size={16} className="text-primary" aria-hidden="true" />
           {monthName} store targets
         </h2>
@@ -116,7 +116,7 @@ export default function StoreTargetsCard() {
           {data.computedAt && ` · ${isError ? "couldn't refresh, showing" : 'updated'} ${time(data.computedAt)}`}
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-x-8 divide-y divide-border md:grid-cols-2 md:divide-y-0">
+      <div className="grid grid-cols-1 gap-x-8 divide-y divide-(--pearl-edge) md:grid-cols-2 md:divide-y-0">
         {data.metrics.map((m) => <Metric key={m.key} m={m} day={data.day} daysInMonth={data.daysInMonth} />)}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">

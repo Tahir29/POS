@@ -194,7 +194,7 @@ function ManualRateEditor({ line, previewLine, edits, onChange, isUpdating }) {
   const components = line.item_components ?? [];
   if (!components.length) return null;
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+    <div className="flex flex-col gap-2 app-card p-3">
       <p className="text-xs font-medium text-muted-foreground">
         Edit rates {isUpdating && <span className="font-normal">· recalculating…</span>}
       </p>
@@ -563,7 +563,7 @@ function SoldItemFlowForm({ flow, onDone }) {
       </div>
 
       {total > 0 && (
-        <div className="flex justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium">
+        <div className="flex justify-between app-card px-4 py-3 text-sm font-medium">
           <span className="text-muted-foreground">{config.totalLabel}</span>
           <span className="text-foreground">{formatINR(total)}</span>
         </div>
@@ -803,7 +803,7 @@ function MetalLineItemForm({ type, onDone }) {
         </div>
 
         {config.pickerMode === 'search' && showPicker && (
-          <div className="rounded-xl border border-border bg-card p-3">
+          <div className="app-card p-3">
             {addingItems ? (
               <p className="text-xs text-muted-foreground">Fetching prices for selected items…</p>
             ) : (
@@ -874,7 +874,7 @@ function MetalLineItemForm({ type, onDone }) {
       </div>
 
       {total > 0 && (
-        <div className="flex justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium">
+        <div className="flex justify-between app-card px-4 py-3 text-sm font-medium">
           <span className="text-muted-foreground">Total</span>
           <span className="text-foreground">{formatINR(total)}</span>
         </div>
@@ -1029,7 +1029,7 @@ function RefundNewForm({ onDone }) {
       </div>
 
       {total > 0 && (
-        <div className="flex justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium">
+        <div className="flex justify-between app-card px-4 py-3 text-sm font-medium">
           <span className="text-muted-foreground">Total Refund</span>
           <span className="text-foreground">{formatINR(total)}</span>
         </div>
@@ -1336,7 +1336,7 @@ function TransactionsScreen() {
           )}
 
           {view === 'new' && (
-            <div key={`new-${activeTab}`} className="rounded-xl border border-border bg-card p-4">
+            <div key={`new-${activeTab}`} className="app-card p-4">
               <activeTabConfig.NewForm onDone={() => setView('list')} />
             </div>
           )}

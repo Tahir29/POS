@@ -108,11 +108,11 @@ export default function ProductSearchBar({
   return (
     <>
       <div className="w-full">
-        <div className="relative flex-1 bg-white">
+        <div className="relative flex-1">
 
           <span
             aria-hidden="true"
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            className="absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-muted-foreground pointer-events-none"
           >
             <Search size={16} />
           </span>
@@ -129,7 +129,7 @@ export default function ProductSearchBar({
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             aria-label="Search products or scan barcode"
-            className="min-h-[44px] pl-9 pr-16"
+            className="min-h-11 rounded-xl border-(--pearl-edge) bg-white pl-10 pr-16 shadow-[var(--pearl-shadow)] focus-visible:bg-white"
           />
 
           <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">

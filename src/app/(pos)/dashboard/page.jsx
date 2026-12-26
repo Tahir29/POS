@@ -2,7 +2,9 @@
 
 import { Suspense, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { BellRing } from 'lucide-react';
+import { BellRing, UsersRound, X } from 'lucide-react';
+import { useAuth } from '@/hooks/auth/useAuth';
+import { useHasMounted } from '@/hooks/ui/useHasMounted';
 import { RevenueIcon, OrdersIcon } from '@/components/features/dashboard/KPICard/icons';
 
 import KPICard              from '@/components/features/dashboard/KPICard';
@@ -37,18 +39,59 @@ function JcFilter({ storeId, value, onChange, documentJcs }) {
   const options = new Map(documentJcs);
   for (const p of salesPersons) options.set(p.employee_id, p.employee_name);
   const sorted = [...options].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+  // Redesign 2026-12-26: a compact frosted pill in the greeting row instead of a full-size form dropdown; with a
+  // consultant picked it turns champagne and gets a one-tap ✕ back to everyone.
+  const picked = value != null;
   return (
-    <Select value={value == null ? ALL_JC : String(value)} onValueChange={(v) => onChange(v === ALL_JC ? null : Number(v))}>
-      <SelectTrigger className="h-11 w-full bg-card sm:w-64" aria-label="Filter by jewelry consultant">
-        <SelectValue placeholder={isLoading ? 'Loading…' : 'All jewelry consultants'} />
-      </SelectTrigger>
+    <div className="flex items-center gap-1.5">
+      <Select value={picked ? String(value) : ALL_JC} onValueChange={(v) => onChange(v === ALL_JC ? null : Number(v))}>
+        <SelectTrigger
+          className={picked
+            ? 'h-10 w-auto max-w-[17rem] gap-2 rounded-full border-[rgba(201,162,107,0.45)] bg-[linear-gradient(135deg,#FBF1DC,#F2E0BD)] px-3.5 text-[#6B4A1E] shadow-[0_6px_16px_-10px_rgba(138,100,48,0.6)]'
+            : 'h-10 w-auto max-w-[17rem] gap-2 rounded-full border-white/90 bg-white/75 px-3.5 shadow-(--pearl-shadow) backdrop-blur-md hover:bg-white'}
+          aria-label="Filter by jewelry consultant"
+        >
+          <UsersRound size={15} aria-hidden="true" className="shrink-0 opacity-70" />
+          <span className="text-xs text-muted-foreground">Viewing</span>
+          <SelectValue placeholder={isLoading ? 'Loading…' : 'All consultants'} />
+        </SelectTrigger>
       <SelectContent className="max-h-64 overflow-y-auto">
-        <SelectItem value={ALL_JC}>All jewelry consultants</SelectItem>
-        {sorted.map(([id, name]) => (
-          <SelectItem key={id} value={String(id)}>{name}</SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+          <SelectItem value={ALL_JC}>All consultants</SelectItem>
+          {sorted.map(([id, name]) => (
+            <SelectItem key={id} value={String(id)}>{name}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {picked && (
+        <button
+          type="button"
+          onClick={() => onChange(null)}
+          aria-label="Show all consultants"
+          className="flex size-10 items-center justify-center rounded-full bg-white/75 text-muted-foreground shadow-(--pearl-shadow) backdrop-blur-md hover:bg-white hover:text-foreground active:scale-95"
+        >
+          <X size={15} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** "Good afternoon, <name>" + today's date — the dashboard's app-style home header (redesign 2026-12-26). */
+function DashboardGreeting() {
+  const { user } = useAuth();
+  const mounted = useHasMounted();
+  // Time of day is the device's, so it is worked out only after mount (the server render may be in another timezone).
+  const hour = mounted ? new Date().getHours() : null;
+  const greeting = hour == null ? 'Welcome back' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const date = mounted ? new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) : '\u00A0';
+  const name = user?.username ? user.username.charAt(0).toUpperCase() + user.username.slice(1) : null;
+  return (
+    <div className="min-w-0">
+      <h2 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+        {greeting}{name ? `, ${name}` : ''}
+      </h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">{date}</p>
+    </div>
   );
 }
 
@@ -122,20 +165,16 @@ function DashboardScreen() {
 
       <div className="flex flex-col gap-6 max-w-[1600px] mx-auto w-full px-4 py-4 md:px-6">
 
-        {/* Top row: head-office announcements (left, hidden when there are none) beside the JC filter (right).
-            Stacks on small screens; with no announcement the filter stays on the right as before. */}
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-col gap-3 md:flex-row md:items-start">
-            <Announcements className="min-w-0 md:flex-1" />
-            <div className="flex sm:justify-end md:ml-auto md:shrink-0">
-              <JcFilter storeId={activeStoreId} value={jcId} onChange={setJcId} documentJcs={[...schemeJcs, ...jcOptions]} />
-            </div>
+        {/* Top row (redesign 2026-12-26): greeting on the left, the consultant filter pill on the right; head-office
+            announcements full width underneath (hidden when there are none). */}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <DashboardGreeting />
+            {/* No explanatory note under the filter (removed 2026-12-26 at the user's request: it raised questions).
+                With a consultant picked, returns/exchanges/URD — not tracked per consultant — simply aren't shown. */}
+            <JcFilter storeId={activeStoreId} value={jcId} onChange={setJcId} documentJcs={[...schemeJcs, ...jcOptions]} />
           </div>
-          {jcId != null && (
-            <p className="text-xs text-muted-foreground sm:text-right">
-              Showing this jewelry consultant&rsquo;s sales, orders, schemes and feedback. Returns, exchanges and URD aren&rsquo;t tracked per consultant.
-            </p>
-          )}
+          <Announcements className="min-w-0" />
         </div>
 
         {/* ── ROW 1: KPI cards ───────────────────────────────────── */}
@@ -180,9 +219,9 @@ function DashboardScreen() {
 
         {/* ── ROW 3: Reminders ───────────────────────────────────── */}
         <div>
-          <div className="flex items-center gap-2 mb-3">
-            <BellRing size={16} className="text-primary" aria-hidden="true" />
-            <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="flex items-center gap-2.5 mb-3">
+            <span className="app-icon-badge size-8" aria-hidden="true"><BellRing size={15} /></span>
+            <h2 className="app-section-title">
               Today&rsquo;s Reminders
             </h2>
           </div>

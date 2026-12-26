@@ -63,7 +63,7 @@ export default function CartPage() {
             </p>
           )}
 
-          <div className="rounded-xl border border-border bg-card px-4">
+          <div className="app-card px-4">
             {displayRows.map((row) => (
               <CartItemRow
                 key={row.key}
@@ -86,7 +86,7 @@ export default function CartPage() {
           </div>
           <DeferredFreeGiftNote items={items} invoice={invoice} order={order} />
 
-          <div className="rounded-xl border border-border bg-card p-4">
+          <div className="app-card p-4">
             <CartSummary totals={pricedTotals} isPricing={isPricing} discountBreakdown={discountBreakdown} />
           </div>
 

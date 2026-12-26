@@ -342,7 +342,7 @@ export default function CheckoutPaymentSection({
   const Wrapper = bare ? 'div' : 'section';
 
   return (
-    <Wrapper className={bare ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm'}>
+    <Wrapper className={bare ? 'flex flex-col gap-3' : 'flex flex-col gap-3 app-card p-5 '}>
       {!hideHelpers && customerId && (
         <div className="flex flex-col gap-2">
           {helpers.isLoading && (

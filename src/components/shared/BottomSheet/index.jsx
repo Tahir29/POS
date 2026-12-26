@@ -54,7 +54,7 @@ export default function BottomSheet({
           <motion.div
             aria-hidden="true"
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
+            className="fixed inset-0 z-40 bg-[rgba(42,30,28,0.22)] backdrop-blur-[4px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -67,27 +67,32 @@ export default function BottomSheet({
             aria-modal="true"
             aria-label={title}
             tabIndex={-1}
+            // Redesign 2026-12-26: a frosted glass panel. On a tablet/laptop it floats with a small gap from the
+            // screen edges; on a phone it's a frosted bottom sheet with a grab handle. Content cards stay solid white.
             className={`
-              fixed z-50 shadow-2xl flex flex-col outline-none
-              bg-card
+              fixed z-50 flex flex-col outline-none
+              glass-strong overflow-hidden
 
               /* Mobile — bottom sheet (and every width, when alwaysBottom) */
               bottom-0 left-0 right-0
-              rounded-t-2xl max-h-[85vh]
+              rounded-t-3xl max-h-[88vh]
 
               /* Tablet — side sheet, unless alwaysBottom keeps this a bottom sheet */
               ${alwaysBottom ? '' : `
-                md:bottom-0 md:top-0 md:left-auto md:right-0
-                md:rounded-none md:rounded-l-2xl
-                md:h-full md:max-h-full md:w-full ${maxWidth}
+                md:bottom-3 md:top-3 md:left-auto md:right-3
+                md:rounded-3xl
+                md:max-h-none md:w-[calc(100%-1.5rem)] ${maxWidth}
               `}
             `}
             {...panelMotion}
             transition={{ duration: DURATION.panel, ease: EASE_PREMIUM }}
           >
-            <div className="flex items-center justify-between px-3 pt-3 pb-2.5 sm:px-5 sm:pt-5 sm:pb-4 border-b border-border shrink-0">
-              {/* Visual uppercase only — aria-label above keeps the real-case title for screen readers. */}
-              <h2 className="text-base font-bold uppercase tracking-wide text-foreground">
+            {/* Grab handle — phone / bottom-sheet only. */}
+            <div className={cn('flex justify-center pt-2.5', !alwaysBottom && 'md:hidden')} aria-hidden="true">
+              <span className="h-1 w-10 rounded-full bg-[rgba(90,65,63,0.18)]" />
+            </div>
+            <div className="flex items-center justify-between gap-3 px-4 pt-2 pb-3 sm:px-5 sm:pt-4 sm:pb-3.5 border-b border-(--pearl-edge) shrink-0">
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">
                 {title}
               </h2>
               <button
@@ -95,22 +100,22 @@ export default function BottomSheet({
                 onClick={onClose}
                 aria-label="Close"
                 className="
-                  sm:min-w-11 sm:min-h-11 min-w-8 min-h-8 flex items-center justify-center
-                  rounded-full text-muted-foreground
-                  hover:text-foreground hover:bg-secondary
-                  transition-colors duration-standard ease-premium
+                  size-10 shrink-0 flex items-center justify-center
+                  rounded-full bg-white/70 text-muted-foreground shadow-(--pearl-shadow)
+                  hover:text-foreground hover:bg-white active:scale-95
+                  transition-all duration-standard ease-premium
                 "
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-3 py-3 sm:px-5 sm:py-5">
+            <div className="flex-1 overflow-y-auto px-3 py-3 sm:px-5 sm:py-4">
               {children}
             </div>
 
             {footer && (
-              <div className={cn('shrink-0 sm:px-5 sm:py-4 px-3 py-2 border-t border-border', footerClassName)}>
+              <div className={cn('shrink-0 sm:px-5 sm:py-4 px-3 py-2 border-t border-(--pearl-edge) bg-white/40', footerClassName)}>
                 {footer}
               </div>
             )}

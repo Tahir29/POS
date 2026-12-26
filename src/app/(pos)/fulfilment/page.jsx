@@ -107,7 +107,7 @@ function FulfilmentScreen() {
       ) : (
         <>
           <p className="text-xs text-muted-foreground">{rows.length} of {total} line{total === 1 ? '' : 's'}</p>
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="overflow-hidden app-card">
             {rows.map((l) => <LineRow key={l.fulfilment_item_id} line={l} onSelect={() => setSelected(l.fulfilment_item_id)} />)}
           </div>
           {list.hasNextPage && (

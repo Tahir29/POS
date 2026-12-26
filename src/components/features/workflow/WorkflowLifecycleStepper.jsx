@@ -51,7 +51,7 @@ export default function WorkflowLifecycleStepper({ order }) {
   return (
     <>
     {(isStopped || isComplete) && (
-      <p className={cn('mb-3 rounded-lg px-3 py-2 text-xs font-medium',
+      <p className={cn('mb-3 rounded-xl px-3 py-2 text-xs font-medium',
         isStopped ? 'bg-status-error/10 text-status-error' : 'bg-status-in-stock/10 text-status-in-stock')}>
         {isStopped
           ? `Cancelled${order.cancelled_at ? ` on ${formatDateTime(order.cancelled_at)}` : ''}${current > 0 ? '' : ' — the stage it stopped at is not recorded by the workflow panel.'}`
@@ -74,16 +74,18 @@ export default function WorkflowLifecycleStepper({ order }) {
             {!last && (
               <span
                 aria-hidden="true"
-                className={cn('absolute left-3 top-7 bottom-0 w-px -translate-x-1/2', isPast ? 'bg-status-in-stock' : 'bg-border')}
+                className={cn('absolute left-3 top-7 bottom-0 w-px -translate-x-1/2', isPast ? 'bg-status-in-stock/45' : 'bg-(--pearl-edge)')}
               />
             )}
             <span
               className={cn(
+                // Redesign 2026-12-26 (Pearl): soft green done-dots, the current step a cocoa dot with a champagne halo,
+                // upcoming steps white with a hairline edge.
                 'relative z-10 mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold tabular-nums',
-                isPast && 'border-status-in-stock bg-status-in-stock text-white',
-                isCurrent && !isStopped && 'border-primary bg-primary text-primary-foreground ring-4 ring-primary/15',
+                isPast && 'border-transparent bg-[linear-gradient(145deg,#2FB06A,#189351)] text-white shadow-[0_3px_8px_-3px_rgba(24,147,81,0.6)]',
+                isCurrent && !isStopped && 'border-transparent bg-primary text-primary-foreground ring-4 ring-[rgba(217,181,122,0.35)] shadow-[0_4px_10px_-4px_rgba(90,65,63,0.7)]',
                 isCurrent && isStopped && 'border-status-error bg-status-error text-white',
-                !isPast && !isCurrent && 'border-border bg-background text-muted-foreground',
+                !isPast && !isCurrent && 'border-(--pearl-edge) bg-white text-muted-foreground shadow-xs',
               )}
             >
               {isPast ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : stage.stepNumber}
@@ -100,12 +102,12 @@ export default function WorkflowLifecycleStepper({ order }) {
                 <span className="min-w-0">
                   <span className={cn('block text-sm', isCurrent ? 'font-semibold text-foreground' : isPast ? 'font-medium text-foreground' : 'text-muted-foreground')}>
                     {stage.label}
-                    {isCurrent && <span className="ml-2 text-xs font-medium text-primary">{isStopped ? 'Stopped' : 'Current'}</span>}
+                    {isCurrent && <span className="ml-2 app-chip-gold align-middle">{isStopped ? 'Stopped' : 'Current'}</span>}
                   </span>
                   <span className="block text-xs text-muted-foreground">{stage.description}</span>
                   {isCurrent && !isStopped && order.sub_stage && (
-                    <span className="mt-1 flex items-center gap-1.5 rounded-md bg-primary/5 px-2 py-1">
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-primary">Now</span>
+                    <span className="mt-1.5 flex items-center gap-1.5 rounded-xl bg-[linear-gradient(135deg,#FDF6E9,#F6E9D0)] px-2.5 py-1.5 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)]">
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-[#7A5524]">Now</span>
                       <WorkflowSubStage subStage={order.sub_stage} />
                     </span>
                   )}
@@ -116,7 +118,7 @@ export default function WorkflowLifecycleStepper({ order }) {
               </button>
 
               {isOpen && (
-                <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 rounded-lg bg-muted/40 p-3 text-xs sm:grid-cols-2">
+                <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 rounded-xl bg-[#FBF8F6] p-3 text-xs shadow-[inset_0_0_0_1px_var(--pearl-edge)] sm:grid-cols-2">
                   {rows.map(([label, value]) => (
                     <div key={label} className="flex min-w-0 justify-between gap-3 sm:flex-col sm:justify-start sm:gap-0">
                       <dt className="text-muted-foreground">{label}</dt>

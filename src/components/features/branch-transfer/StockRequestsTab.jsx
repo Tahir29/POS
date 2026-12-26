@@ -115,7 +115,7 @@ function RequestCard({ r, companyId, isApprover, onAction, onCreateTransfer }) {
   const lastNote = [...(r.history ?? [])].reverse().find((h) => h.reason);
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+    <div className="flex flex-col gap-3 app-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

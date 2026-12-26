@@ -14,12 +14,12 @@ function toSlug(name) {
 
 function CategoryCheckboxRow({ label, checked, onChange }) {
   return (
-    <label className="flex items-center gap-2.5 py-2 cursor-pointer select-none text-sm text-foreground">
+    <label className="flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-xl px-2.5 text-sm text-foreground transition-colors hover:bg-(--pearl-hover) has-checked:bg-[linear-gradient(135deg,#FDF8EF,#F8EDDA)] has-checked:font-medium has-checked:shadow-[inset_0_0_0_1px_rgba(201,162,107,0.35)]">
       <input
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="h-4 w-4 rounded border-border text-accent focus-visible:ring-2 focus-visible:ring-accent accent-accent"
+        className="size-4 shrink-0 rounded accent-primary focus-visible:ring-2 focus-visible:ring-primary"
       />
       {label}
     </label>

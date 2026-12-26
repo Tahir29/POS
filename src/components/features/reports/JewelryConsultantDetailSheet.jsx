@@ -25,7 +25,7 @@ const TABS = [
 
 function StatCard({ label, value, subtext }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-card p-3 shadow-xs">
+    <div className="flex flex-col gap-0.5 app-card p-3 ">
       <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
       <span className="text-base font-bold text-foreground tabular-nums">{value}</span>
       {subtext && <span className="text-xs text-muted-foreground">{subtext}</span>}
@@ -124,7 +124,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
                 description="No specific product categories were recorded under this consultant in the selected period."
               />
             ) : (
-              <div className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card overflow-hidden">
+              <div className="flex flex-col divide-y divide-border app-card overflow-hidden">
                 {categories.map((cat) => {
                   const pct = Math.min(100, Math.round(((cat.total_value || 0) / totalSales) * 100));
                   return (
@@ -176,7 +176,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
               customers.map((c, i) => (
                 <div
                   key={`${c.document_no}-${i}`}
-                  className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3.5 shadow-xs"
+                  className="flex flex-col gap-2 app-card p-3.5 "
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -244,7 +244,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
               walkins.map((w, i) => (
                 <div
                   key={`${w.visit_id ?? w.mobile ?? i}-${i}`}
-                  className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3.5 shadow-xs"
+                  className="flex flex-col gap-1.5 app-card p-3.5 "
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

@@ -81,7 +81,7 @@ function QuestionCard({ question, number, value, otherText, answered, highlighte
     <div
       id={`los-${question.id}`}
       className={cn(
-        'flex flex-col gap-3 rounded-2xl border bg-card p-4 transition-shadow sm:p-5',
+        'flex flex-col gap-3 app-card p-4 transition-shadow sm:p-5',
         highlighted ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
       )}
     >
@@ -229,7 +229,7 @@ export default function LossOfSaleForm({ storeId, storeName, customer, initialJc
       <div
         id="los-jc"
         className={cn(
-          'flex flex-col gap-2 rounded-2xl border bg-card p-4 sm:p-5',
+          'flex flex-col gap-2 app-card p-4 sm:p-5',
           highlight === 'jc' && !jcName ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
         )}
       >

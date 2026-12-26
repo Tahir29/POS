@@ -149,7 +149,7 @@ export default function LossOfSalePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-card p-3 sm:p-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 app-card p-3 sm:p-4 md:grid-cols-3 xl:grid-cols-6">
         <FilterField label="Month">
           <Input type="month" value={selectedMonth} max={currentMonth()} onChange={(e) => setMonth(e.target.value)} className="h-11" aria-label="Month" />
         </FilterField>

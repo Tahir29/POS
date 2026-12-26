@@ -23,9 +23,12 @@ export default function AppShell({ children }) {
     <TooltipProvider delayDuration={300}>
       <NavigationGuardProvider>
         <VocEndVisitProvider>
-        <div className="flex h-screen w-screen overflow-hidden bg-background">
+        {/* App frame (redesign 2026-12-26): on a tablet/laptop the side menu and header float as frosted
+            panels with a small gap all round, over the soft backdrop painted on <body>. A phone keeps the
+            full-bleed layout (no gap) so no width is lost. */}
+        <div className="app-frame-h flex w-screen overflow-hidden md:gap-3 md:p-3">
           <Sidebar />
-          <div className="flex flex-col flex-1 overflow-hidden">
+          <div className="flex min-w-0 flex-col flex-1 overflow-hidden md:gap-3">
             <Header />
             <main
               className="relative flex-1 overflow-y-auto"

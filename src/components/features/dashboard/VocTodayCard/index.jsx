@@ -27,13 +27,13 @@ export default function VocTodayCard({ jcId = null }) {
   if (!activeStoreId && !isSuperAdmin) return null;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+    <div className="app-card p-5 ">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-heading text-base text-foreground">
+        <h2 className="flex items-center gap-2 app-section-title">
           <MessageSquareHeart size={18} className="text-primary" aria-hidden="true" />
           Voice of Lucira · Today
         </h2>
-        <Link href="/voc" className="flex items-center gap-0.5 text-sm text-primary hover:underline">
+        <Link href="/voc" className="app-chip px-3 py-1 text-xs hover:bg-[rgba(90,65,63,0.1)] active:scale-95">
           View all <ChevronRight size={14} aria-hidden="true" />
         </Link>
       </div>
@@ -46,11 +46,11 @@ export default function VocTodayCard({ jcId = null }) {
       ) : (
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg bg-muted/50 px-3 py-2.5">
+            <div className="rounded-xl bg-[#FBF8F6] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
               <p className="text-xs text-muted-foreground">Responses</p>
               <p className="text-2xl font-bold tabular-nums text-foreground">{total}</p>
             </div>
-            <div className="rounded-lg bg-muted/50 px-3 py-2.5">
+            <div className="rounded-xl bg-[#FBF8F6] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
               <p className="text-xs text-muted-foreground" title={NPS_HELP}>{NPS_LABEL}</p>
               <p className={cn('text-2xl font-bold tabular-nums', npsTone(summary?.nps.score))}>{summary?.nps.score ?? '—'}</p>
             </div>
@@ -59,14 +59,14 @@ export default function VocTodayCard({ jcId = null }) {
           {responses.length === 0 ? (
             <p className="text-sm text-muted-foreground">No feedback yet today. It&rsquo;s offered when a customer&rsquo;s visit ends.</p>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-(--pearl-edge)">
               {responses.slice(0, 3).map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">{r.customer.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{r.jc.name} · {answerLabel('q7', r.answers.q7)}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-foreground">
+                  <span className="shrink-0 app-chip px-2 py-0.5 tabular-nums">
                     {r.answers.q9}/10
                   </span>
                 </li>

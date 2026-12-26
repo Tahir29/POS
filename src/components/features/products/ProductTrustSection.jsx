@@ -31,21 +31,21 @@ const WHY_LUCIRA = [
 
 function WhyLuciraSection() {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6">
+    <div className="app-card p-5 md:p-6">
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
         <h2 className="font-heading text-lg text-foreground">Why Lucira</h2>
         <p className="text-sm text-muted-foreground">Three promises behind every piece</p>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-y-0 md:gap-6">
+      <div className="mt-4 grid grid-cols-1 divide-y divide-(--pearl-edge) md:grid-cols-3 md:divide-y-0 md:gap-6">
         {WHY_LUCIRA.map(({ num, title, body }, i) => (
           <div
             key={num}
             className={`flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0 md:py-0 ${
-              i > 0 ? 'md:border-l md:border-border md:pl-6' : ''
+              i > 0 ? 'md:border-l md:border-(--pearl-edge) md:pl-6' : ''
             }`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10 font-heading text-sm font-bold text-accent">
+            <span className="brand-coin flex size-9 items-center justify-center rounded-full text-sm font-semibold">
               {num}
             </span>
             <p className="text-sm font-semibold text-foreground mt-1">{title}</p>
@@ -91,7 +91,7 @@ function CertifiedQualityBlock() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <div className="app-card p-5 ">
         <div className="flex items-center justify-between">
           <h3 className="font-heading text-base text-foreground">Certified Quality Guaranteed</h3>
           <button
@@ -130,14 +130,14 @@ function CertifiedQualityBlock() {
         </DialogContent>
       </Dialog>
 
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <div className="app-card p-5 ">
         <Accordion
           type="multiple"
           defaultValue={ACCORDION_ITEMS.filter((item) => item.defaultOpen).map((item) => item.id)}
         >
           {ACCORDION_ITEMS.map((item) => (
             <AccordionItem key={item.id} value={item.id}>
-              <AccordionTrigger>{item.title}</AccordionTrigger>
+              <AccordionTrigger className="font-semibold hover:no-underline">{item.title}</AccordionTrigger>
               <AccordionContent className="flex flex-col gap-3 pb-4">
                 {item.image.length > 0 && (
                   <div className="flex items-center justify-start gap-3">

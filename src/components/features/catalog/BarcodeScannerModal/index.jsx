@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { X, RefreshCw, Camera } from 'lucide-react';
@@ -126,9 +127,10 @@ export default function BarcodeScannerModal({ isOpen, onDetected, onClose }) {
     onClose();
   }, [stopStream, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  return (
+  // Portal to <body>: opened from inside frosted (blurred) areas, a full-screen layer would otherwise be confined to them.
+  return createPortal(
     <>
       <div
         className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"
@@ -225,6 +227,7 @@ export default function BarcodeScannerModal({ isOpen, onDetected, onClose }) {
 
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

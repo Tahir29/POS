@@ -14,12 +14,12 @@ function toggle(arr, value) {
 
 function CheckboxRow({ label, checked, onChange }) {
   return (
-    <label className="flex items-center gap-2.5 py-2 cursor-pointer select-none text-sm text-foreground">
+    <label className="flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-xl px-2.5 text-sm text-foreground transition-colors hover:bg-(--pearl-hover) has-checked:bg-[linear-gradient(135deg,#FDF8EF,#F8EDDA)] has-checked:font-medium has-checked:shadow-[inset_0_0_0_1px_rgba(201,162,107,0.35)]">
       <input
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="h-4 w-4 rounded border-border text-accent focus-visible:ring-2 focus-visible:ring-accent accent-accent"
+        className="size-4 shrink-0 rounded accent-primary focus-visible:ring-2 focus-visible:ring-primary"
       />
       {label}
     </label>
@@ -115,9 +115,10 @@ function RangePair({ label, unit, fromValue, toValue, onChange }) {
 
 function Section({ title, children }) {
   return (
-    <AccordionItem value={title}>
-      <AccordionTrigger>{title}</AccordionTrigger>
-      <AccordionContent>{children}</AccordionContent>
+    // Redesign 2026-12-26 (Pearl): each filter group is its own soft card.
+    <AccordionItem value={title} className="mb-2 rounded-2xl border border-(--pearl-edge) bg-white/80 px-3 shadow-[var(--pearl-shadow)] not-last:border-b">
+      <AccordionTrigger className="py-3.5 text-sm font-semibold hover:no-underline">{title}</AccordionTrigger>
+      <AccordionContent className="pb-2">{children}</AccordionContent>
     </AccordionItem>
   );
 }
@@ -128,7 +129,7 @@ function MobileFilterMasterDetail({ sections }) {
 
   return (
     <div className="md:hidden -mx-3 flex h-[58vh]">
-      <div className="w-[38%] shrink-0 overflow-y-auto border-r border-border bg-muted/40">
+      <div className="w-[38%] shrink-0 overflow-y-auto border-r border-(--pearl-edge) bg-[#FBF8F6] p-1.5">
         {sections.map((s) => {
           const isActive = s.key === activeKey;
           return (
@@ -137,10 +138,10 @@ function MobileFilterMasterDetail({ sections }) {
               type="button"
               onClick={() => setActiveKey(s.key)}
               className={[
-                'flex w-full items-center justify-between gap-1.5 border-l-2 px-3 py-3 text-left text-xs font-medium transition-colors',
+                'mb-1 flex min-h-11 w-full items-center justify-between gap-1.5 rounded-xl px-3 text-left text-xs font-medium transition-colors',
                 isActive
-                  ? 'border-l-primary bg-card text-primary font-semibold'
-                  : 'border-l-transparent text-muted-foreground hover:bg-muted/70',
+                  ? 'bg-white text-primary font-semibold shadow-[var(--pearl-shadow)]'
+                  : 'text-muted-foreground hover:bg-(--pearl-hover)',
               ].join(' ')}
             >
               <span className="truncate">{s.title}</span>
@@ -335,7 +336,7 @@ export default function ProductFilterPanel({
         <button
           type="button"
           onClick={onClearFilters}
-          className="hidden self-end text-xs font-medium text-destructive hover:underline mb-1 md:block"
+          className="app-chip mb-1 hidden self-end text-destructive md:inline-flex"
         >
           Clear all
         </button>

@@ -304,7 +304,7 @@ function CheckoutScreen() {
             onPanResolved={setPanNumber}
             onPanDocumentResolved={setPanDocument}
           />
-          <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+          <section className="app-card p-5 ">
             <h2 className="text-sm font-bold text-foreground mb-2 flex items-center gap-1.5">
               <UserCog size={16} className="text-accent shrink-0" aria-hidden="true" />
               Jewelry Consultant <span className="text-destructive">*</span>
@@ -335,7 +335,7 @@ function CheckoutScreen() {
           )}
         </div>
         <div className="flex flex-col gap-5 w-full lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-12.5rem)] lg:overflow-y-auto">
-          <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+          <section className="app-card p-5 ">
             <h2 className="text-sm font-bold text-foreground mb-1 flex items-center gap-1.5">
               <Package size={16} className="text-accent shrink-0" aria-hidden="true" />
               Order Items <span className="text-muted-foreground font-normal text-xs">({displayRows.length} item{displayRows.length !== 1 ? 's' : ''})</span>
@@ -360,7 +360,7 @@ function CheckoutScreen() {
           </section>
 
           {hasDoc && (
-            <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <section className="app-card p-5 ">
               <h2 className="text-sm font-bold text-foreground mb-1 flex items-center gap-1.5">
                 <Receipt size={16} className="text-accent shrink-0" aria-hidden="true" />
                 Order Summary
@@ -392,7 +392,7 @@ function CheckoutScreen() {
           )}
 
           {hasDoc && (
-            <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm">
+            <section className="flex flex-col gap-3 app-card p-5 ">
               <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
                 <CreditCard size={16} className="text-accent shrink-0" aria-hidden="true" />
                 Payment

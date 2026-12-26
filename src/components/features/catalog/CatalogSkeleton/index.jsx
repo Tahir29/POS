@@ -10,9 +10,9 @@ const SKELETON_COUNT = 12;
 
 function ProductCardSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-      <Skeleton className="aspect-square w-full rounded-none" />
-      <div className="flex flex-col gap-2 p-3">
+    <div className="product-card flex flex-col overflow-hidden p-2">
+      <Skeleton className="aspect-square w-full rounded-[0.95rem]" />
+      <div className="flex flex-col gap-2 px-1.5 pb-1 pt-3">
         <Skeleton className="h-2.5 w-16" />
         <Skeleton className="h-3.5 w-full" />
         <Skeleton className="h-3.5 w-3/4" />

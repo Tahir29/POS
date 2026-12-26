@@ -100,7 +100,7 @@ export default function OrderConfirmationScreen({
         <p className="mt-1 text-sm text-muted-foreground">{docLabel} #{displayNo}</p>
       </div>
 
-      <div className="w-full max-w-md rounded-xl border border-border bg-card p-4 text-left shadow-sm">
+      <div className="w-full max-w-md app-card p-4 text-left ">
         {isLoading ? (
           <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />

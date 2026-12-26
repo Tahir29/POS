@@ -97,10 +97,10 @@ function StoreIndicator({ onOpen }) {
           : `Active store: ${activeStoreName ?? 'None'}`
       }
       className={cn(
-        'flex items-center gap-1.5 rounded-lg border border-input bg-card px-2.5 py-2 min-h-[44px] sm:px-3',
-        'text-sm font-medium text-foreground transition-colors duration-standard ease-premium',
+        'flex items-center gap-1.5 rounded-full border border-white/80 bg-white/60 px-3 py-2 min-h-11 shadow-xs sm:px-3.5',
+        'text-sm font-medium text-foreground transition-all duration-standard ease-premium',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        hasMultipleStores ? 'hover:bg-gray-100 hover:shadow-sm cursor-pointer' : 'cursor-default'
+        hasMultipleStores ? 'hover:bg-white hover:shadow-sm cursor-pointer active:scale-[0.98]' : 'cursor-default'
       )}
     >
       <Store size={15} aria-hidden="true" className="shrink-0 text-muted-foreground" />
@@ -160,7 +160,7 @@ export default function Header() {
   return (
     <>
       <header
-        className="flex items-center justify-between gap-2 border-b bg-card px-3 min-h-[64px] shrink-0 sm:gap-4 sm:px-4"
+        className="glass relative z-30 flex items-center justify-between gap-2 border-x-0 border-t-0 px-3 min-h-15 shrink-0 sm:gap-4 sm:px-4 md:rounded-2xl md:border"
         role="banner"
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -186,7 +186,7 @@ export default function Header() {
               <ArrowLeft size={18} aria-hidden="true" />
             </Button>
           )}
-          <h1 className="font-heading text-base text-foreground truncate sm:text-lg md:text-xl">
+          <h1 className="font-heading text-base font-semibold tracking-tight text-foreground truncate sm:text-lg">
             {pageTitle}
           </h1>
         </div>

@@ -10,7 +10,7 @@ import { TICKET_STATUS } from '@/lib/ticketing/constants';
 
 function Tile({ label, value, hint, emphasis }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-border bg-card px-4 py-3">
+    <div className="flex min-w-0 flex-col gap-0.5 app-card px-4 py-3">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <span className={`truncate text-xl font-semibold tabular-nums ${emphasis ? 'text-primary' : 'text-foreground'}`}>{value}</span>
       {hint && <span className="text-xs text-muted-foreground">{hint}</span>}

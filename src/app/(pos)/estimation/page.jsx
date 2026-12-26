@@ -69,7 +69,7 @@ function EstimationScreen() {
       )}
 
       {storeId && (!ticketNumber || isTicketReady) && (
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="app-card p-4">
           <CustomEstimateForm
             key={ticketNumber ?? 'blank'}
             ticket={isTicketReady ? ticket : null}

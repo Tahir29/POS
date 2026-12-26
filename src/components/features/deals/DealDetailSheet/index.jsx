@@ -69,7 +69,7 @@ function DealScoreBadge({ score }) {
 
 function Section({ title, icon: Icon, children }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+    <div className="flex flex-col gap-2 app-card p-4">
       <div className="flex items-center gap-2 border-b border-border/60 pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {Icon && <Icon size={14} className="text-primary shrink-0" aria-hidden="true" />}
         <span>{title}</span>

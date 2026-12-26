@@ -54,7 +54,7 @@ function Sparkline({ data }) {
 export default function KPICard({ label, value, trend, sparkline, icon: Icon, isLoading, accent = false }) {
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-border bg-card shadow-sm px-5 py-4">
+      <div className="app-card px-5 py-4">
         <Skeleton className="h-3 w-24 mb-3" />
         <Skeleton className="h-7 w-20 mb-4" />
         <Skeleton className="h-8 w-full" />
@@ -77,8 +77,11 @@ export default function KPICard({ label, value, trend, sparkline, icon: Icon, is
   return (
     <div
       className={cn(
-        'flex items-start justify-between gap-3 rounded-xl border bg-card shadow-sm px-5 py-4 transition-shadow duration-standard ease-premium hover:shadow-md',
-        accent ? 'border-accent/30 bg-accent/5' : 'border-border'
+        'flex items-start justify-between gap-3 app-card px-5 py-4 transition-all duration-standard ease-premium hover:-translate-y-0.5 hover:shadow-md',
+        // Accent (Today's Revenue): white with a faint champagne/blush glow from the corner (redesign 2026-12-26; was a beige tint).
+        accent
+          ? 'border-[#EFE3D0] bg-[radial-gradient(22rem_9rem_at_100%_0%,rgba(240,220,184,0.38),transparent_70%),radial-gradient(18rem_8rem_at_0%_100%,rgba(246,222,214,0.35),transparent_70%)] bg-card'
+          : 'border-border'
       )}
     >
       <div className="min-w-0 flex flex-col justify-between h-full">
@@ -89,7 +92,7 @@ export default function KPICard({ label, value, trend, sparkline, icon: Icon, is
         <p
           className={cn(
             'font-heading text-3xl mb-2 tabular-nums leading-none',
-            accent ? 'text-accent' : 'text-foreground'
+            accent ? 'font-semibold text-primary' : 'text-foreground'
           )}
         >
           {value}
@@ -108,8 +111,8 @@ export default function KPICard({ label, value, trend, sparkline, icon: Icon, is
       {Icon && (
         <span
           className={cn(
-            'flex h-11 w-11 shrink-0 items-center justify-center rounded-full',
-            accent ? 'bg-accent/15 text-accent' : 'bg-secondary text-primary'
+            'flex size-11 shrink-0 items-center justify-center rounded-full',
+            accent ? 'rates-coin !size-11' : 'bg-secondary text-primary'
           )}
           aria-hidden="true"
         >

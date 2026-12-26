@@ -8,13 +8,13 @@ import { resolveImageSrc } from '@/lib/resolveImageSrc';
 import { filterShopifyImagesByColor } from '@/lib/productImages';
 import { isShopifyImageUrl, shopifyImageLoader } from '@/lib/shopifyImageLoader';
 import { Skeleton } from '@/components/ui/skeleton';
-import StockStatusBadge from '@/components/shared/StockStatusBadge';
+import ProductStockTag from '@/components/features/products/ProductStockTag';
 import Logo from '@/components/shared/Logo';
 
 function NoImagePlaceholder() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted">
-      <Logo variant="icon" color="brown" width={48} height={48} className="opacity-40" />
+    <div className="flex h-full w-full flex-col items-center justify-center gap-2">
+      <Logo variant="icon" color="brown" width={48} height={48} className="opacity-25" />
       <span className="text-xs text-muted-foreground/70">No image available</span>
     </div>
   );
@@ -123,8 +123,8 @@ export default function ProductImageGallery({
       aria-selected={i === safeIndex}
       aria-label={slide.type === 'video' ? 'Product video' : `Image ${i + 1}`}
       onClick={() => setCurrentIndex(i)}
-      className={`relative w-14 h-14 shrink-0 rounded-lg overflow-hidden border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        i === safeIndex ? 'border-accent' : 'border-transparent hover:border-border'
+      className={`product-well relative w-14 h-14 shrink-0 rounded-xl! overflow-hidden border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        i === safeIndex ? 'border-[#C9A26B] shadow-[0_4px_12px_-6px_rgba(138,100,48,0.6)]' : 'border-white opacity-80 hover:opacity-100 hover:border-(--pearl-edge-warm)'
       }`}
     >
       {slide.type === 'video' ? (
@@ -180,7 +180,7 @@ export default function ProductImageGallery({
         )}
 
         <div
-          className="relative w-full flex-1 min-w-0 overflow-hidden rounded-2xl bg-muted"
+          className="product-well relative w-full flex-1 min-w-0 overflow-hidden rounded-3xl! border border-white shadow-[var(--pearl-shadow)]"
           style={{ aspectRatio: '1 / 1' }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -210,7 +210,7 @@ export default function ProductImageGallery({
                 alt={current.alt}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
+                className="object-cover mix-blend-multiply"
                 priority
                 fetchPriority="high"
                 onError={() => handleImgError(safeIndex)}
@@ -222,8 +222,8 @@ export default function ProductImageGallery({
           )}
           
           {stockStatus && (
-            <div className="absolute right-3 top-3 rounded-full bg-white/95">
-              <StockStatusBadge status={stockStatus} size="sm" />
+            <div className="absolute right-3 top-3">
+              <ProductStockTag status={stockStatus} />
             </div>
           )}
           
@@ -232,7 +232,7 @@ export default function ProductImageGallery({
               type="button"
               onClick={() => setZoomOpen(true)}
               aria-label="Open image zoom"
-              className="absolute right-2 bottom-2 flex items-center justify-center w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm shadow-sm text-stone-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+              className="float-btn absolute right-3 bottom-3 size-9 text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ZoomIn size={16} />
             </button>
@@ -241,11 +241,11 @@ export default function ProductImageGallery({
           {slides.length > 1 && (
             <>
               <button onClick={goPrev} aria-label="Previous"
-                className="absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm shadow-sm text-stone-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors">
+                className="float-btn absolute left-3 top-1/2 -translate-y-1/2 active:-translate-y-1/2 size-9 text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <ChevronLeft size={18} />
               </button>
               <button onClick={goNext} aria-label="Next"
-                className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm shadow-sm text-stone-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors">
+                className="float-btn absolute right-3 top-1/2 -translate-y-1/2 active:-translate-y-1/2 size-9 text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <ChevronRight size={18} />
               </button>
             </>

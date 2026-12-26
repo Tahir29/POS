@@ -34,9 +34,9 @@ export function EventRow({ event, onSelect }) {
     <button
       type="button"
       onClick={onSelect}
-      className="flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-accent/50 rounded-lg px-2 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="app-row flex w-full items-center gap-3 py-2.5 text-left px-2.5 -mx-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+      <span className="app-icon-badge size-11 shrink-0 !rounded-xl text-sm font-bold">
         {getInitials(event.name)}
       </span>
 
@@ -53,7 +53,7 @@ export function EventRow({ event, onSelect }) {
           Today
         </span>
       ) : event.daysUntil < 0 ? (
-        <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">
+        <span className="shrink-0 app-chip px-2 py-1 text-[11px]">
           {-event.daysUntil} {event.daysUntil === -1 ? 'day' : 'days'} ago
         </span>
       ) : (
@@ -81,9 +81,9 @@ export default function UpcomingEventsCard({ birthdays = [], anniversaries = [],
   const activeTabConfig = TABS.find((t) => t.key === activeTab);
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm p-5 h-full">
+    <div className="app-card p-5 h-full">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-heading text-base text-foreground">Upcoming Birthdays & Anniversaries</h2>
+        <h2 className="app-section-title">Upcoming Birthdays & Anniversaries</h2>
       </div>
 
       <PillTabs
@@ -99,7 +99,7 @@ export default function UpcomingEventsCard({ birthdays = [], anniversaries = [],
       />
 
       {isLoading ? (
-        <div className="divide-y divide-border">
+        <div className="divide-y divide-(--pearl-edge)">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3 py-3">
               <Skeleton className="h-11 w-11 shrink-0 rounded-xl" />
@@ -116,7 +116,7 @@ export default function UpcomingEventsCard({ birthdays = [], anniversaries = [],
           <p className="text-sm">{activeTabConfig.emptyLabel}</p>
         </div>
       ) : (
-        <div className="max-h-80 overflow-y-auto divide-y divide-border">
+        <div className="max-h-80 overflow-y-auto divide-y divide-(--pearl-edge)">
           {activeItems.map((event) => (
             <EventRow
               key={`${event.type}-${event.partyId}`}

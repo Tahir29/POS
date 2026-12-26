@@ -46,7 +46,7 @@ export default function StoreSelectModal({ isOpen, onClose }) {
         className={cn(
           'fixed z-50 top-[68px] left-4 right-4',
           'sm:left-auto sm:right-4 sm:w-72',
-          'rounded-xl border border-border bg-card shadow-lg',
+          'app-card shadow-lg',
           // Never taller than the screen below it; the store list scrolls inside (long lists on phones).
           'flex flex-col overflow-hidden max-h-[calc(100dvh-84px)]'
         )}

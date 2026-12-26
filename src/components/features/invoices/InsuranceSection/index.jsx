@@ -141,7 +141,7 @@ export default function InsuranceSection({ raw, autoOpen = false }) {
   return (
     <div className="flex flex-col gap-3">
       {policies.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 text-sm">
+        <div className="flex flex-col gap-2 app-card p-4 text-sm">
           <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
             <ShieldCheck size={13} />
             Insured ({policies.length})
@@ -193,7 +193,7 @@ export default function InsuranceSection({ raw, autoOpen = false }) {
       )}
 
       {isPicking && insuranceWindow.isOpen && (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+        <div className="flex flex-col gap-3 app-card p-4">
           <p className="text-sm font-semibold text-foreground">Generate Insurance</p>
           <p className="text-xs text-muted-foreground">
             Select the items the customer has opted in for.

@@ -56,12 +56,12 @@ function SidebarNavItem({ item, mode, isRail, onNavigate, nested = false }) {
       href={item.href}
       onClick={onNavigate}
       className={cn(
-        'flex items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-standard ease-premium',
+        'flex items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-standard ease-premium active:scale-[0.98]',
         // A tab inside a group: shorter and a touch smaller, so it reads as part of the group above it.
         nested ? 'min-h-[40px] py-2 text-[13px]' : 'min-h-[44px] py-2.5',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
         isActive
-          ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+          ? 'bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_8px_18px_-8px_rgba(0,0,0,0.55)]'
           : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground',
         railClasses(mode, {
           rail:         'md:justify-center md:px-2',
@@ -125,8 +125,8 @@ function SidebarGroup({ group, items, open, onToggle, mode, isRail, onNavigate, 
         onClick={onToggle}
         aria-expanded={open}
         className={cn(
-          'flex min-h-[40px] items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors',
-          hasActive && !open ? 'text-sidebar-foreground' : 'text-sidebar-foreground/50',
+          'flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors',
+          hasActive && !open ? 'text-sidebar-foreground' : 'text-sidebar-foreground/55',
           'hover:bg-sidebar-accent hover:text-sidebar-foreground',
           railClasses(mode, { rail: 'md:hidden', autoExpanded: 'lg:flex' })
         )}
@@ -214,7 +214,7 @@ export default function Sidebar() {
     <>
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm md:hidden"
           onClick={close}
           aria-hidden="true"
         />
@@ -222,7 +222,8 @@ export default function Sidebar() {
 
       <aside
         className={cn(
-          'flex flex-col border-r border-sidebar-border bg-sidebar shadow-lg shrink-0',
+          // Dark cocoa glass (redesign 2026-12-26): floats with rounded corners on a tablet/laptop.
+          'sidebar-glass flex flex-col shrink-0 rounded-r-2xl md:rounded-2xl',
           'fixed inset-y-0 left-0 z-50 w-64 transition-transform duration-300 ease-in-out',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
           'md:relative md:inset-auto md:z-auto md:translate-x-0 md:transition-[width] md:duration-300 md:ease-in-out',
@@ -232,15 +233,13 @@ export default function Sidebar() {
       >
         <div
           className={cn(
-            'flex items-center border-b border-sidebar-border min-h-[64px] px-4 gap-3',
-            railClasses(mode, {
-              rail:         'md:justify-center md:px-2',
-              autoExpanded: 'lg:justify-start lg:px-4',
-            })
+            'flex items-center border-b border-sidebar-border min-h-15 px-4 gap-3',
+            // The logo sits centred (redesign 2026-12-26) — it was pinned to the left edge.
+            'justify-center',
           )}
         >
           <span className={railClasses(mode, { rail: 'md:hidden', autoExpanded: 'lg:inline' })}>
-            <Logo variant="full" color="white" height={32} width={110} />
+            <Logo variant="full" color="white" height={26} width={92} />
           </span>
           <span className={cn('hidden', railClasses(mode, { rail: 'md:inline', autoExpanded: 'lg:hidden' }))}>
             <Logo variant="icon" color="white" height={24} width={24} />

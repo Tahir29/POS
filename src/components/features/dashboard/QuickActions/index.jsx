@@ -34,7 +34,7 @@ const QUICK_ACTIONS = [
     description: 'Browse catalog',
     icon:        ShoppingBag,
     href:        '/catalog',
-    accent:      'bg-secondary text-primary border border-accent/30 shadow-sm hover:shadow-md',
+    featured:    true,
   },
   {
     id:          'scan-barcode',
@@ -42,7 +42,6 @@ const QUICK_ACTIONS = [
     description: 'Look up a product',
     icon:        ScanLine,
     kind:        'scan',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'new-return',
@@ -50,7 +49,6 @@ const QUICK_ACTIONS = [
     description: 'Process a return',
     icon:        RotateCcw,
     href:        '/transactions?tab=returns&new=1',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'refund',
@@ -58,7 +56,6 @@ const QUICK_ACTIONS = [
     description: 'Refund customer',
     icon:        CreditCard,
     href:        '/transactions?tab=refunds&new=1',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'advance-receipt',
@@ -66,7 +63,6 @@ const QUICK_ACTIONS = [
     description: 'Collect an advance',
     icon:        Wallet,
     href:        '/transactions?tab=advance-receipt&new=1',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'exchange',
@@ -74,7 +70,6 @@ const QUICK_ACTIONS = [
     description: 'Item exchange',
     icon:        ArrowLeftRight,
     href:        '/transactions?tab=exchange&new=1',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'buyback',
@@ -82,7 +77,6 @@ const QUICK_ACTIONS = [
     description: 'Buy from customer',
     icon:        Gem,
     href:        '/transactions?tab=buyback&new=1',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'urd-purchase',
@@ -90,7 +84,6 @@ const QUICK_ACTIONS = [
     description: 'Record purchase',
     icon:        Coins,
     href:        '/transactions?tab=urd&new=1',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'scheme-payment',
@@ -98,7 +91,6 @@ const QUICK_ACTIONS = [
     description: 'Collect instalment',
     icon:        BookOpen,
     href:        '/schemes',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'voc',
@@ -106,7 +98,6 @@ const QUICK_ACTIONS = [
     description: 'Customer Feedback',
     icon:        MessageSquareHeart,
     href:        '/voc',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'ticketing',
@@ -114,7 +105,6 @@ const QUICK_ACTIONS = [
     description: 'Custom design request',
     icon:        Ticket,
     href:        '/ticketing/new',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
   {
     id:          'reports',
@@ -122,7 +112,6 @@ const QUICK_ACTIONS = [
     description: 'View Reports',
     icon:        BarChart3,
     href:        '/reports',
-    accent:      'bg-card text-foreground border border-border shadow-sm hover:shadow-md hover:border-accent/40 hover:text-accent',
   },
 ];
 
@@ -134,18 +123,23 @@ function QuickActionButton({ action, onClick }) {
       type="button"
       onClick={() => onClick(action)}
       aria-label={`${action.label} — ${action.description}`}
+      // Pearl tile (redesign 2026-12-26): white, lifts with a champagne edge on hover; the featured action (New Sale)
+      // is dark cocoa glass like the side menu.
       className={cn(
-        'flex flex-col items-center justify-center gap-1.5',
-        'rounded-lg p-2.5 min-h-[76px] w-full',
-        'transition-all duration-standard ease-premium active:scale-[0.97]',
+        'group/qa flex flex-col items-center justify-center gap-2 min-h-[88px] w-full p-2.5',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-        action.accent
+        action.featured ? 'sidebar-glass rounded-2xl text-white transition-all duration-standard ease-premium hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]' : 'app-tile text-foreground'
       )}
     >
-      <Icon size={18} aria-hidden="true" className="shrink-0" />
-      <div className="text-center">
-        <p className="text-[11px] font-semibold leading-tight">{action.label}</p>
-      </div>
+      <span
+        className={cn(
+          'flex size-9 shrink-0 items-center justify-center rounded-full',
+          action.featured ? 'rates-coin !size-9' : 'app-icon-badge size-9 group-hover/qa:text-[#8A6430]'
+        )}
+      >
+        <Icon size={17} strokeWidth={1.8} aria-hidden="true" className="shrink-0" />
+      </span>
+      <p className="text-center text-[11px] font-semibold leading-tight">{action.label}</p>
     </button>
   );
 }
@@ -170,10 +164,10 @@ export default function QuickActionGrid() {
   };
 
   return (
-    <section aria-labelledby="quick-actions-heading" className="rounded-xl border border-border bg-card shadow-sm p-5 h-full">
+    <section aria-labelledby="quick-actions-heading" className="app-card p-5 h-full">
       <h2
         id="quick-actions-heading"
-        className="font-heading text-base text-foreground mb-3"
+        className="app-section-title mb-3.5"
       >
         Quick Actions
       </h2>

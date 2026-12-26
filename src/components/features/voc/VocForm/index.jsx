@@ -99,7 +99,7 @@ function QuestionCard({ question, value, otherText, answered, highlighted, hint,
     <div
       id={`voc-${question.id}`}
       className={cn(
-        'relative scroll-mt-40 flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:p-5 transition-shadow',
+        'relative scroll-mt-40 flex flex-col gap-3 app-card p-4 sm:p-5 transition-shadow',
         highlighted ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
       )}
     >
@@ -251,7 +251,7 @@ export default function VocForm({
       <div
         id="voc-jc"
         className={cn(
-          'scroll-mt-40 flex flex-col gap-2 rounded-2xl border bg-card p-4 sm:p-5',
+          'scroll-mt-40 flex flex-col gap-2 app-card p-4 sm:p-5',
           highlight === 'jc' && !jcName ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
         )}
       >
@@ -286,7 +286,7 @@ export default function VocForm({
         id="voc-referrals"
         aria-labelledby="voc-referrals-title"
         className={cn(
-          'scroll-mt-40 flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:p-5',
+          'scroll-mt-40 flex flex-col gap-3 app-card p-4 sm:p-5',
           highlight === 'referrals' ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
         )}
       >

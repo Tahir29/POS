@@ -60,8 +60,9 @@ export default function ProductStickyActionBar({
   const cartStockStatus = madeToOrderQty > 0 ? 'out_stock' : stockStatus;
 
   return (
-    <div className="sticky bottom-0 left-0 right-0 z-20 border-t border-border bg-card px-4 py-3 md:px-6">
-      <div className="max-w-full mx-auto">
+    // Redesign 2026-12-26 (Pearl): a floating frosted dock instead of a flat bar.
+    <div className="sticky bottom-0 left-0 right-0 z-20 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-3 md:px-6">
+      <div className="glass-strong mx-auto max-w-full rounded-2xl border px-3 py-2.5 shadow-[0_18px_40px_-18px_rgba(40,30,28,0.45)] sm:px-4 sm:py-3">
 
         {madeToOrderQty > 0 && (
           <div className="flex items-center gap-1.5 mb-2 text-xs text-status-made-order">
@@ -77,10 +78,10 @@ export default function ProductStickyActionBar({
         <div className="flex flex-wrap items-center justify-between gap-2 md:justify-between sm:flex-nowrap sm:justify-start sm:gap-3">
 
           <div className="shrink-0">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Total
             </p>
-            <p className="font-heading text-base text-foreground leading-tight sm:text-xl">
+            <p className="text-base font-semibold tracking-tight text-primary leading-tight sm:text-xl">
               {total != null ? formatINR(total) : (
                 <span className="text-sm font-medium text-status-made-order">Not priced</span>
               )}

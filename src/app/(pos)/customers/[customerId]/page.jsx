@@ -819,7 +819,7 @@ function WebsiteFlag({ stacked }) {
 // a button: there's nowhere real for it to navigate to.
 function WebsiteItemCard({ title, image, price, comparePrice, meta }) {
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card text-left shadow-sm">
+    <div className="flex h-full w-full flex-col overflow-hidden app-card text-left ">
       <div className="relative aspect-square w-full overflow-hidden bg-muted">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -1120,7 +1120,7 @@ export default function CustomerDetailPage() {
       )}
 
       {customer && !isLoading && (
-        <div className="rounded-xl border border-border bg-card p-4 flex flex-col gap-4 shadow-sm">
+        <div className="app-card p-4 flex flex-col gap-4 ">
           <div className='flex align-top justify-start gap-4'>
             <Button
               type="button"

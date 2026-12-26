@@ -171,7 +171,7 @@ export default function CallAudioPlayer({
   return (
     <div
       className={cn(
-        'rounded-xl border border-border bg-card/60 p-3 shadow-sm flex flex-col gap-2',
+        'app-card/60 p-3 flex flex-col gap-2',
         className
       )}
       onClick={(e) => e.stopPropagation()}

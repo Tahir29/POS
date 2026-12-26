@@ -57,7 +57,7 @@ function StockDot({ status }) {
   return (
     <span
       aria-label="In stock"
-      className="absolute top-1.5 left-1.5 w-2 h-2 rounded-full bg-status-in-stock"
+      className="absolute top-1.5 left-1.5 w-2 h-2 rounded-full bg-status-in-stock ring-2 ring-white"
     />
   );
 }
@@ -76,8 +76,8 @@ function MetalColorCard({ color, karat, isSelected, stockStatus, onClick }) {
         'transition-all duration-150 min-h-[88px]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         isSelected
-          ? 'border-foreground bg-card shadow-sm'
-          : 'border-border bg-card hover:border-accent/60',
+          ? 'bg-[#F6EEEC] border-primary text-primary font-semibold shadow-[0_6px_14px_-8px_rgba(90,65,63,0.5)]'
+          : 'bg-white border-(--pearl-edge) text-foreground hover:border-(--pearl-edge-warm) hover:shadow-[var(--pearl-shadow-hover)]',
       ].join(' ')}
     >
       <StockDot status={stockStatus} />
@@ -113,8 +113,8 @@ function KaratPill({ karat, isSelected, onClick }) {
         'border transition-all duration-150',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         isSelected
-          ? 'bg-primary border-primary text-primary-foreground shadow-sm'
-          : 'bg-card border-border text-foreground hover:border-accent/60',
+          ? 'bg-[#F6EEEC] border-primary text-primary font-semibold shadow-[0_6px_14px_-8px_rgba(90,65,63,0.5)]'
+          : 'bg-white border-(--pearl-edge) text-foreground hover:border-(--pearl-edge-warm) hover:shadow-[var(--pearl-shadow-hover)]',
       ].join(' ')}
     >
       {karat.name}
@@ -135,8 +135,8 @@ function SizeChip({ size, isSelected, stockStatus, onClick }) {
         'transition-all duration-150',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         isSelected
-          ? 'bg-primary border-primary text-primary-foreground shadow-sm'
-          : 'bg-card border-border text-foreground hover:border-accent/60',
+          ? 'bg-[#F6EEEC] border-primary text-primary font-semibold shadow-[0_6px_14px_-8px_rgba(90,65,63,0.5)]'
+          : 'bg-white border-(--pearl-edge) text-foreground hover:border-(--pearl-edge-warm) hover:shadow-[var(--pearl-shadow-hover)]',
       ].join(' ')}
     >
       <StockDot status={stockStatus} />

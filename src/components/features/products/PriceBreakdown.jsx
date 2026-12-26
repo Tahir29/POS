@@ -8,13 +8,13 @@ function Segment({ label, value, muted = false, subtitle }) {
     <div
       className={[
         'flex min-w-26 flex-1 justify-between basis-24 flex-col gap-1 rounded-xl px-3 py-2.5',
-        muted ? 'bg-muted/40' : 'bg-muted/70',
+        'bg-[#FBF8F6] shadow-[inset_0_0_0_1px_var(--pearl-edge)]',
       ].join(' ')}
     >
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <span className="text-[11px] font-medium text-muted-foreground">
         {label}
       </span>
-      <span className="text-sm font-bold tabular-nums text-foreground">
+      <span className="text-sm font-semibold tabular-nums text-foreground">
         {money(value)}
       </span>
       {subtitle && (
@@ -40,12 +40,12 @@ export default function PriceBreakdown({ priced, showComponents = false }) {
   ].filter((s) => s.value > 0);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="flex items-center gap-2.5 border-b border-border bg-accent/5 px-4 py-3 sm:px-5">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+    <div className="overflow-hidden app-card ">
+      <div className="flex items-center gap-2.5 px-4 pt-4 sm:px-5">
+        <span className="app-icon-badge size-8 shrink-0">
           <Receipt size={14} aria-hidden="true" />
         </span>
-        <h3 className="text-xs font-bold uppercase tracking-wide text-foreground sm:text-sm">
+        <h3 className="app-section-title">
           Price Breakdown
         </h3>
       </div>
@@ -62,9 +62,9 @@ export default function PriceBreakdown({ priced, showComponents = false }) {
         <Segment label="Tax (GST)" value={priced.tax_amount} muted />
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border bg-accent/5 px-4 py-3 sm:px-5">
-        <span className="text-xs font-bold text-foreground sm:text-sm">Total (incl. GST)</span>
-        <span className="text-base font-bold tabular-nums text-accent sm:text-lg">
+      <div className="mx-3 mb-3 flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)] sm:mx-4 sm:mb-4">
+        <span className="text-xs font-semibold text-[#6E4A1C] sm:text-sm">Total (incl. GST)</span>
+        <span className="text-base font-semibold tabular-nums text-primary sm:text-lg">
           {money(priced.net_amount)}
         </span>
       </div>

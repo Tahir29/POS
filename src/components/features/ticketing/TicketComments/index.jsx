@@ -102,7 +102,7 @@ export default function TicketComments({ ticket, partyId, itemId = null, items =
 
   if (bare) return content;
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:p-5">
+    <section className="flex flex-col gap-3 app-card p-4 sm:p-5">
       <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Comments</h2>
       {content}
     </section>

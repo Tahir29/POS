@@ -74,11 +74,12 @@ export default function StoreSelectionGrid() {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <div className="flex w-full overflow-hidden sm:shadow-lg">
+    <div className="flex min-h-screen">
+      {/* Redesign 2026-12-26: same as the login screen — pearl backdrop, floating photo panel, frosted card. */}
+      <div className="flex w-full overflow-hidden">
 
         {/* Same banner + treatment as LoginForm's left panel */}
-        <div className="relative hidden w-[42%] shrink-0 flex-col overflow-hidden bg-primary sm:flex">
+        <div className="relative hidden w-[42%] shrink-0 flex-col overflow-hidden bg-primary shadow-lg sm:m-3 sm:flex sm:rounded-3xl">
           <Image
             src="/images/login-banner.png"
             alt=""
@@ -111,8 +112,8 @@ export default function StoreSelectionGrid() {
           </div>
         </div>
 
-        <div className="flex flex-1 items-center justify-center bg-card px-6 py-10 sm:px-14 sm:py-12">
-          <div className="w-full max-w-md">
+        <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-10 sm:py-12">
+          <div className="glass-strong w-full max-w-md rounded-3xl px-6 py-8 sm:px-10 sm:py-10">
 
             <div className="mb-8 flex justify-center sm:hidden">
               <Logo variant="full" width={130} height={42} priority />
@@ -126,7 +127,7 @@ export default function StoreSelectionGrid() {
             </h2>
 
           {availableStores.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-lg bg-muted px-4 py-6 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-2xl bg-white/60 px-4 py-6 text-center shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
               <p className="text-sm text-muted-foreground">
                 {isLoadingStores
                   ? 'Loading your stores…'
@@ -153,17 +154,17 @@ export default function StoreSelectionGrid() {
                       aria-haspopup="listbox"
                       className="
                         flex w-full items-center justify-between
-                        rounded-xl border border-input bg-card
+                        rounded-2xl border border-input bg-white/85
                         px-4 h-14
-                        text-sm text-left
-                        hover:border-ring
+                        text-sm text-left shadow-xs
+                        hover:border-(--pearl-edge-warm) hover:bg-white hover:shadow-sm
                         focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50
                         transition-colors duration-standard ease-premium
                       "
                     >
                       {selected ? (
                         <span className="flex items-center gap-3">
-                          <Store size={16} className="text-accent shrink-0" />
+                          <span className="app-icon-badge size-8 shrink-0"><Store size={15} /></span>
                           <span className="flex flex-col">
                             <span className="font-medium text-foreground">
                               {selected.mailing_name}
@@ -231,9 +232,9 @@ export default function StoreSelectionGrid() {
               </div>
 
               {selected && (
-                <div className="flex items-center justify-between gap-3 rounded-xl border-l-4 border-accent bg-card px-5 py-4 shadow-sm">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[rgba(201,162,107,0.4)] bg-[radial-gradient(20rem_8rem_at_100%_0%,rgba(240,220,184,0.45),transparent_70%)] bg-white px-5 py-4 shadow-[0_10px_24px_-16px_rgba(138,100,48,0.5)] animate-[rates-tile-in_0.4s_var(--motion-ease-premium)_both]">
                   <div>
-                    <p className="font-heading text-base text-foreground">
+                    <p className="text-base font-semibold text-foreground">
                       {selected.mailing_name}
                     </p>
                     {selected.company_code && (
@@ -242,14 +243,14 @@ export default function StoreSelectionGrid() {
                       </p>
                     )}
                   </div>
-                  <CheckCircle2 size={20} className="shrink-0 text-accent" aria-hidden="true" />
+                  <span className="rates-coin !size-9" aria-hidden="true"><CheckCircle2 size={18} /></span>
                 </div>
               )}
 
               <Button
                 onClick={handleConfirm}
                 disabled={!selected || isSelecting}
-                className="mt-2 w-full min-h-[56px] rounded-xl text-base"
+                className="mt-2 w-full min-h-14 rounded-2xl text-base"
               >
                 {isSelecting ? (
                   <span className="flex items-center gap-2">

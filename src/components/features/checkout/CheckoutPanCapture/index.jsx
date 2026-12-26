@@ -94,7 +94,7 @@ export default function CheckoutPanCapture({ totalAmount, onPanResolved, onPanDo
 
   if (panOnFile) {
     return (
-      <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <section className="app-card p-5 ">
         <h2 className="text-sm font-bold text-foreground mb-2 flex items-center gap-1.5">
           <IdCard size={16} className="text-accent shrink-0" aria-hidden="true" />
           PAN Details <span className="text-destructive">*</span>
@@ -109,7 +109,7 @@ export default function CheckoutPanCapture({ totalAmount, onPanResolved, onPanDo
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+    <section className="app-card p-5 ">
       <h2 className="text-sm font-bold text-foreground mb-1 flex items-center gap-1.5">
         <IdCard size={16} className="text-accent shrink-0" aria-hidden="true" />
         PAN Details <span className="text-destructive">*</span>

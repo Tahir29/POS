@@ -20,7 +20,7 @@ import { isMaskedValue } from '@/lib/normalizers/customer';
 
 function Section({ title, children }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4 sm:p-5 flex flex-col gap-3">
+    <div className="app-card p-4 sm:p-5 flex flex-col gap-3">
       <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{title}</p>
       {children}
     </div>

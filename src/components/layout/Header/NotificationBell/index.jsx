@@ -151,7 +151,7 @@ function FollowUpNotices({ followUps, onNavigate }) {
               key={f.id}
               href={f.customerId != null ? `/buyers/${f.customerId}` : '/frejun'}
               onClick={onNavigate}
-              className="flex items-start gap-3 rounded-xl border border-border bg-card p-3 text-sm transition-colors hover:shadow-sm"
+              className="flex items-start gap-3 app-card p-3 text-sm transition-colors hover:shadow-sm"
             >
               <Icon size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
               <span className="min-w-0 flex-1">

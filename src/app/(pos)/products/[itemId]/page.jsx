@@ -1,5 +1,6 @@
 'use client';
 
+import ProductStockTag from '@/components/features/products/ProductStockTag';
 import { Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
@@ -286,23 +287,24 @@ function ProductDetailScreen() {
   return (
     <div className="flex flex-col min-h-full">
 
-      <div className="flex flex-col gap-8 pb-6 px-4 pt-4 md:gap-10 md:px-6 md:pt-5">
+      <div className="flex flex-col gap-5 pb-6 px-4 pt-4 md:gap-6 md:px-6 md:pt-5">
 
         <ProductBreadcrumb product={product} />
 
-        <div className="flex flex-col xl:flex-row gap-6 md:gap-8">
+        <div className="flex flex-col xl:flex-row gap-5 md:gap-6">
 
-          <div className="w-full xl:w-[45%] shrink-0">
+          <div className="w-full xl:w-[45%] shrink-0 xl:sticky xl:top-4 xl:self-start">
             <ProductImageGallery product={activeItem} shopifyImages={shopifyImages} shopifyVideos={shopifyVideos} activeColorName={activeItem?.metal_color_name ?? null} isLoading={imagesLoading} stockStatus={displayStockStatus} />
           </div>
 
-          <div className="flex flex-col gap-4 flex-1 min-w-0">
+          <div className="flex flex-col gap-3 flex-1 min-w-0">
 
+            <section className="flex flex-col gap-3 pb-1">
             <div className="flex items-start justify-between gap-3">
-              <div className="flex flex-col gap-4 min-w-0">
+              <div className="flex flex-col gap-3 min-w-0">
                 {product.item_code && (
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  <div className="app-chip w-fit gap-1 py-0.5 pr-1">
+                    <p className="text-[11px] font-semibold tracking-wide">
                       {product.item_code}
                     </p>
                     <button
@@ -310,7 +312,7 @@ function ProductDetailScreen() {
                       onClick={() => handleCopySku(product.item_code)}
                       aria-label={`Copy item code ${product.item_code}`}
                       title="Copy item code"
-                      className="flex items-center justify-center w-5 h-5 shrink-0 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      className="flex items-center justify-center size-6 shrink-0 rounded-full text-muted-foreground hover:text-foreground hover:bg-white transition-colors"
                     >
                       {skuCopied
                         ? <Check size={12} className="text-status-in-stock" aria-hidden="true" />
@@ -319,7 +321,7 @@ function ProductDetailScreen() {
                   </div>
                 )}
 
-                <h1 className="font-heading text-xl text-foreground leading-snug md:text-3xl">
+                <h1 className="font-heading text-2xl tracking-tight text-foreground leading-snug md:text-3xl">
                   {product.item_name ?? 'Product'}
                 </h1>
                 
@@ -330,7 +332,7 @@ function ProductDetailScreen() {
                 <WishlistButton
                   product={wishlistProduct}
                   reduceMotion={reduceMotion}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-card shadow-sm transition-colors hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="float-btn size-10 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 />
               )}
             </div>
@@ -340,7 +342,7 @@ function ProductDetailScreen() {
                 {pricingLoading ? (
                   <p className="text-sm font-medium text-muted-foreground">Calculating live price…</p>
                 ) : price ? (
-                  <p className="font-heading text-3xl text-primary">{price}</p>
+                  <p className="text-3xl font-semibold tracking-tight text-primary md:text-[34px]">{price}</p>
                 ) : pricingError ? (
                   <p className="flex items-center gap-2 text-sm font-medium text-status-made-order">
                     Could not calculate live price
@@ -359,10 +361,11 @@ function ProductDetailScreen() {
                 )}
               </div>
             </div>
+            </section>
 
             {stockStatus === 'in_stock' && activeStoreName && (
-              <div className="flex items-center gap-2.5 rounded-xl bg-status-in-stock/10 border border-status-in-stock/20 px-4 py-3">
-                <CheckCircle2 size={18} className="shrink-0 text-status-in-stock" aria-hidden="true" />
+              <div className="flex items-center gap-3 rounded-2xl bg-[#EEF8F2] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(31,157,91,0.18)]">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-status-in-stock shadow-xs"><CheckCircle2 size={16} aria-hidden="true" /></span>
                 <div>
                   <p className="text-sm font-medium text-status-in-stock">
                     In stock at {activeStoreName}
@@ -386,8 +389,8 @@ function ProductDetailScreen() {
             )}
 
             {hasUnclaimableStock && (
-              <div className="flex items-center gap-2.5 rounded-xl bg-status-made-order/10 border border-status-made-order/20 px-4 py-3">
-                <Info size={18} className="shrink-0 text-status-made-order" aria-hidden="true" />
+              <div className="flex items-center gap-3 rounded-2xl bg-[#FDF6EA] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.32)]">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-status-made-order shadow-xs"><Info size={16} aria-hidden="true" /></span>
                 <div>
                   <p className="text-sm font-medium text-status-made-order">
                     {claimablePieces === 0
@@ -404,33 +407,12 @@ function ProductDetailScreen() {
             )}
             
             {(activeDetailsLine || activeCode) && (
-              <div className="rounded-xl bg-secondary/40 px-4 py-3 text-sm">
+              <div className="app-card px-4 py-3 text-sm">
                 <div className="flex items-center justify-between gap-3">
                   {activeDetailsLine && (
                     <p className="font-medium text-foreground">{activeDetailsLine}</p>
                   )}
-                  {displayStockStatus && (
-                    <span
-                      className={`flex shrink-0 items-center gap-1.5 text-xs font-semibold ${
-                        displayStockStatus === 'error' || displayStockStatus === 'other_store' ? 'text-status-made-order'
-                        : displayStockStatus === 'out_stock' ? 'text-status-error'
-                        : 'text-status-in-stock'
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          displayStockStatus === 'error' || displayStockStatus === 'other_store' ? 'bg-status-made-order'
-                          : displayStockStatus === 'out_stock' ? 'bg-status-error'
-                          : 'bg-status-in-stock'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      {displayStockStatus === 'error' ? 'Stock Unknown'
-                        : displayStockStatus === 'other_store' ? 'Other Store'
-                        : displayStockStatus === 'out_stock' ? 'Made to Order'
-                        : 'In Stock'}
-                    </span>
-                  )}
+                  {displayStockStatus && <ProductStockTag status={displayStockStatus} />}
                 </div>
                 {activeCode && (
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -446,18 +428,17 @@ function ProductDetailScreen() {
                 type="button"
                 onClick={() => setCustomizeOpen(true)}
                 className="
-                  flex items-center justify-between w-full
-                  px-4 py-3 rounded-xl min-h-[48px]
-                  border border-accent/40 bg-accent/5
-                  hover:border-accent hover:bg-accent/10 active:bg-accent/15
-                  transition-colors
+                  flex items-center justify-between w-full rounded-2xl
+                  bg-primary text-primary-foreground px-3 py-2.5 min-h-14
+                  shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]
+                  hover:bg-primary/90 active:scale-[0.99] transition-all
                 "
               >
-                <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                  <Settings2 size={16} className="text-accent shrink-0" />
+                <span className="flex items-center gap-3 text-sm font-semibold">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15"><Settings2 size={16} /></span>
                   {selectedVariant ? 'Change Customization' : 'Customize this piece'}
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium text-primary-foreground">
                   {selectedVariant
                     ? `${selectedVariant.karat_name} · ${selectedVariant.metal_color_name}`
                     : 'Metal · Size'
@@ -467,7 +448,7 @@ function ProductDetailScreen() {
             )}
 
             {displayStockStatus === 'other_store' && (
-              <p className="text-sm text-status-made-order">
+              <p className="rounded-2xl bg-[#FDF6EA] px-4 py-3 text-sm text-[#6E4A1C] shadow-[inset_0_0_0_1px_rgba(201,162,107,0.32)]">
                 Not at {activeStoreName ?? 'this store'} — available at {otherStoreStocks[0].companyname}
                 {otherStoreStocks.length > 1 && ` and ${otherStoreStocks.length - 1} more`} (see Stock Across Stores). Request a transfer, or book it here as Made to Order.
               </p>
@@ -507,6 +488,7 @@ function ProductDetailScreen() {
             <TodaysRateStrip />
             
             {numericUnitPrice != null && <PriceBreakdown priced={livePricing} showComponents />}
+
 
           </div>
         </div>

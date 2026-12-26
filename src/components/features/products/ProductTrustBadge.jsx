@@ -11,18 +11,18 @@ const TRUST_BADGES = [
 
 export default function ProductTrustBadge() {
   return (
-    <div className="rounded-2xl bg-accent/10 p-3">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+    <div className="app-card p-2">
+      <div className="grid grid-cols-2 gap-1 sm:gap-3 lg:grid-cols-4">
         {TRUST_BADGES.map(({ icon: Icon, title, subtitle }) => (
-          <div key={title} className="flex items-center gap-2.5 rounded-2xl p-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+          <div key={title} className="flex flex-col items-start gap-2 rounded-xl p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+            <span className="app-icon-badge size-10 shrink-0">
               <Icon size={17} aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-semibold leading-tight text-accent">
+              <p className="text-sm font-semibold leading-tight text-foreground">
                 {title}
               </p>
-              <p className="text-xs leading-tight text-accent">
+              <p className="mt-0.5 text-xs leading-tight text-muted-foreground">
                 {subtitle}
               </p>
             </div>

@@ -121,7 +121,7 @@ function ScheduleTab({ enrollmentId }) {
         return (
           <div
             key={month.id}
-            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5"
+            className="flex items-center justify-between gap-3 app-card px-3 py-2.5"
           >
             <div className="min-w-0">
               <p className="text-sm font-medium text-foreground">{formatMonthName(month.monthId)}</p>
@@ -183,7 +183,7 @@ function PaymentsTab({ enrollmentId }) {
         return (
           <div
             key={receipt.id}
-            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5"
+            className="flex items-center justify-between gap-3 app-card px-3 py-2.5"
           >
             <div className="min-w-0">
               <p className="text-sm font-medium text-foreground">{receipt.documentNo ?? `Receipt #${receipt.id}`}</p>
@@ -206,7 +206,7 @@ function PaymentsTab({ enrollmentId }) {
       {unmatchedPaidMonths.map((month) => (
         <div
           key={`month-${month.id}`}
-          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5"
+          className="flex items-center justify-between gap-3 app-card px-3 py-2.5"
         >
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">{formatMonthName(month.monthId)} instalment</p>
@@ -287,7 +287,7 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
             type="button"
             onClick={() => calculate(action.key)}
             disabled={isLoading}
-            className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-left transition-colors hover:bg-muted disabled:opacity-60"
+            className="flex min-h-11 items-center justify-between gap-3 app-card px-3 py-2.5 text-left transition-colors hover:bg-muted disabled:opacity-60"
           >
             <span className="min-w-0">
               <span className="block text-sm font-medium text-foreground">{action.label}</span>

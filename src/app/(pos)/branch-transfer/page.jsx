@@ -190,7 +190,7 @@ function LinesTable({ lines, onRemove }) {
 
 function TotalsBar({ totals }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border border-border bg-card px-4 py-3 text-sm sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-1 app-card px-4 py-3 text-sm sm:grid-cols-4">
       <span className="text-muted-foreground">Pieces</span><span className="text-right tabular-nums sm:text-left">{totals.pieces}</span>
       <span className="text-muted-foreground">Gr. weight</span><span className="text-right tabular-nums sm:text-left">{totals.weight.toFixed(3)} g</span>
       <span className="text-muted-foreground">Tax</span><span className="text-right tabular-nums sm:text-left">{formatINR(totals.tax_amount)}</span>
@@ -408,7 +408,7 @@ function StockPicker({ salePartyId, excludeKeys, onAdd, isAdding }) {
   const toggle = (r) => setPicked((p) => (p.some((x) => stockKey(x) === stockKey(r)) ? p.filter((x) => stockKey(x) !== stockKey(r)) : [...p, r]));
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+    <div className="flex flex-col gap-3 app-card p-3">
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Stock category">
         {STOCK_CATEGORIES.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={category === c.id} onClick={() => { setCategory(c.id); setPicked([]); }}
@@ -785,7 +785,7 @@ function SendTab({ prefill = null, onPrefillDone }) {
         </Button>
       </div>
       {view === 'new' ? (
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="app-card p-4">
           <NewBranchOutForm prefill={prefill} onDone={() => { setView('list'); onPrefillDone?.(); }} />
         </div>
       ) : (
@@ -1009,7 +1009,7 @@ function OrderLinePicker({ source, excludeKeys, onAdd, onClose }) {
     }
   };
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+    <div className="flex flex-col gap-3 app-card p-3">
       <p className="text-sm font-medium">{source === 'sales' ? 'Sales Orders' : 'POS Orders'}</p>
       {allRows.length > 0 && (
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -1082,7 +1082,7 @@ function AllotStockPicker({ line, excludeKeys, onPick, onClose }) {
     }
   };
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+    <div className="flex flex-col gap-3 app-card p-3">
       <p className="text-sm font-medium">Select stock for {line.item_code}</p>
       {stock.isLoading || isAdding ? <InlineLoader className="py-4" label={isAdding ? 'Adding…' : 'Loading stock…'} /> : stock.isError ? (
         <ErrorState className="py-4" title="Couldn't load stock." onRetry={stock.refetch} />
@@ -1395,7 +1395,7 @@ function AllocationTab({ prefillOrderItemId = null }) {
         </Button>
       </div>
       {view === 'new' ? (
-        <div className="rounded-xl border border-border bg-card p-4"><NewAllocationForm prefillOrderItemId={prefillOrderItemId} onDone={() => setView('list')} /></div>
+        <div className="app-card p-4"><NewAllocationForm prefillOrderItemId={prefillOrderItemId} onDone={() => setView('list')} /></div>
       ) : (
         <>
           <ListToolbar filters={STATUS_FILTERS.allocation} value={filter} onChange={setFilter} search={search} onSearch={setSearch} counts={counts} />
@@ -1446,7 +1446,7 @@ function ApprovalsTab() {
     <div className="flex flex-col gap-3">
       <p className="text-xs text-muted-foreground">{pending.length} waiting · sending is posted in OrnaVerse when you approve; receiving unlocks the store&apos;s own authorisation.</p>
       {pending.map((a) => (
-        <div key={a.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+        <div key={a.id} className="flex flex-col gap-3 app-card p-4">
           <button type="button" className="flex items-start justify-between gap-3 text-left" onClick={() => setOpen(a)}>
             <span className="flex min-w-0 flex-col gap-1">
               <span className="flex flex-wrap items-center gap-2">

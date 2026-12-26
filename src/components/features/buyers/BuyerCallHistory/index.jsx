@@ -92,7 +92,7 @@ export default function BuyerCallHistory({ companyId, customerId, customerName }
   ].sort((a, b) => new Date(b.at) - new Date(a.at));
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4 shadow-sm">
+    <section className="app-card p-4 ">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-foreground">Calls</h3>

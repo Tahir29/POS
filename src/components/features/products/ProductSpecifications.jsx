@@ -164,11 +164,11 @@ const SPEC_INFO_CONTENT = {
 function SpecInfoColumn({ heading, image, imageAlt }) {
   return (
     <div className="flex flex-col items-center gap-3">
-      <h3 className="text-sm font-bold uppercase tracking-wide text-foreground">
+      <h3 className="app-section-title">
         {heading}
       </h3>
       {image ? (
-        <div className="w-full overflow-hidden rounded-2xl bg-muted">
+        <div className="w-full overflow-hidden product-well rounded-2xl">
           <Image
             src={image}
             alt={imageAlt ?? heading}
@@ -180,7 +180,7 @@ function SpecInfoColumn({ heading, image, imageAlt }) {
           />
         </div>
       ) : (
-        <div className="flex aspect-square w-full items-center justify-center rounded-2xl bg-muted">
+        <div className="flex aspect-square w-full items-center justify-center product-well rounded-2xl">
           <span className="text-xs text-muted-foreground/70">Image coming soon</span>
         </div>
       )}
@@ -210,11 +210,11 @@ function SpecInfoSheetBody({ title }) {
       )}
       {content.sections?.map((section) => (
         <div key={section.heading} className="flex flex-col gap-3">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-foreground">
+          <h3 className="app-section-title">
             {section.heading}
           </h3>
           {section.image && (
-            <div className="overflow-hidden rounded-2xl bg-muted">
+            <div className="overflow-hidden product-well rounded-2xl">
               <Image
                 src={section.image}
                 alt={section.imageAlt ?? section.heading}
@@ -253,9 +253,9 @@ function SpecRow({ label, value, copyable }) {
   };
 
   return (
-    <div className="flex items-start justify-between gap-4 py-1.5">
+    <div className="flex items-start justify-between gap-4 border-b border-(--pearl-edge) py-2 last:border-b-0">
       <span className="text-sm text-muted-foreground shrink-0">{label}</span>
-      <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground text-right">
+      <span className="flex items-center gap-1.5 text-sm font-medium text-foreground text-right">
         {copyable && (
           <button
             type="button"
@@ -277,15 +277,15 @@ function SpecCard({ icon, title, rows, onOpenInfo }) {
   if (!hasAny) return null;
 
   return (
-    <div className="rounded-2xl bg-muted p-5">
+    <div className="app-card p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           {icon && (
-            <span className="text-foreground shrink-0" aria-hidden="true">
+            <span className="app-icon-badge size-8 shrink-0" aria-hidden="true">
               {icon}
             </span>
           )}
-          <h3 className="text-sm font-bold uppercase tracking-wide text-foreground">
+          <h3 className="app-section-title">
             {title}
           </h3>
         </div>

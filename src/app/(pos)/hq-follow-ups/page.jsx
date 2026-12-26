@@ -103,11 +103,11 @@ export default function HqFollowUpsPage() {
       {isLoading && <div className="flex flex-col gap-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28 w-full rounded-xl" />)}</div>}
       {isError && !data && <ErrorState title="Couldn't load follow-ups." description={error?.message} onRetry={refetch} />}
       {data && !lists.length && (
-        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">No follow-up lists from head office right now.</div>
+        <div className="app-card p-8 text-center text-sm text-muted-foreground">No follow-up lists from head office right now.</div>
       )}
 
       {lists.map((l) => (
-        <section key={l.id} className="rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby={`list-${l.id}`}>
+        <section key={l.id} className="app-card p-5 " aria-labelledby={`list-${l.id}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 id={`list-${l.id}`} className="font-heading text-base text-foreground">{l.title}</h2>
             <span className="text-xs text-muted-foreground">{l.reasonLabel} · call by {dateOnly(l.dueDate)} · {l.todo} to do of {l.items.length}</span>

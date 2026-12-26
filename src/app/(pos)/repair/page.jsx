@@ -79,7 +79,7 @@ function RepairScreen() {
       />
 
       {creating && tab.NewForm ? (
-        <div key={`new-${tab.id}-${storeId}`} className="rounded-xl border border-border bg-card p-4">
+        <div key={`new-${tab.id}-${storeId}`} className="app-card p-4">
           <tab.NewForm onDone={() => setCreating(false)} />
         </div>
       ) : (

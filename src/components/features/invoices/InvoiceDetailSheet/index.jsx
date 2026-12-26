@@ -203,7 +203,7 @@ function CollectPaymentPanel({ raw, onDone, onDismiss }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="app-card p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-foreground">Collect Payment</p>
         <span className="text-xs text-muted-foreground">Balance: {formatCurrency(balanceDue)}</span>
@@ -304,7 +304,7 @@ export default function InvoiceDetailSheet({ invoice, isOpen, onClose }) {
     <BottomSheet isOpen={isOpen} onClose={handleClose} title="Invoice">
       {raw ? (
         <div className="flex flex-col gap-4">
-          <div className="rounded-xl border border-border bg-card p-4">
+          <div className="app-card p-4">
             <InvoiceContent raw={raw} />
           </div>
 

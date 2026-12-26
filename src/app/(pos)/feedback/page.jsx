@@ -237,7 +237,7 @@ function FeedbackCard({ item, showStore, isSuperAdmin, onSaved }) {
     ['Contact person', item.contact],
   ];
   return (
-    <div className="rounded-xl border border-border bg-card">
+    <div className="app-card">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-3 p-4 text-left" aria-expanded={open}>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

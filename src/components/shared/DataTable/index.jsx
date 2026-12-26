@@ -172,7 +172,7 @@ export default function DataTable({
 
   if (isLoading) {
     return withOuterToolbar(
-      <div className="rounded-xl border border-border overflow-hidden">
+      <div className="app-card overflow-hidden">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex items-center gap-4 px-4 py-3 border-b border-border last:border-0">
             {columns.slice(0, 6).map((c) => <Skeleton key={c.key} className="h-4 flex-1" />)}
@@ -258,19 +258,19 @@ export default function DataTable({
       </div>
 
       {/* Scrolls both axes on this one div so the sticky header/footer anchor here, not on the Table primitive's own overflow wrapper. */}
-      <div className="rounded-xl border border-border max-h-[65vh] overflow-auto">
+      <div className="app-card max-h-[65vh] overflow-auto">
         <table className="w-full caption-bottom text-sm">
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
-                {hasMobileDetails && <TableHead className="sticky top-0 z-1 w-10 bg-muted md:hidden" aria-label="Details" />}
+                {hasMobileDetails && <TableHead className="sticky top-0 z-1 w-10 bg-[#FBF8F6] md:hidden" aria-label="Details" />}
                 {group.headers.map((header) => {
                   const sorted = header.column.getIsSorted();
                   const SortIcon = sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ArrowUpDown;
                   return (
                     <TableHead
                       key={header.id}
-                      className={`sticky top-0 z-1 bg-muted ${cellClass(header.column)}`}
+                      className={`sticky top-0 z-1 bg-[#FBF8F6] text-[11px] font-semibold uppercase tracking-wide ${cellClass(header.column)}`}
                       aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
                     >
                       <button
@@ -322,7 +322,7 @@ export default function DataTable({
                 {hasMobileDetails && row.getIsExpanded() && (
                   <TableRow
                     onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                    className={`md:hidden bg-muted/30 hover:bg-muted/50 transition-colors ${onRowClick ? 'cursor-pointer active:bg-muted/70' : ''}`}
+                    className={`md:hidden bg-[#FBF8F6] hover:bg-(--pearl-hover) transition-colors ${onRowClick ? 'cursor-pointer active:bg-(--pearl-press)' : ''}`}
                   >
                     <TableCell colSpan={mobileKeys.size + 1} className="whitespace-normal">
                       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
@@ -348,7 +348,7 @@ export default function DataTable({
             ))}
           </TableBody>
           {totalColumns.length > 0 && filteredCount > 0 && (
-            <TableFooter className="sticky bottom-0 z-1 bg-muted">
+            <TableFooter className="sticky bottom-0 z-1 bg-[#FBF8F6]">
               <TableRow>
                 {hasMobileDetails && <TableCell className="md:hidden" />}
                 {visibleColumns.map((c, i) => (
@@ -363,7 +363,7 @@ export default function DataTable({
       </div>
 
       {mobileExtraTotals.length > 0 && filteredCount > 0 && (
-        <dl className="md:hidden grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border border-border bg-muted/40 p-3 text-xs">
+        <dl className="md:hidden grid grid-cols-2 gap-x-4 gap-y-1 app-card bg-[#FBF8F6] p-3 text-xs">
           {mobileExtraTotals.map((c) => (
             <div key={c.id} className="flex justify-between gap-2">
               <dt className="text-muted-foreground">{c.columnDef.meta.label}</dt>

@@ -40,7 +40,7 @@ export default function DiscountSection({ compact = false, onViewCart }) {
   const breakdownByCode = new Map(breakdown.map((b) => [b.promoCode, b]));
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <section className="flex flex-col gap-3 app-card p-5 ">
       <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
         <Tag size={16} className="text-accent shrink-0" aria-hidden="true" />
         Discounts &amp; Offers

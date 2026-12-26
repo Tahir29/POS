@@ -29,7 +29,7 @@ export default function BuyerDetailPage() {
 
   return (
     <div className="flex flex-col gap-4 w-full p-4 md:p-6">
-      <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4 shadow-sm">
+      <div className="app-card p-4 flex items-center gap-4 ">
         <Button
           type="button"
           variant="ghost"

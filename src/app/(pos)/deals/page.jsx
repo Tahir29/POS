@@ -57,7 +57,7 @@ function StageBadge({ stage }) {
 
 function Stat({ label, value, hint, className }) {
   return (
-    <div className={cn('flex flex-col gap-0.5 rounded-xl border border-border bg-card p-3 sm:p-4', className)}>
+    <div className={cn('flex flex-col gap-0.5 app-card p-3 sm:p-4', className)}>
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="text-xl font-semibold tabular-nums text-foreground">{value}</span>
       {hint && <span className="text-xs text-muted-foreground">{hint}</span>}

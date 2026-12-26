@@ -24,7 +24,7 @@ function ReviewImageThumb({ src, alt, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={`View ${alt} full size`}
-      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-(--pearl-edge) bg-[#FBF8F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Image
         src={src}
@@ -46,7 +46,7 @@ function ReviewImageGridOverflow({ count, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={`View ${count} more review photos`}
-      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-sm font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-(--pearl-edge) bg-[#FBF8F6] text-sm font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       +{count}
     </button>
@@ -57,7 +57,7 @@ function ReviewCard({ review, onImageClick }) {
   const images = (review.images ?? []).slice(0, MAX_REVIEW_IMAGES);
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+    <div className="flex flex-col gap-2 app-card p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <p className="text-sm font-semibold text-foreground truncate">{review.name}</p>
@@ -102,7 +102,7 @@ function ReviewsSkeleton({ count = PREVIEW_COUNT }) {
       </div>
       <div className="flex flex-col gap-3">
         {Array.from({ length: count }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-xl border border-border p-4">
+          <div key={i} className="app-card flex flex-col gap-2 p-4">
             <div className="flex items-center justify-between gap-2">
               <Skeleton className="h-3.5 w-24" />
               <Skeleton className="h-3 w-16" />

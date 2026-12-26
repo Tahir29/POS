@@ -16,7 +16,7 @@ import { SORT_OPTIONS, DEFAULT_SORT } from '@/hooks/catalog/useCatalogFilters';
 export default function CatalogSortDropdown({ sortBy, onSortChange }) {
   return (
     <Select value={sortBy || DEFAULT_SORT} onValueChange={onSortChange}>
-      <SelectTrigger className="h-11! w-full gap-2 rounded-lg border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted sm:w-auto sm:shrink-0">
+      <SelectTrigger className="h-11! w-full gap-2 rounded-xl border-(--pearl-edge) bg-white px-4 text-sm font-medium text-foreground shadow-[var(--pearl-shadow)] hover:bg-white sm:w-auto sm:shrink-0">
         <ArrowUpDown size={14} className="shrink-0 text-muted-foreground" />
         <span className="hidden text-muted-foreground sm:inline">Sort by:</span>
         <SelectValue className="truncate" />

@@ -273,7 +273,7 @@ function InterstoreReturnCreateForm({ onDone }) {
       </div>
 
       {total > 0 && (
-        <div className="flex justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium">
+        <div className="flex justify-between app-card px-4 py-3 text-sm font-medium">
           <span className="text-muted-foreground">Total Return Amount</span>
           <span className="text-foreground">{formatINR(total)}</span>
         </div>
@@ -607,7 +607,7 @@ function TransfersScreen() {
       {storeId && view === 'list' && <InterstoreReturnList />}
 
       {storeId && view === 'new' && (
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="app-card p-4">
           <InterstoreReturnCreateForm onDone={() => setView('list')} />
         </div>
       )}

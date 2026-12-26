@@ -37,9 +37,9 @@ function SchemeRow({ enrollment, detail, note, isAlert, onSelect }) {
     <button
       type="button"
       onClick={onSelect}
-      className="flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-accent/50 rounded-lg px-2 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="app-row flex w-full items-center gap-3 py-2.5 text-left px-2.5 -mx-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+      <span className="app-icon-badge size-11 shrink-0 !rounded-xl text-sm font-bold">
         {getInitials(enrollment.customerName)}
       </span>
 
@@ -77,9 +77,9 @@ export default function SchemeRemindersCard({ due = [], overdue = [], maturing =
   const goToSchemes = (customerId) => router.push(`/customers/${customerId}?tab=schemes`);
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm p-5 h-full">
+    <div className="app-card p-5 h-full">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-heading text-base text-foreground">Scheme Reminders</h2>
+        <h2 className="app-section-title">Scheme Reminders</h2>
       </div>
 
       <PillTabs
@@ -95,7 +95,7 @@ export default function SchemeRemindersCard({ due = [], overdue = [], maturing =
       />
 
       {isLoading ? (
-        <div className="divide-y divide-border">
+        <div className="divide-y divide-(--pearl-edge)">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3 py-3">
               <Skeleton className="h-11 w-11 shrink-0 rounded-xl" />
@@ -112,7 +112,7 @@ export default function SchemeRemindersCard({ due = [], overdue = [], maturing =
           <p className="text-sm">{activeTabConfig.emptyLabel}</p>
         </div>
       ) : (
-        <div className="max-h-80 overflow-y-auto divide-y divide-border">
+        <div className="max-h-80 overflow-y-auto divide-y divide-(--pearl-edge)">
           {activeItems.map((enrollment) => (
             <SchemeRow
               key={enrollment.enrollmentId}

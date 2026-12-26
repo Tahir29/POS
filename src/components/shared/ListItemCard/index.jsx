@@ -22,9 +22,8 @@ export default function ListItemCard({ onSelect, header, footer, children }) {
           onSelect?.();
         }
       }}
-      className="w-full cursor-pointer rounded-2xl border border-border bg-card text-left hover:border-primary/40 hover:shadow-md transition-all duration-standard ease-premium overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="app-tile w-full cursor-pointer text-left overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       variants={reduceMotion ? undefined : itemVariants}
-      whileHover={reduceMotion ? undefined : { y: -2 }}
       whileTap={reduceMotion ? undefined : { scale: 0.99 }}
       transition={{ duration: DURATION.micro, ease: EASE_PREMIUM }}
     >
@@ -35,7 +34,7 @@ export default function ListItemCard({ onSelect, header, footer, children }) {
               {header}
             </p>
           </div>
-          <div className="mx-4 border-t border-dashed border-border" />
+          <div className="mx-4 border-t border-(--pearl-edge)" />
         </>
       )}
 

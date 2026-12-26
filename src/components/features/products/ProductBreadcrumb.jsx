@@ -33,14 +33,14 @@ export default function ProductBreadcrumb({ product }) {
   ].filter(Boolean);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <button
         onClick={() => router.back()}
         aria-label="Go back"
         className="
           flex items-center justify-center
-          w-9 h-9 rounded-lg
-          text-muted-foreground hover:bg-muted
+          float-btn size-9
+          text-muted-foreground hover:text-foreground
           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
           transition-colors shrink-0
         "
@@ -48,13 +48,13 @@ export default function ProductBreadcrumb({ product }) {
         <ArrowLeft size={18} />
       </button>
 
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1 overflow-hidden">
+      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
         {crumbs.map((crumb, i) => (
-          <span key={crumb.href} className="flex items-center gap-1 min-w-0">
+          <span key={crumb.href} className={`items-center gap-1 min-w-0 shrink-0 md:shrink-0 ${i < crumbs.length - 1 ? 'hidden sm:flex' : 'flex'}`}>
             {i > 0 && (
               <ChevronRight
                 size={14}
-                className="text-muted-foreground/50 shrink-0"
+                className={`text-muted-foreground/50 shrink-0 ${i === crumbs.length - 1 ? 'hidden sm:block' : ''}`}
                 aria-hidden="true"
               />
             )}
@@ -62,7 +62,7 @@ export default function ProductBreadcrumb({ product }) {
               onClick={() => router.push(crumb.href)}
               className="
                 text-sm text-muted-foreground hover:text-accent
-                truncate max-w-[120px]
+                truncate max-w-[120px] md:max-w-none
                 focus-visible:outline-none focus-visible:underline
                 transition-colors
               "
@@ -74,7 +74,7 @@ export default function ProductBreadcrumb({ product }) {
 
         {/* Current product name — not tappable */}
         {crumbs.length > 0 && product?.item_name && (
-          <span className="flex items-center gap-1 min-w-0">
+          <span className="flex items-center gap-1 min-w-0 flex-1">
             <ChevronRight
               size={14}
               className="text-muted-foreground/50 shrink-0"
@@ -82,7 +82,7 @@ export default function ProductBreadcrumb({ product }) {
             />
             <span
               aria-current="page"
-              className="text-sm font-semibold text-foreground/80 truncate max-w-[160px]"
+              className="text-sm font-semibold text-foreground/80 truncate max-w-[160px] md:max-w-none"
             >
               {product.item_name}
             </span>

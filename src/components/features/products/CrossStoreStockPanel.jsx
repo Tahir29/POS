@@ -68,7 +68,7 @@ export default function CrossStoreStockPanel({
   const content = (
     <>
       {isLoading && (
-        <div className="flex flex-col divide-y divide-border">
+        <div className="flex flex-col divide-y divide-(--pearl-edge)">
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center justify-between px-4 py-3 gap-2">
               <Skeleton className="h-3 w-40" />
@@ -104,7 +104,7 @@ export default function CrossStoreStockPanel({
       )}
 
       {!isLoading && !isError && storeStocks.length > 0 && (
-        <div className="flex flex-col divide-y divide-border">
+        <div className="flex flex-col divide-y divide-(--pearl-edge)">
           {storeStocks.map((store) => {
             const isActive = store.company_id === activeStoreId;
             const tappable = !!itemId;
@@ -116,14 +116,14 @@ export default function CrossStoreStockPanel({
                 onClick={() => setSelectedStore(store)}
                 className={`
                   flex items-center justify-between gap-3 px-4 py-3 text-left w-full
-                  ${isActive ? 'bg-accent/5' : 'bg-card'}
-                  ${tappable ? 'hover:bg-muted/60 cursor-pointer' : 'cursor-default'}
+                  ${isActive ? 'bg-[#FDF8EF]' : 'bg-card'}
+                  ${tappable ? 'hover:bg-(--pearl-hover) active:bg-(--pearl-press) cursor-pointer' : 'cursor-default'}
                 `}
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                      isActive ? 'bg-accent/15 text-accent' : 'bg-muted text-muted-foreground'
+                      isActive ? 'brand-coin' : 'app-icon-badge'
                     }`}
                   >
                     <Store size={13} aria-hidden="true" />
@@ -133,7 +133,7 @@ export default function CrossStoreStockPanel({
                       {store.companyname}
                     </span>
                     {isActive && (
-                      <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                      <span className="app-chip-gold shrink-0">
                         Current
                       </span>
                     )}
@@ -168,10 +168,10 @@ export default function CrossStoreStockPanel({
 
   if (!collapsible) {
     return (
-      <div className="rounded-xl border border-border overflow-hidden shadow-sm">
+      <div className="app-card overflow-hidden">
         {!isLoading && totalStores > 0 && (
-          <div className="flex items-center justify-between px-4 py-2.5 bg-muted/40 border-b border-border">
-            <span className="text-xs font-semibold text-foreground">Stock Across Stores</span>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-(--pearl-edge)">
+            <span className="app-section-title">Stock Across Stores</span>
             <span className="rounded-full bg-status-in-stock/10 px-2 py-0.5 text-[11px] font-semibold text-status-in-stock">
               {storesInStock} of {totalStores} in stock
             </span>
@@ -184,14 +184,14 @@ export default function CrossStoreStockPanel({
   }
 
   return (
-    <div className="rounded-xl border border-border overflow-hidden shadow-sm">
+    <div className="app-card overflow-hidden">
       <Accordion type="single" collapsible defaultValue="">
         <AccordionItem value="stock" className="border-0">
           <AccordionTrigger
-            className="rounded-none px-4 py-3.5 bg-card hover:bg-muted/60 hover:no-underline focus-visible:ring-inset focus-visible:ring-ring"
+            className="rounded-none px-4 py-3.5 bg-card hover:bg-(--pearl-hover) hover:no-underline focus-visible:ring-inset focus-visible:ring-ring"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+              <span className="app-icon-badge size-10 shrink-0">
                 <Store size={16} aria-hidden="true" />
               </span>
               <div className="flex flex-col items-start gap-0.5">
@@ -207,7 +207,7 @@ export default function CrossStoreStockPanel({
             </div>
           </AccordionTrigger>
 
-          <AccordionContent className="border-t border-border p-0">
+          <AccordionContent className="border-t border-(--pearl-edge) p-0">
             {content}
           </AccordionContent>
         </AccordionItem>

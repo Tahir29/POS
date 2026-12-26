@@ -16,7 +16,7 @@ export default function MobileSortFilterBar({
   return (
     <>
       <div className="md:hidden fixed inset-x-0 bottom-4 z-30 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto flex items-stretch overflow-hidden rounded-full bg-primary text-background shadow-xl">
+        <div className="pointer-events-auto flex items-stretch overflow-hidden rounded-full sidebar-glass text-background shadow-[0_14px_32px_-12px_rgba(40,30,28,0.55)]">
           <button
             type="button"
             onClick={() => setIsSortOpen(true)}

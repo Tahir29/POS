@@ -62,7 +62,7 @@ function SettingsRow({ title, subtitle, trailing }) {
 }
 
 function SettingsCard({ children }) {
-  return <div className="rounded-xl border border-border bg-card overflow-hidden">{children}</div>;
+  return <div className="app-card overflow-hidden">{children}</div>;
 }
 
 function MetalRateForm() {

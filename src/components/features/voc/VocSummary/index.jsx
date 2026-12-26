@@ -14,7 +14,7 @@ const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
 
 function Tile({ label, value, sub, className }) {
   return (
-    <div className={cn('flex flex-col gap-1 rounded-2xl border border-border bg-card p-4', className)}>
+    <div className={cn('flex flex-col gap-1 app-card p-4', className)}>
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="text-2xl font-bold tabular-nums text-foreground">{value}</p>
       {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
@@ -39,7 +39,7 @@ function BarRow({ label, value, percent, tone = 'bg-primary' }) {
 function RankedCard({ title, items, emptyText = 'No answers yet.' }) {
   const total = items.reduce((n, i) => n + i.count, 0);
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+    <div className="flex flex-col gap-3 app-card p-4">
       <p className="text-sm font-semibold text-foreground">{title}</p>
       {items.length ? (
         <ul className="flex flex-col gap-2.5">
@@ -86,7 +86,7 @@ export default function VocSummary({ summary }) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        <div className="flex flex-col gap-3 app-card p-4">
           <p className="text-sm font-semibold text-foreground">Satisfaction</p>
           <ul className="flex flex-col gap-2.5">
             {satisfaction.map((s) => (

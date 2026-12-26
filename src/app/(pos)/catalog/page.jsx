@@ -373,8 +373,10 @@ function CatalogScreen() {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col bg-background">
-      <div className="hidden md:block sticky top-0 z-20 px-4 pt-4 pb-3 md:px-6 md:pt-5 bg-muted border-b border-border">
+    <div className="flex flex-col">
+      {/* Redesign 2026-12-26 (Pearl): a floating frosted toolbar instead of a grey strip. */}
+      <div className="sticky-band hidden md:block z-20 px-4 pt-3 pb-2 md:px-6">
+        <div>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="w-full min-w-0 lg:flex-1">
             <ProductSearchBar
@@ -395,7 +397,7 @@ function CatalogScreen() {
             <Button
               type="button"
               variant="outline"
-              className="col-span-2 sm:col-auto h-11! w-full gap-2 rounded-lg flex-1 border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted sm:w-auto sm:shrink-0"
+              className="col-span-2 sm:col-auto h-11! w-full gap-2 rounded-xl flex-1 border-(--pearl-edge) bg-white px-4 text-sm font-medium text-foreground shadow-[var(--pearl-shadow)] hover:bg-white sm:w-auto sm:shrink-0"
               onClick={() => setIsFilterPanelOpen(true)}
             >
               <SlidersHorizontal size={16} />
@@ -403,6 +405,7 @@ function CatalogScreen() {
               {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
             </Button>
           </div>
+        </div>
         </div>
       </div>
 
@@ -417,18 +420,18 @@ function CatalogScreen() {
         isOpen={isFilterPanelOpen}
         onClose={() => setIsFilterPanelOpen(false)}
         title="Filters"
-        footerClassName="p-0"
+        footerClassName="p-3"
         footer={
-          <div className="flex items-stretch">
+          <div className="flex items-stretch gap-2">
             <Button
               type="button"
               variant="outline"
-              className="md:hidden min-h-14 flex-1 rounded-none"
+              className="md:hidden min-h-12 flex-1 rounded-2xl"
               onClick={handleClearFilters}
             >
               Clear All
             </Button>
-            <Button type="button" className="min-h-14 flex-1 rounded-none" onClick={() => setIsFilterPanelOpen(false)}>
+            <Button type="button" className="min-h-12 flex-1 rounded-2xl shadow-[0_10px_24px_-12px_rgba(90,65,63,0.7)]" onClick={() => setIsFilterPanelOpen(false)}>
               Apply Filters
             </Button>
           </div>
@@ -469,7 +472,7 @@ function CatalogScreen() {
 
       <div className="p-4 pb-28 md:p-6 lg:pb-6">
         {countLabel && (
-          <p className="pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="app-chip mb-1 w-fit">
             {countLabel}
           </p>
         )}
@@ -490,7 +493,7 @@ function CatalogScreen() {
         </div>
         {!needsFullSweep && !isLoading && !hasMore && otherStores.length > 0 && (
           <div className="flex flex-col gap-5 pt-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="app-section-title">
               Available at other stores
             </p>
             {otherStores.map((store) => (

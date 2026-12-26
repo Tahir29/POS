@@ -26,8 +26,14 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#5A413F',
+  // Matches the warm app background (redesign 2026-12-26), so the installed app's title bar blends into the page.
+  themeColor: '#FAF6F3',
 };
+
+// Frosted glass is heavy work for a weak graphics chip. On a device that reports little memory or few CPU cores,
+// mark <html> as solid-ui before anything paints, so every glass layer shows as a plain panel instead (globals.css).
+// localStorage 'pos.solidUi' = '1' forces solid, '0' forces glass, for a store that wants the other look.
+const SOLID_UI_CHECK = `try{var f=localStorage.getItem('pos.solidUi');var n=navigator;var weak=(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(f==='1'||(f!=='0'&&weak))document.documentElement.classList.add('solid-ui');}catch(e){}`;
 
 export default function RootLayout({ children }) {
   return (
@@ -37,6 +43,7 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col antialiased" suppressHydrationWarning>
+        <Script id="solid-ui-check" strategy="beforeInteractive">{SOLID_UI_CHECK}</Script>
         {GA_MEASUREMENT_ID && (
           <>
             <Script

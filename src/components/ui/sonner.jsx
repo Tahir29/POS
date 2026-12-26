@@ -34,15 +34,16 @@ const Toaster = ({
       }}
       style={
         {
-          "--normal-bg": "var(--popover)",
+          "--normal-bg": "var(--glass-bg-strong)",
           "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)"
+          "--normal-border": "var(--glass-border)",
+          "--border-radius": "var(--radius-xl)"
         }
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          // Frosted like the other floating layers (redesign 2026-12-26); coloured success/error toasts keep their colours.
+          toast: "cn-toast backdrop-blur-xl shadow-lg",
         },
       }}
       {...props} />

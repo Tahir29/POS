@@ -134,7 +134,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
   return (
     <section
       id={item.item_id}
-      className={`flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5 ${cancelled ? 'border-dashed border-border opacity-75' : 'border-border'} ${canDecideG2d || canDecideDesign ? 'ring-2 ring-primary/40' : ''}`}
+      className={`flex flex-col gap-3 app-card p-4 sm:p-5 ${cancelled ? 'border-dashed border-border opacity-75' : 'border-border'} ${canDecideG2d || canDecideDesign ? 'ring-2 ring-primary/40' : ''}`}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
@@ -837,7 +837,7 @@ export default function TicketMultiDetail({ ticket, partyId }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="flex flex-col gap-3 app-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-lg font-semibold text-foreground">{ticket.ticket_number}</h1>
@@ -896,7 +896,7 @@ export default function TicketMultiDetail({ ticket, partyId }) {
         />
       )}
       {canChange && status !== TICKET_STATUS.FINAL_RECEIVED && active.some((i) => i.status === TICKET_STATUS.FINAL_RECEIVED) && (
-        <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        <p className="app-card p-4 text-sm text-muted-foreground">
           The order is placed once for the whole ticket. Still waiting on: {notFinal.map((i) => `${i.item_id} (${i.requested_specs?.category ?? 'product'})`).join(', ')}.
         </p>
       )}

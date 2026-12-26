@@ -136,7 +136,7 @@ function ReserveCard({ r, highlight, onCancel }) {
   const [paying, setPaying] = useState(false);
   const status = STATUS[r.document_status] ?? STATUS[0];
   return (
-    <div className={`rounded-xl border bg-card p-4 shadow-sm ${highlight ? 'border-accent' : 'border-border'}`}>
+    <div className={`app-card p-4 ${highlight ? 'border-accent' : 'border-border'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

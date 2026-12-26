@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 import { Printer, Loader2, X, Lock } from 'lucide-react';
@@ -173,7 +174,7 @@ export default function InvoiceReportButton({
       )}
 
       {isOpen && reports.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-2">
+        <div className="flex flex-col gap-1 app-card p-2">
           <p className="px-2 py-1 text-xs text-muted-foreground">Select a format</p>
           {reports.map((report) => (
             <button
@@ -230,11 +231,13 @@ export default function InvoiceReportButton({
         </div>
       )}
 
-      {html && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-black/60 p-4">
-          <div className="mx-auto flex h-full w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-card shadow-lg">
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <h2 className="text-sm font-bold text-foreground">{documentLabel} preview</h2>
+      {/* Rendered at the top of the page (portal), not inside the button's parent: the frosted side panels this
+          button sits in use a blur, which would otherwise shrink a full-screen layer to the panel's own size. */}
+      {html && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[60] flex flex-col bg-[rgba(42,30,28,0.35)] p-3 backdrop-blur-sm sm:p-5">
+          <div className="glass-strong mx-auto flex h-full w-full max-w-4xl flex-col overflow-hidden rounded-3xl">
+            <div className="flex items-center justify-between border-b border-(--pearl-edge) px-5 py-3">
+              <h2 className="text-base font-semibold tracking-tight text-foreground">{documentLabel} preview</h2>
               <div className="flex items-center gap-2">
                 <Button type="button" onClick={printReport} disabled={!reportId} className="h-9 gap-2 hidden">
                   <Printer size={16} aria-hidden="true" /> Print
@@ -243,7 +246,7 @@ export default function InvoiceReportButton({
                   type="button"
                   variant="outline"
                   onClick={() => { setHtml(null); setReportId(null); }}
-                  className="h-9 w-9 p-0"
+                  className="size-10 rounded-full p-0"
                   aria-label="Close preview"
                 >
                   <X size={16} aria-hidden="true" />
@@ -258,7 +261,8 @@ export default function InvoiceReportButton({
               sandbox="allow-same-origin allow-modals allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads"
             />
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

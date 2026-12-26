@@ -46,9 +46,9 @@ export default function NonBuyersCard() {
   if (!activeStoreId) return null;
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm p-5">
+    <div className="app-card p-5">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="font-heading text-base text-foreground">Non-Buyers</h2>
+        <h2 className="app-section-title">Non-Buyers</h2>
         {!isLoading && !isError && (
           <span className="text-xs text-muted-foreground">
             <span className="hidden">{total} who have </span> Never purchased
@@ -57,7 +57,7 @@ export default function NonBuyersCard() {
       </div>
 
       {isLoading ? (
-        <div className="divide-y divide-border">
+        <div className="divide-y divide-(--pearl-edge)">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3 py-3">
               <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -76,7 +76,7 @@ export default function NonBuyersCard() {
           <p className="text-sm">Every walk-in has made a purchase.</p>
         </div>
       ) : (
-        <div ref={listRef} className="max-h-80 overflow-y-auto divide-y divide-border">
+        <div ref={listRef} className="max-h-80 overflow-y-auto divide-y divide-(--pearl-edge)">
           {nonBuyers.map((nb) => (
             <div
               key={nb.key ?? `${nb.mobile}-${nb.lastVisitAt}`}
@@ -89,9 +89,9 @@ export default function NonBuyersCard() {
                   setSelected(nb);
                 }
               }}
-              className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 -mx-2 py-2.5 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="app-row flex w-full cursor-pointer items-center gap-3 px-2.5 -mx-2.5 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+              <span className="app-icon-badge size-10 shrink-0 !rounded-xl text-sm font-bold">
                 {getInitials(nb.name)}
               </span>
               <div className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export default function NonBuyersCard() {
         </div>
       )}
 
-      <Link href="/non-buyers" className="mt-3 inline-flex items-center gap-0.5 text-sm font-medium text-primary hover:underline">
+      <Link href="/non-buyers" className="mt-3 app-chip px-3 py-1 text-xs hover:bg-[rgba(90,65,63,0.1)] active:scale-95">
         View all non-buyers <ChevronRight size={14} aria-hidden="true" />
       </Link>
 

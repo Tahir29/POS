@@ -25,7 +25,7 @@ import { TICKET_ITEM_MAX_FILES, TICKET_MAX_ITEMS } from '@/lib/ticketing/constan
 
 function Section({ title, children, action }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4 sm:p-5 flex flex-col gap-3">
+    <div className="app-card p-4 sm:p-5 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{title}</p>
         {action}

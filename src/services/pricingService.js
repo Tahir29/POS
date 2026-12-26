@@ -133,6 +133,24 @@ export async function priceItemAsSold({ item, companyId, stockRows, preferredSto
  * @returns {Promise<object[]|null>} real item_components rows, or null
  */
 export async function findRealBomComponents(itemId) {
+  const template = await findRealPieceTemplate(itemId);
+  return template?.components ?? null;
+}
+
+/**
+ * Same lookup as findRealBomComponents, but also returns the real piece's
+ * item-level sales_costing_id. A master can carry a costing id that
+ * SetSalesItems prices at zero — confirmed live 2026-12-26 on
+ * LJ-BR0188-14RGLGD-6.5: master sales_costing_id 9 -> sub_total 0 ("Not
+ * priced" as soon as the quantity went past stock), while the real piece's
+ * id (11) prices the same BOM correctly. Only the ITEM-level id is taken;
+ * the copied components keep their own ids (overwriting those zeroed the
+ * diamond amount in the same test).
+ *
+ * @param {number} itemId
+ * @returns {Promise<{components: object[], salesCostingId: number|null}|null>}
+ */
+export async function findRealPieceTemplate(itemId) {
   try {
     const stockResponse = await getStockPieces({ itemId, take: 1 });
     const row = stockResponse?.data?.Entities?.[0];
@@ -148,7 +166,8 @@ export async function findRealBomComponents(itemId) {
       sku:        row.sku,
     });
     const components = bomResponse?.data?.Entities;
-    return components?.length ? components : null;
+    if (!components?.length) return null;
+    return { components, salesCostingId: row.sales_costing_id ?? null };
   } catch {
     return null;
   }
@@ -174,10 +193,21 @@ export async function findRealBomComponents(itemId) {
  * @param {object} item
  * @returns {Promise<object|null>}
  */
+/**
+ * Copies a real piece's BOM, and its item-level sales_costing_id when it has
+ * one, onto a master before pricing. See findRealPieceTemplate.
+ */
+export function applyPieceTemplate(master, template) {
+  if (!template) return master;
+  const withBom = { ...master, item_components: template.components };
+  if (template.salesCostingId) withBom.sales_costing_id = template.salesCostingId;
+  return withBom;
+}
+
 export async function priceItemAsMaster(item) {
   if (!item?.item_id) return null;
-  const bomComponents = await findRealBomComponents(item.item_id);
-  const itemToPrice = bomComponents ? { ...item, item_components: bomComponents } : item;
+  const template = await findRealPieceTemplate(item.item_id);
+  const itemToPrice = applyPieceTemplate(item, template);
   const [priced] = await calculateItemRates([itemToPrice], APP_CONFIG.DOCUMENT_TYPES.POS_ORDER);
   return priced ?? null;
 }

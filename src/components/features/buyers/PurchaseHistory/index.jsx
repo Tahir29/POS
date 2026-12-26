@@ -82,7 +82,7 @@ function PurchaseCard({ purchase }) {
     === APP_CONFIG.ORDER_STATUS.CANCELLED;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3 shadow-sm">
+    <div className="app-card p-4 flex flex-col gap-3 ">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant={DOCUMENT_TYPE_BADGE_VARIANT[documentType] ?? 'secondary'} className="capitalize">

@@ -42,7 +42,7 @@
 import { getStockPieces } from '@/services/inventoryService';
 import { createLimiter } from '@/lib/mapWithConcurrency';
 import { getItemDetail, getDesignVariants } from '@/services/itemService';
-import { priceStockPiecesForSale, priceOrderLinesForInvoice, calculateItemRates, findRealBomComponents, scalePricedRowToQuantity } from '@/services/pricingService';
+import { priceStockPiecesForSale, priceOrderLinesForInvoice, calculateItemRates, findRealPieceTemplate, applyPieceTemplate, scalePricedRowToQuantity } from '@/services/pricingService';
 import { applyPromotions } from '@/services/promotionService';
 import { sumRealGst } from '@/lib/gst';
 import APP_CONFIG from '@/constants/appConfig';
@@ -426,15 +426,15 @@ async function buildOrderLineItems({ items, documentId }) {
   const limited = createLimiter(3);
   const settled = await Promise.allSettled(
     items.map((item) => limited(async () => {
-      const [master, bomComponents] = await Promise.all([
+      const [master, template] = await Promise.all([
         resolveFullItem({ itemId: item.itemId, styleId: item.styleId }),
-        findRealBomComponents(item.itemId),
+        findRealPieceTemplate(item.itemId),
       ]);
       if (!master) return null;
       // A default-SKU item (e.g. the 0.1 g gold coin) is stocked in bulk bags; a bag's BOM carries the whole
       // bag's weight, which OrnaVerse rejects for one piece ("Weight cannot exceed 0.300 for 3 pcs").
       if (master.is_default_sku) return master;
-      return bomComponents ? { ...master, item_components: bomComponents } : master;
+      return applyPieceTemplate(master, template);
     }))
   );
 

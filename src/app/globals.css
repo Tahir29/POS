@@ -100,13 +100,17 @@
      spinners, and pill-shaped tabs/filters stay genuinely round, matching
      how the brand site itself still uses a real pill shape for its one
      rounded-full toggle chip. */
+  /* Redesign 2026-12-26 (soft glass, app look): the flat 6px scale above is
+     replaced by a real progressive scale again, so surfaces read as app
+     panels — bigger surfaces get rounder corners. At --radius 0.75rem:
+     sm 7px · md 10px · lg 12px · xl 16px · 2xl 20px · 3xl 24px · 4xl 28px. */
   --radius-sm:  calc(var(--radius) * 0.6);
-  --radius-md:  var(--radius-sm);
-  --radius-lg:  var(--radius-sm);
-  --radius-xl:  var(--radius-sm);
-  --radius-2xl: var(--radius-sm);
-  --radius-3xl: var(--radius-sm);
-  --radius-4xl: var(--radius-sm);
+  --radius-md:  calc(var(--radius) * 0.8);
+  --radius-lg:  var(--radius);
+  --radius-xl:  calc(var(--radius) * 1.333);
+  --radius-2xl: calc(var(--radius) * 1.666);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.333);
 
   /* Shadow scale — premium revamp (2026-07-22). None of these existed
      before; Button/Card previously fell back to Tailwind's flat default
@@ -167,7 +171,7 @@
   --neutral-700: #3F3F46;
 
   /* ── shadcn/ui semantic tokens → Lucira values ───── */
-  --background:          #FCFCFC;          /* Near-white app background (was warm cream #FEF5F1) */
+  --background:          #FDFDFC;          /* Clean pearl white base under the app backdrop (redesign 2026-12-26) */
   --foreground:          #1C1210;          /* Near-black text                     */
 
   --card:                #FFFFFF;          /* Pure white cards                    */
@@ -179,10 +183,10 @@
   --primary:             #5A413F;          /* Brand primary — buttons, CTAs       */
   --primary-foreground:  #FEF5F1;          /* Cream text on primary               */
 
-  --secondary:           #EFE5DE;          /* Blush — secondary buttons/tags      */
+  --secondary:           #F4EDE9;          /* Pearl blush — secondary buttons/tags (lightened in redesign) */
   --secondary-foreground:#5A413F;          /* Primary text on secondary           */
 
-  --muted:               #F5F5F5;          /* Surface muted (was #F9F9F9)         */
+  --muted:               #F7F4F2;          /* Pearl muted surface + every hover:bg-muted — a whisper of cocoa (redesign) */
   --muted-foreground:    #71717A;          /* True-neutral grey (was warm #8C7B78) */
 
   --accent:              #B77767;          /* Terracotta accent                   */
@@ -190,18 +194,50 @@
 
   --destructive:         #F83E50;          /* Error / out of stock red            */
 
-  --border:              #E4E4E7;          /* True-neutral border (was warm #E8DDD9) */
-  --input:               #E4E4E7;          /* Input border (was warm #E8DDD9)     */
+  --border:              #EEECEA;          /* Near-neutral hairline (redesign)    */
+  --input:               #E5E2E0;          /* Input border, a step stronger       */
   --ring:                #B77767;          /* Focus ring — terracotta (deliberate accent, unchanged) */
 
   /* ── Shadow scale — premium revamp. None existed before; Button/Card
      fell back to Tailwind's flat default shadow-xs only. ──────────── */
-  --shadow-color-rgb: 28, 18, 16; /* matches --foreground */
-  --shadow-xs: 0 1px 2px 0 rgba(var(--shadow-color-rgb), 0.04);
-  --shadow-sm: 0 1px 3px 0 rgba(var(--shadow-color-rgb), 0.07), 0 1px 2px -1px rgba(var(--shadow-color-rgb), 0.06);
-  --shadow-md: 0 4px 8px -2px rgba(var(--shadow-color-rgb), 0.10), 0 2px 4px -2px rgba(var(--shadow-color-rgb), 0.06);
-  --shadow-lg: 0 12px 24px -6px rgba(var(--shadow-color-rgb), 0.14), 0 4px 8px -4px rgba(var(--shadow-color-rgb), 0.08);
-  --shadow-hover: 0 10px 20px -6px rgba(90, 65, 63, 0.22); /* brand-tinted lift, deliberate hover/active elevation */
+  /* Redesign 2026-12-26: shadows tinted with the brand cocoa and spread
+     wider/softer, so panels float rather than sit on the page. */
+  --shadow-color-rgb: 40, 30, 28; /* near-neutral with a hint of cocoa (whitened 2026-12-26) */
+  --shadow-xs: 0 1px 2px 0 rgba(var(--shadow-color-rgb), 0.05);
+  --shadow-sm: 0 1px 2px 0 rgba(var(--shadow-color-rgb), 0.04), 0 4px 12px -4px rgba(var(--shadow-color-rgb), 0.08);
+  --shadow-md: 0 2px 4px -1px rgba(var(--shadow-color-rgb), 0.05), 0 10px 24px -8px rgba(var(--shadow-color-rgb), 0.12);
+  --shadow-lg: 0 4px 8px -2px rgba(var(--shadow-color-rgb), 0.06), 0 20px 44px -12px rgba(var(--shadow-color-rgb), 0.20);
+  --shadow-hover: 0 14px 30px -10px rgba(90, 65, 63, 0.28); /* brand-tinted lift, deliberate hover/active elevation */
+
+  /* ── Glass (redesign 2026-12-26) — frosted layers that sit ON TOP of the
+     page: frame (header, side menu), pop-ups, panels, menus, toasts. Data
+     surfaces (tables, cart, forms, prices) stay solid --card. See the
+     .glass / .glass-strong utilities and their solid fallbacks below. ── */
+  --glass-bg:        rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border:    rgba(255, 255, 255, 0.9);
+  --glass-edge:      rgba(28, 18, 16, 0.06);   /* faint outer hairline so glass reads on light areas */
+  --glass-blur:      18px;
+
+  /* Pearl app kit (see the app-* utilities). */
+  --pearl-edge:         rgba(90, 65, 63, 0.08);
+  --pearl-edge-warm:    rgba(217, 181, 122, 0.75);
+  --pearl-hover:        rgba(90, 65, 63, 0.045);
+  --pearl-press:        rgba(90, 65, 63, 0.075);
+  --pearl-shadow:       0 1px 0 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px 0 rgba(40, 30, 28, 0.03), 0 10px 28px -18px rgba(40, 30, 28, 0.20);
+  --pearl-shadow-hover: 0 1px 0 0 rgba(255, 255, 255, 0.9) inset, 0 2px 4px -1px rgba(40, 30, 28, 0.04), 0 18px 36px -18px rgba(138, 100, 48, 0.32);
+  --glass-shadow:    0 1px 0 0 rgba(255, 255, 255, 0.7) inset, 0 12px 32px -12px rgba(40, 30, 28, 0.12);
+
+  /* The app backdrop the glass frosts: pearl white, with faint blended
+     washes of blush (top-left), champagne gold (top-right), soft rose
+     (bottom) and a cool pearl-grey (centre) so the white never reads flat.
+     Deliberately faint — it should be felt, not seen. Redesign 2026-12-26,
+     whitened the same day on feedback ("too warm, want white + blends"). */
+  --app-backdrop:
+    radial-gradient(52rem 34rem at 0% 0%, rgba(244, 221, 212, 0.45), transparent 62%),
+    radial-gradient(44rem 30rem at 100% 0%, rgba(236, 222, 196, 0.38), transparent 64%),
+    radial-gradient(40rem 32rem at 50% 45%, rgba(234, 236, 242, 0.55), transparent 70%),
+    radial-gradient(50rem 34rem at 85% 100%, rgba(242, 214, 214, 0.32), transparent 62%);
 
   /* ── Gradient tokens — solid colors + shadows preferred app-wide
      (2026-07-26); only the few gradients still genuinely in use survive:
@@ -224,13 +260,15 @@
   /* Deep near-black brown (same value already used for dark-mode --sidebar/
      --card below) — darker than plain --primary so the sidebar reads as its
      own deliberate dark surface, matching the reference design. */
-  --sidebar:                     #2A1E1C;
-  --sidebar-foreground:          #FEF5F1;  /* Cream text in sidebar               */
-  --sidebar-primary:             #B77767;  /* Active nav item — terracotta        */
-  --sidebar-primary-foreground:  #FFFFFF;
-  --sidebar-accent:              #3D2B28;  /* Hover state in sidebar              */
-  --sidebar-accent-foreground:   #FEF5F1;
-  --sidebar-border:              oklch(1 0 0 / 10%); /* Subtle hairline on dark bg */
+  /* Redesign 2026-12-26: the side menu is dark cocoa glass (the original brand
+     colour, see .sidebar-glass) — cream text, the active page a white pill. */
+  --sidebar:                     #3A2826;
+  --sidebar-foreground:          #FBEFE9;
+  --sidebar-primary:             #FFFFFF;  /* Active nav item — white pill        */
+  --sidebar-primary-foreground:  #3A2826;
+  --sidebar-accent:              rgba(255, 255, 255, 0.08);  /* Hover state          */
+  --sidebar-accent-foreground:   #FFFFFF;
+  --sidebar-border:              rgba(255, 255, 255, 0.10);
   --sidebar-ring:                #B77767;
 
   /* ── Charts — brand palette ──────────────────────── */
@@ -241,7 +279,7 @@
   --chart-5: #EFE5DE;
 
   /* ── Base radius ─────────────────────────────────── */
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
   /* ── Font families ───────────────────────────────── */
   --font-figtree: 'Figtree', sans-serif;
@@ -307,6 +345,9 @@
 
   body {
     @apply bg-background text-foreground;
+    /* The soft warm backdrop every glass layer frosts (redesign 2026-12-26). */
+    background-image: var(--app-backdrop);
+    background-attachment: fixed;
     font-family: var(--font-figtree);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -410,6 +451,269 @@
   }
 }
 
+/* ── Glass utilities (redesign 2026-12-26) ──────────────────────────────────
+   .glass         frame layers: header, side menu, bottom bar
+   .glass-strong  floating layers holding text to read: pop-ups, panels,
+                  menus, dropdowns, toasts (more opaque, so text stays crisp)
+   Data surfaces (tables, cart, forms, prices) stay solid bg-card — never put
+   these on something that shows money. */
+@utility glass {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-shadow);
+}
+@utility glass-strong {
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(170%);
+  backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 0 0 1px var(--glass-edge), var(--shadow-lg);
+}
+
+/* Solid fallback — the same layers as plain near-white panels when:
+   • the browser can't blur (older store PCs / webviews),
+   • the device asks for less transparency (OS accessibility setting), or
+   • the app marked this device as slow (html.solid-ui, set at start-up). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-bg: #FFFDFC; --glass-bg-strong: #FFFFFF; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-bg: #FFFDFC; --glass-bg-strong: #FFFFFF; --glass-blur: 0px; }
+  .glass, .glass-strong { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+html.solid-ui { --glass-bg: #FFFDFC; --glass-bg-strong: #FFFFFF; --glass-blur: 0px; }
+html.solid-ui .glass, html.solid-ui .glass-strong { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ── Side menu: dark cocoa glass (redesign 2026-12-26) ───────────────────────
+   Deep cocoa, slightly see-through and blurred so the pearl backdrop glows
+   faintly through; a champagne light at the top, a hairline highlight round
+   the edge, and a long soft shadow so it floats beside the page. */
+@utility sidebar-glass {
+  background:
+    radial-gradient(18rem 12rem at 30% -10%, rgba(233, 201, 150, 0.22), transparent 70%),
+    radial-gradient(16rem 14rem at 100% 105%, rgba(183, 119, 103, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(74, 52, 49, 0.94) 0%, rgba(50, 35, 33, 0.96) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.10) inset, 0 24px 48px -20px rgba(42, 30, 28, 0.55);
+}
+html.solid-ui .sidebar-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ── Pearl app kit (redesign 2026-12-26) ────────────────────────────────────
+   One visual language for every screen, modelled on the Today's Gold Rates
+   card: white surfaces with a hairline edge, a soft top highlight and a long
+   soft shadow; hover = a small lift + a warmed (champagne) edge, never a grey
+   block; press = a tiny shrink; hover fills = a barely-there cocoa tint.
+     app-card        static white panel (sections, forms, tables)
+     app-tile        pressable card (list items, quick actions, products)
+     app-row         pressable row inside a card (lists, menus)
+     app-chip        small neutral pill        app-chip-gold   champagne pill
+     app-icon-badge  round soft icon holder    app-section-title  section label
+   Utilities (not classes) so Tailwind variants like md:app-card work. */
+@utility app-card {
+  background-color: var(--card);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--pearl-edge);
+  box-shadow: var(--pearl-shadow);
+}
+@utility app-tile {
+  background-color: var(--card);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--pearl-edge);
+  box-shadow: var(--pearl-shadow);
+  transition: transform var(--motion-duration-standard) var(--motion-ease-premium),
+              box-shadow var(--motion-duration-standard) var(--motion-ease-premium),
+              border-color var(--motion-duration-standard) var(--motion-ease-premium),
+              background-color var(--motion-duration-standard) var(--motion-ease-premium);
+  &:hover { transform: translateY(-2px); border-color: var(--pearl-edge-warm); box-shadow: var(--pearl-shadow-hover); }
+  &:active { transform: translateY(0) scale(0.985); }
+}
+@utility app-row {
+  border-radius: var(--radius-xl);
+  transition: background-color var(--motion-duration-standard) var(--motion-ease-premium),
+              transform var(--motion-duration-micro) var(--motion-ease-premium);
+  &:hover { background-color: var(--pearl-hover); }
+  &:active { transform: scale(0.99); background-color: var(--pearl-press); }
+}
+@utility app-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--primary);
+  background-color: rgba(90, 65, 63, 0.06);
+  box-shadow: 0 0 0 1px rgba(90, 65, 63, 0.08) inset;
+}
+@utility app-chip-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #7A5524;
+  background: linear-gradient(135deg, #FBF1DC, #EFD9AE);
+  box-shadow: 0 0 0 1px rgba(201, 162, 107, 0.35) inset;
+}
+@utility app-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--primary);
+  background: linear-gradient(145deg, #FFFFFF, #F6EEEA);
+  box-shadow: 0 0 0 1px rgba(90, 65, 63, 0.08) inset, 0 4px 10px -6px rgba(90, 65, 63, 0.35);
+}
+@utility app-section-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+/* Every pressable thing eases its colour/shadow changes instead of snapping —
+   in the base layer, so any element's own transition-* classes still win. */
+@layer base {
+  :is(a, button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], summary, label:has(input)) {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: var(--motion-duration-standard);
+    transition-timing-function: var(--motion-ease-premium);
+  }
+}
+
+/* ── Animated icons (redesign 2026-12-26) ───────────────────────────────────
+   Every lucide icon on something you can press (link, button, menu item,
+   tab) draws itself in when it appears. (A redraw + lift on every hover was
+   tried and removed the same day at the user's request.) Done once here for the whole app: lucide
+   icons are 24×24 line drawings whose longest line is ~73 units, so a 100-unit
+   dash animated from hidden to shown "draws" any of them.
+   Loading spinners are left alone; reduced-motion devices skip all of this
+   (the prefers-reduced-motion rule in the base layer). */
+@keyframes icon-draw-in    { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+:is(a, button, [role="button"], [role="menuitem"], [role="tab"])
+  svg.lucide:not([class*="animate-spin"]):not([class*="lucide-loader"])
+  :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  stroke-dasharray: 100;
+  animation: icon-draw-in 0.7s var(--motion-ease-premium) both;
+}
+/* ── Today's Gold Rates card (dashboard MetalRatesTicker, redesign 2026-12-26) ──
+   Pearl glass card with a hairline champagne-gold edge (a gradient border
+   drawn with a masked ::before), a slow light that sweeps across it every
+   few seconds (::after, transform-only so it stays cheap), and one tile per
+   karat that fades up in sequence on load. */
+.rates-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(28rem 10rem at 0% 0%, rgba(240, 220, 184, 0.45), transparent 70%),
+    radial-gradient(24rem 10rem at 100% 100%, rgba(246, 222, 214, 0.45), transparent 70%),
+    var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.9) inset, 0 14px 34px -16px rgba(138, 100, 48, 0.28);
+}
+.rates-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, #E9D3A6, #FFFFFF 30%, #D9B57A 55%, #FFFFFF 78%, #E8C9B8);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+.rates-card::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 222, 0.75) 45%, rgba(255, 255, 255, 0.9) 50%, rgba(255, 244, 222, 0.75) 55%, transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: rates-sheen 7s var(--motion-ease-premium) 1.2s infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes rates-sheen {
+  0%   { transform: translateX(-120%) skewX(-18deg); }
+  28%  { transform: translateX(320%) skewX(-18deg); }
+  100% { transform: translateX(320%) skewX(-18deg); }
+}
+.rates-coin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: #FFFFFF;
+  background: linear-gradient(145deg, #E7C98F 0%, #C39A5A 55%, #A87C3E 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 6px 14px -6px rgba(168, 124, 62, 0.7);
+}
+/* Product page icon coin (redesign 2026-12-26): same shape as the gold rates coin, as a
+   subtle pearl disc with a cocoa icon so the product page isn't gold everywhere. */
+.brand-coin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: #5A413F;
+  background: linear-gradient(145deg, #FFFFFF 0%, #F4EEEB 100%);
+  border: 1px solid rgba(90, 65, 63, 0.10);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 6px 14px -8px rgba(40, 30, 28, 0.35);
+}
+.rates-tile {
+  min-width: 8.75rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-xl);
+  padding: 0.625rem 0.875rem;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(233, 211, 166, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 4px 12px -8px rgba(138, 100, 48, 0.25);
+  transition: transform var(--motion-duration-standard) var(--motion-ease-premium),
+              box-shadow var(--motion-duration-standard) var(--motion-ease-premium),
+              border-color var(--motion-duration-standard) var(--motion-ease-premium);
+  animation: rates-tile-in 0.55s var(--motion-ease-premium) both;
+}
+.rates-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(217, 181, 122, 0.9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 22px -12px rgba(138, 100, 48, 0.45);
+}
+@keyframes rates-tile-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.rates-karat {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #7A5524;
+  background: linear-gradient(135deg, #FBF1DC, #EFD9AE);
+  box-shadow: 0 0 0 1px rgba(201, 162, 107, 0.35) inset;
+}
+html.solid-ui .rates-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
 /* Radix Select's hidden native <select> (rendered for real <form> submission
    compatibility — see @radix-ui/react-select's SelectBubbleInput) ships with
    `position: absolute` but no top/left. With no offset given, the browser
@@ -467,3 +771,96 @@ select[aria-hidden="true"][tabindex="-1"] {
   flex: 1;
   min-width: 0;
 }
+
+/* EmptyState's icon badge drifts gently (redesign 2026-12-26). */
+@keyframes empty-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+/* ── Redesign 2026-12-26 (Pearl): catalogue ─────────────────────────────────
+   product-card: an app tile that lifts with a champagne glow on hover.
+   product-well: the soft pearl stage the jewellery photo sits on; product photos
+   are shot on white, so multiply-blending them lets the pearl show through.
+   stock-pill: the frosted status pill on the photo (dot colour carries the state). */
+@utility product-card {
+  background-color: var(--card);
+  border-radius: 1.25rem;
+  border: 1px solid var(--pearl-edge);
+  box-shadow: var(--pearl-shadow);
+  transition: transform var(--motion-duration-standard) var(--motion-ease-premium),
+              box-shadow var(--motion-duration-standard) var(--motion-ease-premium),
+              border-color var(--motion-duration-standard) var(--motion-ease-premium);
+  &:hover { border-color: var(--pearl-edge-warm); box-shadow: var(--pearl-shadow-hover); }
+}
+@utility product-well {
+  background:
+    radial-gradient(120% 90% at 50% 40%, #FFFFFF 0%, #FFFFFF 42%, rgba(255,255,255,0) 78%),
+    radial-gradient(80% 60% at 85% 100%, rgba(239, 229, 222, 0.6), rgba(239, 229, 222, 0) 70%),
+    radial-gradient(70% 60% at 0% 0%, rgba(246, 233, 208, 0.38), rgba(246, 233, 208, 0) 70%),
+    #FAF7F5;
+  border-radius: 0.95rem;
+  box-shadow: inset 0 0 0 1px rgba(90, 65, 63, 0.04);
+}
+@utility stock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  background-color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px -6px rgba(40, 30, 28, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+@utility float-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px -6px rgba(40, 30, 28, 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 150ms var(--motion-ease-premium), background-color 150ms ease;
+  &:hover { background-color: #FFFFFF; }
+  &:active { transform: scale(0.92); }
+}
+html.solid-ui .stock-pill, html.solid-ui .float-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #FFFFFF; }
+
+/* Catalogue toolbar band: sticks under the header and frosts whatever scrolls beneath it,
+   fading out at the bottom edge so the grid slides under it instead of peeking around it. */
+@utility sticky-band {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -14px 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgba(253, 252, 251, 0.94) 0%, rgba(253, 252, 251, 0.88) 78%, rgba(253, 252, 251, 0) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent);
+    pointer-events: none;
+  }
+}
+html.solid-ui .sticky-band::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(to bottom, #FDFCFB 85%, rgba(253,252,251,0)); }
+
+/* App frame height. 100vh on phone/tablet browsers is measured with the address bar
+   hidden, so a frame that tall runs under the browser toolbar and anything pinned to its
+   bottom (the product page's Add to Cart dock) sits off-screen until the page is scrolled
+   to the end. 100dvh follows the visible screen; 100vh stays as the fallback for browsers
+   that don't know dvh. */
+@utility app-frame-h {
+  height: 100vh;
+  @supports (height: 100dvh) { height: 100dvh; }
+}
+

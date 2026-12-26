@@ -18,7 +18,6 @@ import { useProductReviewSummary }   from '@/hooks/products/useProductReviewSumm
 import { useSimilarProducts } from '@/hooks/products/useSimilarProducts';
 import WishlistButton       from '@/components/features/products/WishlistButton';
 import SimilarProductsSheet from '@/components/features/catalog/SimilarProductsSheet';
-import { Badge } from '@/components/ui/badge';
 import { EASE_PREMIUM, DURATION } from '@/lib/motion';
 import { formatAmountOrNull as formatINR } from '@/lib/priceUtils';
 import tracker from '@/lib/analytics/tracker';
@@ -48,44 +47,44 @@ function formatWeight(grams) {
 
 function NoImagePlaceholder() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-muted">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5">
       <Logo
         variant="icon"
         color="brown"
         width={32}
         height={32}
-        className="opacity-40"
+        className="opacity-25"
       />
       <span className="text-[10px] text-muted-foreground/60 tracking-wide">No image</span>
     </div>
   );
 }
 
+// Redesign 2026-12-26 (Pearl): a tinted pill on the photo; the tint carries the state.
+const STOCK_TONE = {
+  in:    { label: 'In Stock',      text: 'text-[#0F5C35] bg-[#E3F4EA]! border-[#B9E0C8]!' },
+  other: { label: 'Other Store',   text: 'text-[#6E4A1C] bg-[#FBF0DC]! border-[#EBD3A8]!' },
+  mto:   { label: 'Made to Order', text: 'text-[#82322D] bg-[#FBE8E6]! border-[#EFC4BF]!' },
+};
+
 function StockBadge({ inStock, storeCodes, otherStoreCodes }) {
   const atOtherStore = !inStock && otherStoreCodes?.length > 0;
   const [firstCode, ...restCodes] = (atOtherStore ? otherStoreCodes : storeCodes) ?? [];
+  const tone = STOCK_TONE[inStock ? 'in' : atOtherStore ? 'other' : 'mto'];
   return (
-    <Badge
-      className={[
-        'h-auto rounded-l-none rounded-r-full py-0.5 pl-2 pr-2.5 text-[10px] font-semibold text-white shadow-sm sm:py-1 sm:pl-2.5 sm:pr-3 sm:text-[11px]',
-        inStock ? 'bg-status-in-stock/95' : atOtherStore ? 'bg-status-made-order/95' : 'bg-status-error/95',
-      ].join(' ')}
-    >
-      {inStock ? 'In Stock' : atOtherStore ? 'Other Store' : 'Made to Order'}
+    <span className={`stock-pill whitespace-nowrap max-sm:gap-1 max-sm:px-2 max-sm:text-[10px] ${tone.text}`}>
+      {tone.label}
       {(inStock || atOtherStore) && firstCode && (
-        <span className="ml-1.5 inline-flex items-center gap-1.5 font-bold">
-          <span className="opacity-90">· {firstCode}</span>
+        <>
+          <span className="font-bold opacity-80">· {firstCode}</span>
           {restCodes.length > 0 && (
-            <>
-              <span className="h-2.5 w-px bg-white/40" aria-hidden="true" />
-              <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] leading-none">
-                +{restCodes.length}
-              </span>
-            </>
+            <span className="hidden rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-bold leading-none sm:inline">
+              +{restCodes.length}
+            </span>
           )}
-        </span>
+        </>
       )}
-    </Badge>
+    </span>
   );
 }
 
@@ -214,25 +213,24 @@ function ProductCard({
         }
       }}
       className={[
-        'group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card text-left',
-        'shadow-sm transition-all duration-standard ease-premium',
-        'hover:shadow-md hover:border-accent/40',
+        // Redesign 2026-12-26 (Pearl): app tile — photo on a pearl stage inset in the card, details below.
+        'group product-card relative flex h-full w-full flex-col overflow-hidden p-2 text-left',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-        !inStock && 'opacity-60',
+        !inStock && 'opacity-70',
       ].filter(Boolean).join(' ')}
       aria-label={`View ${item_name ?? item_code ?? 'product'}`}
-      whileHover={reduceMotion ? undefined : { y: -2 }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       transition={{ duration: DURATION.micro, ease: EASE_PREMIUM }}
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-muted">
+      <div className="product-well relative aspect-square w-full overflow-hidden">
         {imageSrc ? (
           <Image
             src={imageSrc}
             alt={item_name ?? 'Product image'}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.06]"
             onError={() => setImgError(true)}
             {...(priorityImage
               ? { priority: true, fetchPriority: 'high' }
@@ -243,15 +241,19 @@ function ProductCard({
         )}
 
         {showStockBadge && (
-          <div className="absolute left-0 top-3">
+          <div className="absolute left-2 top-2 z-10 max-w-[calc(100%-3.25rem)] overflow-hidden rounded-full">
             <StockBadge inStock={inStock} storeCodes={badgeStoreCodes} otherStoreCodes={otherStoreCodes} />
           </div>
         )}
 
-        <WishlistButton product={product} reduceMotion={reduceMotion} />
+        <WishlistButton
+          product={product}
+          reduceMotion={reduceMotion}
+          className="float-btn absolute right-2 top-2 z-10 size-7 before:absolute before:-inset-2 before:content-[''] sm:size-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        />
         
         {ratingCount > 0 && (
-          <div className="absolute bottom-2 left-2 z-10 rounded-full bg-card/90 px-2 py-1 shadow-sm backdrop-blur-sm">
+          <div className="stock-pill absolute bottom-2 left-2 z-10 origin-bottom-left scale-90 px-2 py-0.5 text-foreground">
             <StarRating rating={ratingAverage} count={ratingCount} compact />
           </div>
         )}
@@ -269,40 +271,41 @@ function ProductCard({
             }}
             aria-label="View similar products"
             title="View similar products"
-            className="absolute bottom-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-card/90 text-muted-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-card"
+            className="float-btn absolute bottom-2 right-2 z-10 size-7 text-muted-foreground before:absolute before:-inset-2 before:content-[''] hover:text-primary sm:size-8"
           >
-            <PlayingCardsFan size={16} aria-hidden="true" />
+            <PlayingCardsFan size={15} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 border-t border-border p-2.5 sm:p-3.5">
-        
-        <span className="min-h-4 text-xs sm:block hidden text-muted-foreground">
-          {infoLine ?? ' '}
-        </span>
-        
-        {price != null ? (
-          <p className="flex flex-wrap items-baseline gap-x-1 font-sans text-sm font-bold text-foreground sm:text-base md:text-lg">
-            {formatINR(price)}
-            <span className="text-[9px] font-medium text-muted-foreground sm:text-[10px] md:text-xs">
-              (excl. GST)
-            </span>
-          </p>
-        ) : (
-          <p className="font-sans text-xs font-medium text-muted-foreground sm:text-sm">
-            {isPricing ? 'Pricing…' : 'Price unavailable'}
-          </p>
-        )}
-        <p className="line-clamp-3 min-h-10 text-xs sm:text-sm font-semibold leading-snug text-foreground">
+      <div className="flex flex-1 flex-col gap-1 px-1.5 pb-1 pt-3 sm:px-2">
+        <p className="line-clamp-2 min-h-9 text-xs font-semibold leading-snug text-foreground sm:min-h-10 sm:text-sm">
           {item_name && item_name !== item_code ? item_name : ''}
         </p>
+        <span className="hidden min-h-4 text-xs leading-snug text-muted-foreground sm:block">
+          {infoLine ?? ' '}
+        </span>
 
-        {item_code && (
-          <span className="text-[10px] text-muted-foreground sm:text-[11px] md:text-xs">{item_code}</span>
-        )}
-        <ReservedForNote itemId={item_id} itemCode={item_code} compact />
-
+        <div className="mt-auto flex flex-col gap-1 pt-2">
+          {price != null ? (
+            <p className="flex flex-wrap items-baseline gap-x-1 text-sm font-semibold tracking-tight text-primary sm:text-base md:text-[17px]">
+              {formatINR(price)}
+              <span className="text-[9px] font-medium text-muted-foreground sm:text-[10px]">
+                excl. GST
+              </span>
+            </p>
+          ) : (
+            <p className="text-xs font-medium text-muted-foreground sm:text-sm">
+              {isPricing ? (
+                <span className="inline-block h-4 w-24 animate-pulse rounded-full bg-(--pearl-press) align-middle"><span className="sr-only">Pricing…</span></span>
+              ) : 'Price unavailable'}
+            </p>
+          )}
+          {item_code && (
+            <span className="truncate text-[10px] tracking-wide text-muted-foreground/80 sm:text-[11px]">{item_code}</span>
+          )}
+          <ReservedForNote itemId={item_id} itemCode={item_code} compact />
+        </div>
       </div>
     </motion.div>
 

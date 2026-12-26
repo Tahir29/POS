@@ -403,7 +403,7 @@ function EnrollmentsTab({ jcFilter }) {
         />
       ) : (
         enrollments.map((enrollment) => (
-          <div key={enrollment.enrollmentId} className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
+          <div key={enrollment.enrollmentId} className="app-card p-4 flex flex-col gap-3">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-foreground">{enrollment.schemeName}</p>

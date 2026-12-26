@@ -37,7 +37,7 @@ export default function SpecialInstructionsSection({
   const minDate = isoDay(new Date());
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+    <section className="flex flex-col gap-4 app-card p-5 ">
       <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
         <NotebookPen size={16} className="text-accent shrink-0" aria-hidden="true" />
         {showDeliveryDate ? 'Delivery & Instructions' : 'Special Instructions'}

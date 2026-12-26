@@ -29,7 +29,7 @@ export default function CatalogStoreSelector({ catalogStoreId, onStoreChange }) 
 
   if (availableStores.length <= 1) {
     return (
-      <div className="flex h-11 w-full items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground sm:w-auto sm:shrink-0">
+      <div className="flex h-11 w-full items-center gap-2 rounded-xl border border-(--pearl-edge) bg-white px-4 text-sm font-medium text-foreground shadow-[var(--pearl-shadow)] sm:w-auto sm:shrink-0">
         <Store size={15} className="text-muted-foreground shrink-0" />
         <span className="max-w-[140px] truncate">{displayName}</span>
       </div>
@@ -38,7 +38,7 @@ export default function CatalogStoreSelector({ catalogStoreId, onStoreChange }) 
 
   return (
     <Select value={String(effectiveId)} onValueChange={(v) => onStoreChange(Number(v))}>
-      <SelectTrigger className="h-11! w-full gap-2 rounded-lg border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted sm:w-auto sm:shrink-0">
+      <SelectTrigger className="h-11! w-full gap-2 rounded-xl border-(--pearl-edge) bg-white px-4 text-sm font-medium text-foreground shadow-[var(--pearl-shadow)] hover:bg-white sm:w-auto sm:shrink-0">
         <Store size={15} className="text-muted-foreground shrink-0" />
         <span className="max-w-[140px] truncate">{displayName}</span>
       </SelectTrigger>

@@ -13,17 +13,18 @@ export default function EmptyState({
     <div
       className={cn(
         'flex flex-col items-center justify-center gap-4',
-        'rounded-xl border border-dashed border-border',
+        // Redesign 2026-12-26 (Pearl): a soft pearl panel with a gently floating icon badge (was a dashed box).
+        'rounded-2xl bg-white/50 shadow-[inset_0_0_0_1px_var(--pearl-edge)]',
         'px-6 py-12 text-center',
         className
       )}
       role="status"
       aria-label={title}
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted ring-1 ring-border/60">
+      <div className="app-icon-badge size-16 animate-[empty-float_4s_ease-in-out_infinite]">
         <Icon
           size={28}
-          className="text-muted-foreground/60"
+          className="text-primary/60"
           aria-hidden="true"
           strokeWidth={1.5}
         />

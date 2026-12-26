@@ -13,7 +13,7 @@ const grams = (w) => (Number(w) > 0 ? `${Number(w).toFixed(3)} g` : null);
 export default function StorePiecePicker({ pieces, selectedId, onSelect, storeName }) {
   const freeCount = pieces.filter((p) => !p.is_allocated).length;
   return (
-    <div className="rounded-xl border border-border bg-card px-4 py-3">
+    <div className="app-card px-4 py-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm font-semibold text-foreground">Pieces at {storeName || 'this store'}</p>
         <p className="text-xs text-muted-foreground">

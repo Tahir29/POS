@@ -55,7 +55,7 @@ function BuyerPoints({ companyId, partyId, mobile, points: preloadedPoints }) {
   return (
     <span
       ref={ref}
-      className="mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+      className="mt-1 inline-flex w-fit app-chip-gold"
     >
       <Coins size={12} className="shrink-0 text-amber-500" aria-hidden="true" />
       {loading ? 'Lucira points …' : ready ? `${points.toLocaleString('en-IN')} Lucira points` : 'Lucira points —'}
@@ -85,9 +85,9 @@ export default function LapsedBuyersCard() {
   if (!activeStoreId && !isSuperAdmin) return null;
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm p-5">
+    <div className="app-card p-5">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="font-heading text-base text-foreground">Buyers</h2>
+        <h2 className="app-section-title">Buyers</h2>
         {!isLoading && (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>No purchase in the last {LAPSED_DAYS} days</span>
@@ -96,7 +96,7 @@ export default function LapsedBuyersCard() {
       </div>
 
       {isLoading ? (
-        <div className="divide-y divide-border">
+        <div className="divide-y divide-(--pearl-edge)">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3 py-3">
               <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -113,7 +113,7 @@ export default function LapsedBuyersCard() {
           <p className="text-sm">Every buyer has purchased in the last {LAPSED_DAYS} days.</p>
         </div>
       ) : (
-        <div className="max-h-80 overflow-y-auto divide-y divide-border">
+        <div className="max-h-80 overflow-y-auto divide-y divide-(--pearl-edge)">
           {buyers.map((buyer) => (
             <div
               key={buyer._id}
@@ -126,9 +126,9 @@ export default function LapsedBuyersCard() {
                   router.push(`/buyers/${buyer._id}`);
                 }
               }}
-              className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 -mx-2 py-2.5 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="app-row flex w-full cursor-pointer items-center gap-3 px-2.5 -mx-2.5 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+              <span className="app-icon-badge size-10 shrink-0 !rounded-xl text-sm font-bold">
                 {getInitials(buyer.customerName)}
               </span>
               <div className="min-w-0 flex-1">
@@ -156,7 +156,7 @@ export default function LapsedBuyersCard() {
         </div>
       )}
 
-      <Link href="/buyers" className="mt-3 inline-flex items-center gap-0.5 text-sm font-medium text-primary hover:underline">
+      <Link href="/buyers" className="mt-3 app-chip px-3 py-1 text-xs hover:bg-[rgba(90,65,63,0.1)] active:scale-95">
         View all buyers <ChevronRight size={14} aria-hidden="true" />
       </Link>
     </div>

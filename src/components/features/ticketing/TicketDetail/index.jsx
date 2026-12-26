@@ -139,7 +139,7 @@ export function TicketStatusBadge({ status, label }) {
 function StageTracker({ status }) {
   const current = STAGE_BY_STATUS[status] ?? 0;
   return (
-    <ol className="flex items-start overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-5">
+    <ol className="flex items-start overflow-x-auto app-card p-4 sm:p-5">
       {STAGES.map((stage, i) => {
         const done = i < current || (status === TICKET_STATUS.ORDER_PLACED && i === current);
         const active = i === current && !done;
@@ -167,7 +167,7 @@ function StageTracker({ status }) {
 
 export function Card({ title, action, children, className = '' }) {
   return (
-    <section className={`rounded-xl border border-border bg-card p-4 sm:p-5 flex flex-col gap-3 ${className}`}>
+    <section className={`app-card p-4 sm:p-5 flex flex-col gap-3 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</h2>
         {action}
@@ -830,7 +830,7 @@ export default function TicketDetail({ ticket, partyId }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="flex flex-col gap-3 app-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-lg font-semibold text-foreground">{ticket.ticket_number}</h1>
