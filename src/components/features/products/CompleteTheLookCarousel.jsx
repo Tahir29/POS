@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { FreeMode, Navigation, Mousewheel } from 'swiper/modules';
@@ -25,8 +25,9 @@ function NavButton({ direction }) {
       aria-label={isPrev ? 'Previous' : 'Next'}
       className={[
         isPrev ? PREV : NEXT,
-        'flex h-9 w-9 items-center justify-center rounded-full border border-border',
-        'bg-card text-foreground shadow-sm hover:bg-muted disabled:opacity-0 [&.swiper-button-disabled]:opacity-0',
+        'flex h-9 w-9 items-center justify-center rounded-full bg-white text-foreground',
+        'shadow-[0_0_0_1px_var(--pearl-edge),var(--pearl-shadow)] hover:bg-[#FBF8F6]',
+        'disabled:opacity-0 [&.swiper-button-disabled]:opacity-0',
       ].join(' ')}
     >
       {isPrev ? <ChevronLeft size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
@@ -59,11 +60,23 @@ export default function CompleteTheLookCarousel({ product, itemCode = null, acti
     : 'Goes well with this piece';
 
   return (
-    <section className={`relative flex flex-col ${compact ? 'gap-3' : 'gap-4'}`}>
-      <div>
-        <h2 className={`font-heading text-foreground ${compact ? 'text-base' : 'text-lg'}`}>Complete the Look</h2>
-        {items.length > 0 && <p className="text-xs text-muted-foreground">{subtitle}</p>}
-      </div>
+    <section className={`relative flex flex-col ${compact ? 'app-card gap-3 overflow-hidden p-4 sm:p-5' : 'gap-4'}`}>
+      {compact ? (
+        <div className="flex items-center gap-2.5">
+          <span className="app-icon-badge size-8 shrink-0">
+            <Sparkles size={14} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="app-section-title">Complete the Look</h2>
+            {items.length > 0 && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+          </div>
+        </div>
+      ) : (
+        <div>
+          <h2 className="font-heading text-lg text-foreground">Complete the Look</h2>
+          {items.length > 0 && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="flex gap-3 overflow-hidden sm:gap-4">

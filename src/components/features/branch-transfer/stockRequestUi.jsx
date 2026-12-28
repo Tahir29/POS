@@ -12,14 +12,17 @@ export const STOCK_CATEGORIES = [
   { id: 14, label: 'Others' },
 ];
 
+// Pearl soft tints (redesign 2026-12-28): rose over 180 days, amber over 90, green otherwise.
 export const ageTone = (days) => (days > 180
-  ? 'bg-destructive/15 text-destructive'
-  : days > 90 ? 'bg-status-made-order/15 text-status-made-order' : 'bg-status-in-stock/15 text-status-in-stock');
+  ? 'bg-[#FAE6E3] text-[#86352E] shadow-[inset_0_0_0_1px_rgba(194,97,90,0.22)]'
+  : days > 90
+    ? 'bg-[#F8EBD5] text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(192,138,62,0.25)]'
+    : 'bg-[#E2F3E8] text-[#145C37] shadow-[inset_0_0_0_1px_rgba(31,157,91,0.22)]');
 
 export function AgeBadge({ days, title }) {
   if (days == null) return null;
   return (
-    <span title={title} className={`rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums ${ageTone(days)}`}>
+    <span title={title} className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${ageTone(days)}`}>
       {days} day{days === 1 ? '' : 's'}
     </span>
   );

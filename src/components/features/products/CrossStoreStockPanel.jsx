@@ -70,7 +70,7 @@ function StoreStockAge({ itemId, companyId }) {
   return (
     <span
       title="Days in this store's stock"
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums ${ageTone(oldest)}`}
+      className={`w-fit shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${ageTone(oldest)}`}
     >
       {newest === oldest ? formatDays(oldest) : `${newest}–${formatDays(oldest)}`}
     </span>
@@ -163,19 +163,21 @@ export default function CrossStoreStockPanel({
                   >
                     <Store size={13} aria-hidden="true" />
                   </span>
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="truncate text-sm font-medium text-foreground">
-                      {store.companyname}
-                    </span>
-                    {isActive && (
-                      <span className="app-chip-gold shrink-0">
-                        Current
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-sm font-medium text-foreground">
+                        {store.companyname}
                       </span>
-                    )}
+                      {isActive && (
+                        <span className="app-chip-gold shrink-0">
+                          Current
+                        </span>
+                      )}
+                    </div>
+                    {itemId && parseFloat(store.pieces) > 0 && <StoreStockAge itemId={itemId} companyId={store.company_id} />}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  {itemId && parseFloat(store.pieces) > 0 && <StoreStockAge itemId={itemId} companyId={store.company_id} />}
                   <StockQty qty={store.pieces} sellable={isActive ? currentStoreSellable : null} />
                   {tappable && <ChevronRight size={14} className="text-muted-foreground" aria-hidden="true" />}
                 </div>
