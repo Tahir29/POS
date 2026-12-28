@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'sonner';
-import { Check } from 'lucide-react';
+import { Store, MapPin, Package, StickyNote } from 'lucide-react';
 import { useOrderHeaderConfig } from '@/hooks/checkout/useOrderHeaderConfig';
 import {
   useReturnDestinations, usePendingReturnItems, useCompanyLocations, useRepairMutation,
@@ -11,8 +11,11 @@ import {
 import { REPAIR_DOC, buildReturnToStoreEntity, createReturnToStore } from '@/services/repairService';
 import { selectActiveStoreId, selectActiveStoreCode } from '@/store/slices/storeSlice';
 import ListRowsSkeleton from '@/components/shared/ListRowsSkeleton';
+import StepHeader from '@/components/features/checkout/CheckoutStep';
+import {
+  PICK_TILE, PICK_ON, PICK_OFF, FIELD, TEXTAREA, PICK_GRID, SUBMIT, PickCheck, SoftNote, ActionBar,
+} from './repairUi';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatDate, weight } from './repairFormat';
@@ -87,9 +90,9 @@ export default function NewReturnToStoreForm({ onDone }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Label>Store</Label>
+        <StepHeader icon={Store} done={!!destination} title="Store" required />
         <Select value={partyId ? String(partyId) : ''} onValueChange={chooseStore} disabled={destinations.isLoading}>
-          <SelectTrigger className="h-11 w-full"><SelectValue placeholder={destinations.isLoading ? 'Loading…' : 'Select store'} /></SelectTrigger>
+          <SelectTrigger className={FIELD}><SelectValue placeholder={destinations.isLoading ? 'Loading…' : 'Select store'} /></SelectTrigger>
           <SelectContent>
             {(destinations.data ?? []).map((d) => (
               <SelectItem key={d.partyId} value={String(d.partyId)}>{d.name}{d.companyCode ? ` (${d.companyCode})` : ''}</SelectItem>
@@ -100,9 +103,9 @@ export default function NewReturnToStoreForm({ onDone }) {
 
       {destination && (
         <div className="flex flex-col gap-2">
-          <Label>Store location</Label>
+          <StepHeader icon={MapPin} done={!!locationId} title="Store location" />
           <Select value={locationId ? String(locationId) : ''} onValueChange={(v) => setLocationId(Number(v))} disabled={locations.isLoading}>
-            <SelectTrigger className="h-11 w-full"><SelectValue placeholder={locations.isLoading ? 'Loading…' : 'Select location'} /></SelectTrigger>
+            <SelectTrigger className={FIELD}><SelectValue placeholder={locations.isLoading ? 'Loading…' : 'Select location'} /></SelectTrigger>
             <SelectContent>
               {locationList.map((l) => (
                 <SelectItem key={l.location_id} value={String(l.location_id)}>{l.location_name ?? `Location ${l.location_id}`}</SelectItem>
@@ -114,13 +117,21 @@ export default function NewReturnToStoreForm({ onDone }) {
 
       {destination && (
         <div className="flex flex-col gap-2">
-          <Label>Pieces received from this store {picked.length ? `(${picked.length} selected)` : ''}</Label>
+          <StepHeader
+            icon={Package}
+            done={picked.length > 0}
+            title="Pieces received from this store"
+            required
+            meta={picked.length > 0 && (
+              <span className="rounded-full bg-[#F6EEEC] px-2 py-0.5 text-[11px] font-semibold text-primary">{picked.length} selected</span>
+            )}
+          />
           {pending.isLoading ? (
             <ListRowsSkeleton />
           ) : !(pending.data ?? []).length ? (
-            <p className="text-sm text-muted-foreground">Nothing from this store is waiting to go back.</p>
+            <SoftNote>Nothing from this store is waiting to go back.</SoftNote>
           ) : (
-            <div className="max-h-96 overflow-y-auto rounded-xl border border-border">
+            <div className={PICK_GRID}>
               {pending.data.map((row) => {
                 const key = rowKey(row);
                 const on = !!selected[key];
@@ -130,11 +141,9 @@ export default function NewReturnToStoreForm({ onDone }) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setSelected((s) => ({ ...s, [key]: !on }))}
-                    className={`flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left last:border-0 ${on ? 'bg-primary/5' : 'hover:bg-muted/50'}`}
+                    className={`${PICK_TILE} ${on ? PICK_ON : PICK_OFF}`}
                   >
-                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>
-                      {on && <Check className="h-3.5 w-3.5" />}
-                    </span>
+                    <PickCheck on={on} />
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="truncate text-sm font-medium text-foreground">{row.item_name ?? row.item_code}</span>
                       <span className="truncate text-xs text-muted-foreground">{row.item_code}{row.bag_no ? ` · ${row.bag_no}` : ''}{row.sku ? ` · ${row.sku}` : ''}</span>
@@ -149,13 +158,15 @@ export default function NewReturnToStoreForm({ onDone }) {
       )}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="rpo-note">Note</Label>
-        <Textarea id="rpo-note" value={narration} onChange={(e) => setNarration(e.target.value)} maxLength={250} rows={2} />
+        <StepHeader icon={StickyNote} title={<label htmlFor="rpo-note">Note</label>} />
+        <Textarea id="rpo-note" className={TEXTAREA} value={narration} onChange={(e) => setNarration(e.target.value)} maxLength={250} rows={2} />
       </div>
 
-      <Button className="h-12" disabled={save.isPending || !destination || !picked.length} onClick={submit}>
-        {save.isPending ? 'Saving…' : 'Save Return To Store'}
-      </Button>
+      <ActionBar>
+        <Button className={`${SUBMIT} md:w-72`} disabled={save.isPending || !destination || !picked.length} onClick={submit}>
+          {save.isPending ? 'Saving…' : 'Save Return To Store'}
+        </Button>
+      </ActionBar>
     </div>
   );
 }

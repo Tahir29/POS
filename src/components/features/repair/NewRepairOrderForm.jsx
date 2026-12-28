@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'sonner';
-import { Check } from 'lucide-react';
+import { Building2, Store, ShoppingBag, Gem, MapPin, Package, ClipboardList, Camera, CheckCircle2 } from 'lucide-react';
 import { useCustomerSession } from '@/hooks/customer/useCustomerSession';
 import { useOrderHeaderConfig } from '@/hooks/checkout/useOrderHeaderConfig';
 import { useRepairableSoldItems, useRepairStockLocations, useRepairMutation, useTransferRepairOrder } from '@/hooks/repair/useRepairs';
@@ -14,14 +14,17 @@ import {
 } from '@/services/repairService';
 import { selectActiveStoreId, selectActiveStoreCode } from '@/store/slices/storeSlice';
 import CustomerAttachedBanner from '@/components/shared/CustomerAttachedBanner';
+import StepHeader from '@/components/features/checkout/CheckoutStep';
 import ListRowsSkeleton from '@/components/shared/ListRowsSkeleton';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatDate, weight } from './repairFormat';
 import CustomerItemPicker from './CustomerItemPicker';
 import RepairPhotoInput from './RepairPhotoInput';
+import {
+  PICK_TILE, PICK_ON, PICK_OFF, FIELD, TEXTAREA, PICK_GRID, SUBMIT, PickCheck, ChoiceTile, SoftNote, ActionBar,
+} from './repairUi';
 import { linkRepairPhoto } from '@/services/repairPhotoService';
 
 function errorMessage(err) {
@@ -137,21 +140,24 @@ function NewRepairOrderFormBody({ onDone }) {
 
   if (saved) {
     return (
-      <div className="flex flex-col items-center gap-4 py-6 text-center">
+      <div className="flex flex-col items-center gap-4 py-8 text-center">
+        <span className="flex size-14 items-center justify-center rounded-full bg-[#E2F3E8] text-[#145C37] shadow-[inset_0_0_0_1px_rgba(31,157,91,0.25)]">
+          <CheckCircle2 size={28} aria-hidden="true" />
+        </span>
         <p className="text-sm text-muted-foreground">Repair order saved</p>
-        <p className="font-heading text-2xl text-foreground">{saved.documentNo}</p>
+        <p className="text-2xl font-semibold tracking-tight text-foreground">{saved.documentNo}</p>
         {locationType === REPAIR_LOCATION_TYPE.HEAD_OFFICE ? (
           <>
             <p className="max-w-sm text-sm text-muted-foreground">Send it to Head Office when the piece is handed over to the courier.</p>
             <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
-              <Button className="h-12" disabled={transfer.isPending} onClick={sendToHO}>
+              <Button className={SUBMIT} disabled={transfer.isPending} onClick={sendToHO}>
                 {transfer.isPending ? 'Sending…' : 'Send to Head Office now'}
               </Button>
-              <Button variant="outline" className="h-12" onClick={onDone}>Later</Button>
+              <Button variant="outline" className="h-12 rounded-xl bg-white" onClick={onDone}>Later</Button>
             </div>
           </>
         ) : (
-          <Button className="h-12" onClick={onDone}>Done</Button>
+          <Button className={`${SUBMIT} px-10`} onClick={onDone}>Done</Button>
         )}
       </div>
     );
@@ -162,30 +168,27 @@ function NewRepairOrderFormBody({ onDone }) {
       <CustomerAttachedBanner customerId={customerId} customerName={customerName} emptyMessage="Attach the customer whose piece is coming in for repair." />
 
       <div className="flex flex-col gap-2">
-        <Label>Where will this be repaired?</Label>
-        <div className="grid grid-cols-2 gap-2">
+        <StepHeader icon={Building2} title="Where will this be repaired?" />
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {[REPAIR_LOCATION_TYPE.HEAD_OFFICE, REPAIR_LOCATION_TYPE.WORKSHOP].map((type) => (
-            <button
+            <ChoiceTile
               key={type}
-              type="button"
+              on={locationType === type}
               onClick={() => setLocationType(type)}
-              className={`min-h-12 rounded-xl border px-3 py-2 text-sm font-medium ${
-                locationType === type ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-foreground'
-              }`}
-            >
-              {type === REPAIR_LOCATION_TYPE.HEAD_OFFICE ? 'Head Office' : 'Workshop (this store)'}
-            </button>
+              icon={type === REPAIR_LOCATION_TYPE.HEAD_OFFICE ? Building2 : Store}
+              label={type === REPAIR_LOCATION_TYPE.HEAD_OFFICE ? 'Head Office' : 'Workshop (this store)'}
+            />
           ))}
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>Repair stock location</Label>
+        <StepHeader icon={MapPin} done={!!stockLocationId} title="Repair stock location" />
         {stockLocations.isLoading ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : locations.length ? (
           <Select value={stockLocationId ? String(stockLocationId) : ''} onValueChange={(v) => setStockLocationId(Number(v))}>
-            <SelectTrigger className="h-11 w-full"><SelectValue placeholder="Select location" /></SelectTrigger>
+            <SelectTrigger className={FIELD}><SelectValue placeholder="Select location" /></SelectTrigger>
             <SelectContent>
               {locations.map((l) => (
                 <SelectItem key={l.location_id} value={String(l.location_id)}>{l.location_name ?? l.name ?? `Location ${l.location_id}`}</SelectItem>
@@ -193,44 +196,43 @@ function NewRepairOrderFormBody({ onDone }) {
             </SelectContent>
           </Select>
         ) : (
-          <p className="text-sm text-destructive">No repair stock location is set up for this in OrnaVerse.</p>
+          <SoftNote tone="rose">No repair stock location is set up for this in OrnaVerse.</SoftNote>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>What is the customer bringing in?</Label>
-        <div className="grid grid-cols-2 gap-2">
-          {[[REPAIR_TYPE.SOLD_ITEM, 'Bought from us'], [REPAIR_TYPE.CUSTOMER_ITEM, 'Customer’s own piece']].map(([type, label]) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setSource(type)}
-              className={`min-h-12 rounded-xl border px-3 py-2 text-sm font-medium ${
-                source === type ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-foreground'
-              }`}
-            >
-              {label}
-            </button>
+        <StepHeader icon={Package} title="What is the customer bringing in?" />
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {[[REPAIR_TYPE.SOLD_ITEM, 'Bought from us', ShoppingBag], [REPAIR_TYPE.CUSTOMER_ITEM, 'Customer’s own piece', Gem]].map(([type, label, Icon]) => (
+            <ChoiceTile key={type} on={source === type} onClick={() => setSource(type)} icon={Icon} label={label} />
           ))}
         </div>
       </div>
 
       {source === REPAIR_TYPE.CUSTOMER_ITEM ? (
         <div className="flex flex-col gap-2">
-          <Label>Customer item {customerItems.length ? `(${customerItems.length})` : ''}</Label>
+          <StepHeader icon={Gem} done={customerItems.length > 0} title={`Customer item${customerItems.length ? ` (${customerItems.length})` : ''}`} required />
           <CustomerItemPicker items={customerItems} onChange={setCustomerItems} />
         </div>
       ) : (
       <div className="flex flex-col gap-2">
-        <Label>Sold items {picked.length ? `(${picked.length} selected)` : ''}</Label>
+        <StepHeader
+          icon={ShoppingBag}
+          done={picked.length > 0}
+          title="Sold items"
+          required
+          meta={picked.length > 0 && (
+            <span className="rounded-full bg-[#F6EEEC] px-2 py-0.5 text-[11px] font-semibold text-primary">{picked.length} selected</span>
+          )}
+        />
         {!customerId ? (
-          <p className="text-sm text-muted-foreground">Attach a customer to see what they bought.</p>
+          <SoftNote>Attach a customer to see what they bought.</SoftNote>
         ) : soldItems.isLoading ? (
           <ListRowsSkeleton />
         ) : !(soldItems.data ?? []).length ? (
-          <p className="text-sm text-muted-foreground">No purchases found for this customer.</p>
+          <SoftNote>No purchases found for this customer.</SoftNote>
         ) : (
-          <div className="max-h-96 overflow-y-auto rounded-xl border border-border">
+          <div className={PICK_GRID}>
             {soldItems.data.map((row) => {
               const key = itemKey(row);
               const on = !!selected[key];
@@ -240,11 +242,9 @@ function NewRepairOrderFormBody({ onDone }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setSelected((s) => ({ ...s, [key]: !on }))}
-                  className={`flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left last:border-0 ${on ? 'bg-primary/5' : 'hover:bg-muted/50'}`}
+                  className={`${PICK_TILE} ${on ? PICK_ON : PICK_OFF}`}
                 >
-                  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>
-                    {on && <Check className="h-3.5 w-3.5" />}
-                  </span>
+                  <PickCheck on={on} />
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate text-sm font-medium text-foreground">{row.item_name ?? row.item_code}</span>
                     <span className="truncate text-xs text-muted-foreground">{row.item_code}{row.sku ? ` · ${row.sku}` : ''}</span>
@@ -261,18 +261,20 @@ function NewRepairOrderFormBody({ onDone }) {
       )}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="repair-issue">What needs repairing?</Label>
-        <Textarea id="repair-issue" value={narration} onChange={(e) => setNarration(e.target.value)} maxLength={250} rows={3} placeholder="e.g. prong loose, stone missing, resize to 14" />
+        <StepHeader icon={ClipboardList} done={!!narration.trim()} title={<label htmlFor="repair-issue">What needs repairing?</label>} />
+        <Textarea id="repair-issue" className={TEXTAREA} value={narration} onChange={(e) => setNarration(e.target.value)} maxLength={250} rows={3} placeholder="e.g. prong loose, stone missing, resize to 14" />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>Photo of the piece <span className="text-destructive">*</span></Label>
+        <StepHeader icon={Camera} done={!!photo} title="Photo of the piece" required />
         <RepairPhotoInput value={photo} onChange={setPhoto} onUploadingChange={setPhotoUploading} disabled={save.isPending} />
       </div>
 
-      <Button className="h-12" disabled={save.isPending || photoUploading || !photo || !customerId || (source === REPAIR_TYPE.CUSTOMER_ITEM ? !customerItems.length : !picked.length)} onClick={submit}>
-        {save.isPending ? 'Saving…' : 'Save Repair Order'}
-      </Button>
+      <ActionBar>
+        <Button className={`${SUBMIT} md:w-72`} disabled={save.isPending || photoUploading || !photo || !customerId || (source === REPAIR_TYPE.CUSTOMER_ITEM ? !customerItems.length : !picked.length)} onClick={submit}>
+          {save.isPending ? 'Saving…' : 'Save Repair Order'}
+        </Button>
+      </ActionBar>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export default function AuthorizeDialog({ open, onOpenChange, documentNo, isPend
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="rounded-3xl sm:max-w-sm">
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>Authorise {documentNo}</DialogTitle>
@@ -28,15 +28,15 @@ export default function AuthorizeDialog({ open, onOpenChange, documentNo, isPend
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="repair-auth-user">Username</Label>
-            <Input id="repair-auth-user" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className="h-11" />
+            <Input id="repair-auth-user" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className="h-11 rounded-xl bg-white" />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="repair-auth-pass">Password</Label>
-            <Input id="repair-auth-pass" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11" />
+            <Input id="repair-auth-pass" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 rounded-xl bg-white" />
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" className="h-11" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" className="h-11" disabled={isPending || !username.trim() || !password}>
+            <Button type="button" variant="outline" className="h-11 rounded-xl bg-white" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button type="submit" className="h-11 rounded-xl font-semibold" disabled={isPending || !username.trim() || !password}>
               {isPending ? 'Authorising…' : 'Authorise'}
             </Button>
           </DialogFooter>

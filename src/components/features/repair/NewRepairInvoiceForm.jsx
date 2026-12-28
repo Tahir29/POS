@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'sonner';
-import { Check } from 'lucide-react';
+import { Wrench, IndianRupee, UserCheck, CreditCard, StickyNote } from 'lucide-react';
 import { useCustomerSession } from '@/hooks/customer/useCustomerSession';
 import { useOrderHeaderConfig } from '@/hooks/checkout/useOrderHeaderConfig';
 import { useRepairedItemsReadyForBilling, useRepairMutation } from '@/hooks/repair/useRepairs';
@@ -20,9 +20,12 @@ import SalesPersonSelect from '@/components/features/checkout/SalesPersonSelect'
 import CheckoutPaymentSection from '@/components/features/checkout/CheckoutPaymentSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatINR, formatDate, weight } from './repairFormat';
+import StepHeader from '@/components/features/checkout/CheckoutStep';
+import {
+  PICK_TILE, PICK_ON, PICK_OFF, TEXTAREA, PICK_GRID, SUBMIT, PickCheck, SoftNote, TotalBand, ActionBar,
+} from './repairUi';
 
 function errorMessage(err) {
   return err?.response?.data?.Error?.Message ?? err?.serverMessage ?? err?.message ?? 'Repair invoice save failed.';
@@ -126,16 +129,24 @@ function NewRepairInvoiceFormBody({ onDone }) {
 
       {!lines.length ? (
         <div className="flex flex-col gap-2">
-          <Label>Repaired items ready to bill</Label>
+          <StepHeader
+            icon={Wrench}
+            done={picked.length > 0}
+            title="Repaired items ready to bill"
+            required
+            meta={picked.length > 0 && (
+              <span className="rounded-full bg-[#F6EEEC] px-2 py-0.5 text-[11px] font-semibold text-primary">{picked.length} selected</span>
+            )}
+          />
           {!customerId ? (
-            <p className="text-sm text-muted-foreground">Attach a customer to see their repaired pieces.</p>
+            <SoftNote>Attach a customer to see their repaired pieces.</SoftNote>
           ) : readyItems.isLoading ? (
             <ListRowsSkeleton />
           ) : !(readyItems.data ?? []).length ? (
-            <p className="text-sm text-muted-foreground">Nothing is back in this store for this customer yet. The piece shows here once this store authorises its Receipt From HO.</p>
+            <SoftNote>Nothing is back in this store for this customer yet. The piece shows here once this store authorises its Receipt From HO.</SoftNote>
           ) : (
             <>
-              <div className="overflow-hidden rounded-xl border border-border">
+              <div className={PICK_GRID}>
                 {readyItems.data.map((row) => {
                   const key = rowKey(row);
                   const on = !!selected[key];
@@ -145,11 +156,9 @@ function NewRepairInvoiceFormBody({ onDone }) {
                       type="button"
                       aria-pressed={on}
                       onClick={() => setSelected((s) => ({ ...s, [key]: !on }))}
-                      className={`flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left last:border-0 ${on ? 'bg-primary/5' : 'hover:bg-muted/50'}`}
+                      className={`${PICK_TILE} ${on ? PICK_ON : PICK_OFF}`}
                     >
-                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>
-                        {on && <Check className="h-3.5 w-3.5" />}
-                      </span>
+                      <PickCheck on={on} />
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-sm font-medium text-foreground">{row.item_name ?? row.item_code}</span>
                         <span className="truncate text-xs text-muted-foreground">{row.item_code}{row.new_bag_no ? ` · ${row.new_bag_no}` : ''}</span>
@@ -159,7 +168,7 @@ function NewRepairInvoiceFormBody({ onDone }) {
                   );
                 })}
               </div>
-              <Button className="h-11" variant="outline" disabled={pricing || !picked.length} onClick={priceSelection}>
+              <Button className="h-11 rounded-xl bg-white font-semibold sm:w-fit sm:px-8" variant="outline" disabled={pricing || !picked.length} onClick={priceSelection}>
                 {pricing ? 'Loading from OrnaVerse…' : `Add ${picked.length || ''} item${picked.length === 1 ? '' : 's'}`}
               </Button>
             </>
@@ -167,12 +176,18 @@ function NewRepairInvoiceFormBody({ onDone }) {
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <Label>Repair charges</Label>
-            <button type="button" className="text-xs font-medium text-primary" onClick={() => setLines([])}>Change items</button>
-          </div>
+          <StepHeader
+            icon={IndianRupee}
+            title="Repair charges"
+            action={(
+              <button type="button" className="h-9 rounded-full bg-white px-3.5 text-xs font-semibold text-primary shadow-[0_0_0_1px_var(--pearl-edge)] hover:bg-[#FBF8F6]" onClick={() => setLines([])}>
+                Change items
+              </button>
+            )}
+          />
+          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
           {chargedLines.map((line, i) => (
-            <div key={`${line.item_code}-${line.item_line_no}-${i}`} className="flex flex-col gap-2 rounded-xl border border-border p-3">
+            <div key={`${line.item_code}-${line.item_line_no}-${i}`} className="app-tile flex flex-col gap-3 rounded-2xl p-3.5">
               <div>
                 <p className="text-sm font-medium text-foreground">{line.item_name ?? line.item_code}</p>
                 <p className="text-xs text-muted-foreground">{line.item_code} · net {weight(line.net_weight)}</p>
@@ -186,27 +201,27 @@ function NewRepairInvoiceFormBody({ onDone }) {
                   onChange={(e) => setCharges((c) => ({ ...c, [i]: e.target.value }))}
                   placeholder="Repair charge (₹)"
                   aria-label={`Repair charge for ${line.item_code}`}
-                  className="h-11"
+                  className="h-11 rounded-xl bg-white tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
-                <span className="shrink-0 text-xs text-muted-foreground">+ tax {formatINR(line.tax_amount)}</span>
+                <span className="shrink-0 rounded-full bg-[#F4EFEC] px-2 py-1 text-[11px] font-medium text-muted-foreground">+ tax {formatINR(line.tax_amount)}</span>
               </div>
             </div>
           ))}
+          </div>
 
-          <div className="rounded-xl bg-muted px-4 py-3 text-sm">
+          <div className="flex flex-col gap-1.5 rounded-2xl bg-[#FAF7F5] px-4 py-3 text-sm shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
             <div className="flex justify-between"><span className="text-muted-foreground">Charges</span><span className="tabular-nums">{formatINR(totals.sub_total)}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="tabular-nums">{formatINR(totals.tax_amount)}</span></div>
-            <div className="mt-1 flex justify-between font-semibold"><span>Total</span><span className="tabular-nums">{formatINR(totals.net_amount)}</span></div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Jewelry consultant</Label>
+            <StepHeader icon={UserCheck} done={!!salesPersonId} title="Jewelry consultant" />
             <SalesPersonSelect companyId={companyId} value={salesPersonId} onChange={setSalesPersonId} />
           </div>
 
           {totals.net_amount > 0.01 && (
             <div className="flex flex-col gap-2">
-              <Label>Payment ({formatINR(totals.net_amount)})</Label>
+              <StepHeader icon={CreditCard} title={`Payment (${formatINR(totals.net_amount)})`} />
               <CheckoutPaymentSection
                 bare
                 hideHelpers
@@ -221,13 +236,16 @@ function NewRepairInvoiceFormBody({ onDone }) {
           )}
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="rin-note">Note</Label>
-            <Textarea id="rin-note" value={narration} onChange={(e) => setNarration(e.target.value)} maxLength={250} rows={2} />
+            <StepHeader icon={StickyNote} title={<label htmlFor="rin-note">Note</label>} />
+            <Textarea id="rin-note" className={TEXTAREA} value={narration} onChange={(e) => setNarration(e.target.value)} maxLength={250} rows={2} />
           </div>
 
-          <Button className="h-12" disabled={save.isPending} onClick={submit}>
-            {save.isPending ? 'Saving…' : `Create Repair Invoice${totals.net_amount ? ` · ${formatINR(totals.net_amount)}` : ''}`}
-          </Button>
+          <ActionBar>
+            <div className="md:flex-1"><TotalBand label="Total" amount={formatINR(totals.net_amount)} /></div>
+            <Button className={`${SUBMIT} md:w-80`} disabled={save.isPending} onClick={submit}>
+              {save.isPending ? 'Saving…' : `Create Repair Invoice${totals.net_amount ? ` · ${formatINR(totals.net_amount)}` : ''}`}
+            </Button>
+          </ActionBar>
         </div>
       )}
     </div>

@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import { Wrench, PackageCheck, Receipt, Inbox, Truck, Plus, X } from 'lucide-react';
 import { selectActiveStoreId, selectActiveStoreCode } from '@/store/slices/storeSlice';
 import PageLoader from '@/components/shared/PageLoader';
+import EmptyState from '@/components/shared/EmptyState';
 import PillTabs from '@/components/shared/PillTabs';
 import { Button } from '@/components/ui/button';
 import RepairDocumentList from '@/components/features/repair/RepairDocumentList';
@@ -51,35 +52,61 @@ function RepairScreen() {
 
   if (!storeId) {
     return (
-      <div className="p-4">
-        <div className="rounded-xl border border-border p-6 text-center text-sm text-muted-foreground">Select a store to see repairs.</div>
+      <div className="p-4 md:p-6">
+        <EmptyState className="app-card rounded-3xl border-0 py-14" icon={Wrench} title="Select a store to see repairs." />
       </div>
     );
   }
 
+  const TabIcon = tab.icon;
+
+  // Redesign 2026-12-28 (Pearl): segmented tabs and the toolbar on one row (stacked on
+  // phones), the tab's hint under them, and the New form as one full-width card.
   return (
-    <div className="flex flex-col gap-4 p-4 pb-8">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{tab.hint}</p>
+    <div className="flex flex-col gap-4 p-4 pb-8 md:p-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0 lg:flex-1">
+          <PillTabs
+            tabs={tabs}
+            value={tab.id}
+            onChange={(id) => { setActiveId(id); setCreating(false); }}
+            getKey={(t) => t.id}
+            scrollable
+          />
+        </div>
         {tab.NewForm && (
-          <Button size="sm" variant={creating ? 'outline' : 'default'} className="h-10 shrink-0 gap-1.5" onClick={() => setCreating((c) => !c)}>
-            {creating ? <><X className="h-3.5 w-3.5" /> Cancel</> : <><Plus className="h-3.5 w-3.5" /> {tab.newLabel}</>}
+          <Button
+            variant={creating ? 'outline' : 'default'}
+            className={`h-11 gap-1.5 rounded-xl px-4 font-semibold lg:shrink-0 ${
+              creating
+                ? 'border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white'
+                : 'shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]'
+            }`}
+            onClick={() => setCreating((c) => !c)}
+          >
+            {creating ? <><X className="h-4 w-4" /> Cancel</> : <><Plus className="h-4 w-4" /> {tab.newLabel}</>}
           </Button>
         )}
       </div>
 
-      <PillTabs
-        tabs={tabs}
-        value={tab.id}
-        onChange={(id) => { setActiveId(id); setCreating(false); }}
-        getKey={(t) => t.id}
-        variant="chip"
-        scrollable
-        className="-mx-4 px-4 pb-1"
-      />
+      {!creating && (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <TabIcon size={14} className="shrink-0 text-primary/70" aria-hidden="true" />
+          {tab.hint}
+        </p>
+      )}
 
       {creating && tab.NewForm ? (
-        <div key={`new-${tab.id}-${storeId}`} className="app-card p-4">
+        <div key={`new-${tab.id}-${storeId}`} className="app-card flex w-full flex-col gap-5 rounded-3xl p-4 sm:p-6">
+          <div className="flex items-center gap-3 border-b border-(--pearl-edge) pb-4">
+            <span className="brand-coin flex size-10 shrink-0 items-center justify-center rounded-full">
+              <TabIcon size={16} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold tracking-tight text-foreground">{tab.newLabel}</h2>
+              <p className="text-xs text-muted-foreground">{tab.hint}</p>
+            </div>
+          </div>
           <tab.NewForm onDone={() => setCreating(false)} />
         </div>
       ) : (
@@ -88,6 +115,7 @@ function RepairScreen() {
           kind={tab.id}
           emptyTitle={tab.emptyTitle}
           showAmount={tab.showAmount}
+          icon={tab.icon}
         />
       )}
     </div>

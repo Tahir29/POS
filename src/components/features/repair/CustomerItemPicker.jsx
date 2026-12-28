@@ -35,12 +35,12 @@ export default function CustomerItemPicker({ items, onChange }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search design code or name (min 3 letters)"
           aria-label="Search design"
-          className="h-11 pl-9"
+          className="h-11 rounded-xl bg-white pl-9"
         />
       </div>
 
       {query.trim().length >= 3 && (
-        <div className="max-h-72 overflow-y-auto rounded-xl border border-border">
+        <div className="max-h-72 overflow-y-auto rounded-2xl bg-white shadow-[0_0_0_1px_var(--pearl-edge)]">
           {search.isLoading ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">Searching…</p>
           ) : !(search.data ?? []).length ? (
@@ -51,7 +51,7 @@ export default function CustomerItemPicker({ items, onChange }) {
                 key={item.item_id}
                 type="button"
                 onClick={() => add(item)}
-                className="flex w-full items-center justify-between gap-3 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-muted/50"
+                className="flex w-full items-center justify-between gap-3 border-b border-(--pearl-edge) px-4 py-3 text-left last:border-0 hover:bg-[#FBF8F6]"
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate text-sm font-medium text-foreground">{item.item_name ?? item.item_code}</span>
@@ -67,13 +67,13 @@ export default function CustomerItemPicker({ items, onChange }) {
       )}
 
       {items.map((entry) => (
-        <div key={entry.key} className="flex flex-col gap-2 rounded-xl border border-border p-3">
+        <div key={entry.key} className="app-tile flex flex-col gap-3 rounded-2xl p-3.5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-foreground">{entry.item.item_name ?? entry.item.item_code}</p>
               <p className="truncate text-xs text-muted-foreground">{entry.item.item_code}</p>
             </div>
-            <button type="button" onClick={() => remove(entry.key)} aria-label="Remove item" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-destructive hover:bg-destructive/10">
+            <button type="button" onClick={() => remove(entry.key)} aria-label="Remove item" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDF3F1] text-[#86352E] hover:bg-[#FAE6E3]">
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
@@ -92,7 +92,7 @@ export default function CustomerItemPicker({ items, onChange }) {
                   step={step}
                   value={entry[field]}
                   onChange={(e) => update(entry.key, { [field]: e.target.value })}
-                  className="h-11"
+                  className="h-11 rounded-xl bg-white tabular-nums"
                 />
               </div>
             ))}

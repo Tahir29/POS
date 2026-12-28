@@ -15,7 +15,6 @@ import {
   ArrowLeftRight,
   ShoppingBag,
   Coins,
-  ChevronRight,
   RefreshCw,
   Plus,
   X,
@@ -23,6 +22,9 @@ import {
   Check,
   Repeat,
   Wallet,
+  ListChecks,
+  UserCheck,
+  Package,
 }                                          from 'lucide-react';
 
 import {
@@ -79,6 +81,8 @@ import PillTabs                            from '@/components/shared/PillTabs';
 import RemoveLineItemButton                from '@/components/shared/RemoveLineItemButton';
 import CustomerAttachedBanner               from '@/components/shared/CustomerAttachedBanner';
 import ListRowsSkeleton                    from '@/components/shared/ListRowsSkeleton';
+import DocumentCard                        from '@/components/shared/DocumentCard';
+import StepHeader                          from '@/components/features/checkout/CheckoutStep';
 import { Button }                          from '@/components/ui/button';
 import { Input }                           from '@/components/ui/input';
 import { Label }                           from '@/components/ui/label';
@@ -86,6 +90,50 @@ import { Switch }                          from '@/components/ui/switch';
 
 const formatINR = formatAmountOrDash;
 const formatDate = formatDatePadded;
+
+// Redesign 2026-12-28 (Pearl): shared looks for the transaction forms — same
+// tiles, total band and buttons as cart / checkout. Markup only.
+const PICK_TILE = 'flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-colors';
+const PICK_ON   = 'border-primary bg-[#F6EEEC]';
+const PICK_OFF  = 'border-[var(--pearl-edge)] bg-white hover:bg-[#FBF8F6]';
+const INPUT_CLS = 'h-11 rounded-xl bg-white tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+const SUBMIT_CLS = 'mt-1 h-12 rounded-xl text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgba(90,65,63,0.7)]';
+
+function TotalBand({ label, amount }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)]">
+      <span className="text-sm font-semibold text-[#6E4A1C]">{label}</span>
+      <span className="text-lg font-semibold tabular-nums text-foreground">{formatINR(amount)}</span>
+    </div>
+  );
+}
+
+function PickCheck({ on }) {
+  return (
+    <span className={`flex size-5 shrink-0 items-center justify-center rounded-full ${
+      on ? 'bg-primary text-primary-foreground' : 'shadow-[inset_0_0_0_1.5px_#E6DCD7]'
+    }`}>
+      {on && <Check size={12} strokeWidth={3} aria-hidden="true" />}
+    </span>
+  );
+}
+
+/** Total and submit pinned to the bottom of the screen, so long lists never push them out of reach. */
+function ActionBar({ children }) {
+  return (
+    <div className="glass-strong sticky bottom-3 z-10 flex flex-col gap-2.5 rounded-2xl p-3 md:flex-row md:items-center">
+      {children}
+    </div>
+  );
+}
+
+function NoCustomerNote({ children }) {
+  return (
+    <p className="rounded-2xl bg-[#FAF7F5] px-3 py-6 text-center text-sm text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+      {children}
+    </p>
+  );
+}
 
 function getErrorMessage(error) {
   return (
@@ -194,7 +242,7 @@ function ManualRateEditor({ line, previewLine, edits, onChange, isUpdating }) {
   const components = line.item_components ?? [];
   if (!components.length) return null;
   return (
-    <div className="flex flex-col gap-2 app-card p-3">
+    <div className="ml-3 flex flex-col gap-2 rounded-2xl bg-[#FAF7F5] p-3 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
       <p className="text-xs font-medium text-muted-foreground">
         Edit rates {isUpdating && <span className="font-normal">· recalculating…</span>}
       </p>
@@ -215,7 +263,7 @@ function ManualRateEditor({ line, previewLine, edits, onChange, isUpdating }) {
               inputMode="decimal"
               step="0.01"
               aria-label={`Rate for ${label}`}
-              className="h-9 w-32 text-right tabular-nums"
+              className="h-9 w-32 rounded-lg bg-white text-right tabular-nums"
               defaultValue={edits[i] ?? c.rate ?? ''}
               onBlur={(e) => onChange(i, Number(e.target.value) === c.rate ? '' : e.target.value)}
             />
@@ -435,9 +483,9 @@ function SoldItemFlowForm({ flow, onDone }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       <CustomerAttachedBanner customerId={customerId} customerName={customerName} />
-      <div className="flex flex-col gap-2">
-        <Label>What&apos;s happening?</Label>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="flex flex-col gap-3">
+        <StepHeader icon={ListChecks} title="What's happening?" />
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {Object.entries(SOLD_ITEM_FLOWS).map(([key, cfg]) => {
             const ModeIcon = cfg.modeIcon;
             const isActive = key === mode;
@@ -449,19 +497,21 @@ function SoldItemFlowForm({ flow, onDone }) {
                 disabled={locked}
                 onClick={() => setMode(key)}
                 aria-pressed={isActive}
-                className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors min-h-[44px] ${
+                className={`flex min-h-[44px] flex-col gap-2 rounded-2xl border p-3.5 text-left transition-colors ${
                   isActive
-                    ? 'border-primary bg-primary/5'
+                    ? PICK_ON
                     : locked
-                      ? 'cursor-not-allowed border-border bg-muted/40 opacity-50'
-                      : 'border-border bg-muted hover:bg-muted/70'
+                      ? 'cursor-not-allowed border-[var(--pearl-edge)] bg-white opacity-45'
+                      : PICK_OFF
                 }`}
               >
-                <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                  <ModeIcon size={14} aria-hidden="true" className="shrink-0" />
+                <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${isActive ? 'bg-primary text-primary-foreground' : 'brand-coin'}`}>
+                    <ModeIcon size={13} aria-hidden="true" />
+                  </span>
                   {cfg.modeLabel}
                 </span>
-                <span className="text-xs text-muted-foreground">{cfg.modeHint}</span>
+                <span className="text-xs leading-snug text-muted-foreground">{cfg.modeHint}</span>
               </button>
             );
           })}
@@ -474,10 +524,16 @@ function SoldItemFlowForm({ flow, onDone }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>
-          {config.itemsLabel} <span className="text-destructive">*</span>
-        </Label>
-        <p className="text-xs text-muted-foreground -mt-1">
+        <StepHeader
+          icon={Package}
+          done={selectedRows.length > 0}
+          title={config.itemsLabel}
+          required
+          meta={selectedRows.length > 0 && (
+            <span className="rounded-full bg-[#F6EEEC] px-2 py-0.5 text-[11px] font-semibold text-primary">{selectedRows.length} selected</span>
+          )}
+        />
+        <p className="text-xs text-muted-foreground">
           Pick from what this customer has purchased — tap to select.
         </p>
         {needsPricePreview && pricePreview.isFetching && (
@@ -485,9 +541,7 @@ function SoldItemFlowForm({ flow, onDone }) {
         )}
 
         {!customerId ? (
-          <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
-            Assign a customer to see their purchases.
-          </p>
+          <NoCustomerNote>Assign a customer to see their purchases.</NoCustomerNote>
         ) : soldLoading ? (
           <InlineLoader className="py-6" label="Loading purchases…" />
         ) : soldError ? (
@@ -500,7 +554,7 @@ function SoldItemFlowForm({ flow, onDone }) {
             description={config.emptyHint}
           />
         ) : (
-          <div className="flex flex-col gap-2 max-h-96 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 items-start gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
             {soldItems.map((row) => {
               const key = soldItemKey(row);
               const isSelected = selectedKeys.includes(key);
@@ -511,11 +565,7 @@ function SoldItemFlowForm({ flow, onDone }) {
                     type="button"
                     onClick={() => toggleItem(row)}
                     aria-pressed={isSelected}
-                    className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors min-h-[44px] ${
-                      isSelected
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border bg-muted hover:bg-muted/70'
-                    }`}
+                    className={`${PICK_TILE} ${isSelected ? PICK_ON : PICK_OFF}`}
                   >
                     <div className="flex flex-col gap-0.5 min-w-0">
                       <span className="truncate text-sm font-medium text-foreground">
@@ -525,7 +575,7 @@ function SoldItemFlowForm({ flow, onDone }) {
                         {row.sku} · {row.document_no}
                       </span>
                       {crossStore && (
-                        <span className="text-xs font-medium text-status-made-order">
+                        <span className="mt-1 w-fit rounded-full bg-[#F8EBD5] px-2 py-0.5 text-[11px] font-semibold text-[#6F4A1B]">
                           Origin store {row.company_code ?? row.company_name ?? 'different'} · photo required
                         </span>
                       )}
@@ -534,7 +584,7 @@ function SoldItemFlowForm({ flow, onDone }) {
                       <span className="text-sm font-semibold tabular-nums text-foreground">
                         {formatINR(displayAmountFor(row))}
                       </span>
-                      {isSelected && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
+                      <PickCheck on={isSelected} />
                     </div>
                   </button>
                   {isSelected && !crossStore && canEditRates && (
@@ -562,29 +612,25 @@ function SoldItemFlowForm({ flow, onDone }) {
         )}
       </div>
 
-      {total > 0 && (
-        <div className="flex justify-between app-card px-4 py-3 text-sm font-medium">
-          <span className="text-muted-foreground">{config.totalLabel}</span>
-          <span className="text-foreground">{formatINR(total)}</span>
-        </div>
-      )}
-
       {config.helperText && selectedRows.length > 0 && (
-        <p className="rounded-xl border border-border bg-muted px-4 py-3 text-xs text-muted-foreground">
+        <p className="rounded-2xl bg-[#FDF6EA] px-4 py-3 text-xs leading-relaxed text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(201,162,107,0.35)]">
           {config.helperText}
         </p>
       )}
 
+      <ActionBar>
+      {total > 0 && <div className="md:flex-1"><TotalBand label={config.totalLabel} amount={total} /></div>}
       <Button
         type="submit"
         disabled={
           isSubmitting || !customerId || selectedRows.length === 0 ||
           crossStoreRows.some((row) => !photosByKey[soldItemKey(row)])
         }
-        className="h-12 mt-1"
+        className={`${SUBMIT_CLS} mt-0 md:ml-auto md:w-72`}
       >
         {isSubmitting ? config.busyLabel : config.submitLabel}
       </Button>
+      </ActionBar>
     </form>
   );
 }
@@ -771,7 +817,8 @@ function MetalLineItemForm({ type, onDone }) {
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       <CustomerAttachedBanner customerId={customerId} customerName={customerName} />
 
-      <FormField label="Jewelry Consultant" required error={errors.sales_person_id}>
+      <div className="flex flex-col gap-2">
+        <StepHeader icon={UserCheck} done={!!watch('sales_person_id')} title="Jewelry consultant" required />
         <Controller
           name="sales_person_id"
           control={control}
@@ -783,19 +830,20 @@ function MetalLineItemForm({ type, onDone }) {
             />
           )}
         />
-      </FormField>
+        {errors.sales_person_id && <p className="text-xs text-destructive">{errors.sales_person_id.message}</p>}
+      </div>
 
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <Label>Line Items <span className="text-destructive">*</span></Label>
+        <div className="flex items-center justify-between gap-3">
+          <StepHeader icon={Coins} done={fields.length > 0} title="Line items" required />
           {config.pickerMode === 'fixed' && (
-            <Button type="button" variant="outline" size="sm" className="h-8 gap-1 text-xs"
+            <Button type="button" variant="outline" size="sm" className="h-9 gap-1 rounded-full bg-white px-3.5 text-xs font-semibold"
               onClick={() => append(emptyMetalLineItem(config))}>
               <Plus size={12} /> Add Item
             </Button>
           )}
           {config.pickerMode === 'search' && (
-            <Button type="button" variant="outline" size="sm" className="h-8 gap-1 text-xs"
+            <Button type="button" variant="outline" size="sm" className="h-9 gap-1 rounded-full bg-white px-3.5 text-xs font-semibold"
               onClick={() => setShowPicker((v) => !v)}>
               <Plus size={12} /> Add Items
             </Button>
@@ -803,7 +851,7 @@ function MetalLineItemForm({ type, onDone }) {
         </div>
 
         {config.pickerMode === 'search' && showPicker && (
-          <div className="app-card p-3">
+          <div className="rounded-2xl bg-[#FAF7F5] p-3 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
             {addingItems ? (
               <p className="text-xs text-muted-foreground">Fetching prices for selected items…</p>
             ) : (
@@ -817,15 +865,16 @@ function MetalLineItemForm({ type, onDone }) {
           </div>
         )}
 
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         {fields.map((field, index) => (
-          <div key={field.id} className="rounded-xl border border-border bg-muted p-3 flex flex-col gap-3">
+          <div key={field.id} className="app-tile flex flex-col gap-3 rounded-2xl p-3.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Item {index + 1}</span>
+              <span className="rounded-full bg-[#F6EEEC] px-2.5 py-0.5 text-[11px] font-semibold text-primary">Item {index + 1}</span>
               <RemoveLineItemButton onClick={() => remove(index)} />
             </div>
 
             {config.pickerMode === 'search' && (
-              <div className="rounded-lg border border-input bg-muted/30 px-3 py-2.5 text-sm">
+              <div className="rounded-xl bg-[#FAF7F5] px-3 py-2.5 text-sm shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                 <p className="font-medium text-foreground">
                   {watchedItems[index]?.item?.item_name || watchedItems[index]?.item?.item_code}
                 </p>
@@ -834,7 +883,7 @@ function MetalLineItemForm({ type, onDone }) {
             )}
 
             {config.pickerMode === 'fixed' && (
-              <div className="rounded-lg border border-input bg-muted/30 px-3 py-2.5 text-sm">
+              <div className="rounded-xl bg-[#FAF7F5] px-3 py-2.5 text-sm shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                 {urdItemLoading ? (
                   <p className="text-muted-foreground">Loading URD Gold item…</p>
                 ) : urdItem ? (
@@ -850,19 +899,19 @@ function MetalLineItemForm({ type, onDone }) {
 
             <div className="grid grid-cols-2 gap-2">
               <FormField label="Weight (g)" required error={errors.line_items?.[index]?.weight}>
-                <Input type="number" inputMode="decimal" step="0.001" {...register(`line_items.${index}.weight`)} className="h-9 text-sm" />
+                <Input type="number" inputMode="decimal" step="0.001" {...register(`line_items.${index}.weight`)} className={`${INPUT_CLS} text-sm`} />
               </FormField>
               <FormField label="Purity" required error={errors.line_items?.[index]?.purity}>
-                <Input type="number" inputMode="decimal" step="0.01" placeholder="e.g. 0.75" {...register(`line_items.${index}.purity`)} className="h-9 text-sm" />
+                <Input type="number" inputMode="decimal" step="0.01" placeholder="e.g. 0.75" {...register(`line_items.${index}.purity`)} className={`${INPUT_CLS} text-sm`} />
               </FormField>
               
-              <div className="flex flex-col justify-end gap-1 rounded-lg border border-input bg-muted/30 px-3 py-2 text-sm">
+              <div className="flex flex-col justify-end gap-1 rounded-xl bg-[#FAF7F5] px-3 py-2 text-sm shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                 <span className="text-xs text-muted-foreground">Rate (₹/g)</span>
                 <span className="font-medium text-foreground">
                   {pricedPreview[index] ? formatINR(pricedPreview[index].item_rate) : '—'}
                 </span>
               </div>
-              <div className="flex flex-col justify-end gap-1 rounded-lg border border-input bg-muted/30 px-3 py-2 text-sm">
+              <div className="flex flex-col justify-end gap-1 rounded-xl bg-[#FAF7F5] px-3 py-2 text-sm shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                 <span className="text-xs text-muted-foreground">Amount (₹)</span>
                 <span className="font-medium text-foreground">
                   {pricedPreview[index] ? formatINR(pricedPreview[index].net_amount) : '—'}
@@ -871,18 +920,15 @@ function MetalLineItemForm({ type, onDone }) {
             </div>
           </div>
         ))}
+        </div>
       </div>
 
-      {total > 0 && (
-        <div className="flex justify-between app-card px-4 py-3 text-sm font-medium">
-          <span className="text-muted-foreground">Total</span>
-          <span className="text-foreground">{formatINR(total)}</span>
-        </div>
-      )}
-
-      <Button type="submit" disabled={isSubmitting || !customerId} className="h-12 mt-1">
-        {isSubmitting ? config.processingLabel : config.submitLabel}
-      </Button>
+      <ActionBar>
+        {total > 0 && <div className="md:flex-1"><TotalBand label="Total" amount={total} /></div>}
+        <Button type="submit" disabled={isSubmitting || !customerId} className={`${SUBMIT_CLS} mt-0 md:ml-auto md:w-72`}>
+          {isSubmitting ? config.processingLabel : config.submitLabel}
+        </Button>
+      </ActionBar>
     </form>
   );
 }
@@ -896,7 +942,9 @@ function RefundNewForm({ onDone }) {
   const storeId      = useSelector(selectActiveStoreId);
   const customerId   = useSelector(selectCartCustomerId);
   const customerName = useSelector(selectCartCustomerName);
-  const { paymentModes } = usePaymentModesForRefund();
+  const {
+    paymentModes, isLoading: modesLoading, isError: modesError, refetch: refetchModes,
+  } = usePaymentModesForRefund();
   const headerConfig = useOrderHeaderConfig(APP_CONFIG.DOCUMENT_TYPES.REFUND);
   const { credits, isLoading: creditsLoading, isError: creditsError, refetch: refetchCredits } =
     useCustomerCredits(customerId);
@@ -972,17 +1020,13 @@ function RefundNewForm({ onDone }) {
       <CustomerAttachedBanner customerId={customerId} customerName={customerName} />
 
       <div className="flex flex-col gap-2">
-        <Label>
-          Credit to Refund <span className="text-destructive">*</span>
-        </Label>
-        <p className="text-xs text-muted-foreground -mt-1">
+        <StepHeader icon={Wallet} done={selectedCredits.length > 0} title="Credit to refund" required />
+        <p className="text-xs text-muted-foreground">
           A refund pays out credit from a return, exchange or buy back.
         </p>
 
         {!customerId ? (
-          <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
-            Assign a customer to see their credit.
-          </p>
+          <NoCustomerNote>Assign a customer to see their credit.</NoCustomerNote>
         ) : creditsLoading ? (
           <InlineLoader className="py-6" label="Loading credit…" />
         ) : creditsError ? (
@@ -995,7 +1039,7 @@ function RefundNewForm({ onDone }) {
             description="Raise a return, exchange or buy back first — a refund settles the credit it creates."
           />
         ) : (
-          <div className="flex flex-col gap-2 max-h-96 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 items-start gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
             {credits.map((c) => {
               const isSelected = creditKeys.includes(c.transaction_id);
               return (
@@ -1004,9 +1048,7 @@ function RefundNewForm({ onDone }) {
                   key={c.transaction_id}
                   onClick={() => toggleCredit(c)}
                   aria-pressed={isSelected}
-                  className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors min-h-[44px] ${
-                    isSelected ? 'border-primary bg-primary/5' : 'border-border bg-muted hover:bg-muted/70'
-                  }`}
+                  className={`${PICK_TILE} ${isSelected ? PICK_ON : PICK_OFF}`}
                 >
                   <div className="flex flex-col gap-0.5 min-w-0">
                     <span className="truncate text-sm font-medium text-foreground">{c.document_no}</span>
@@ -1018,7 +1060,7 @@ function RefundNewForm({ onDone }) {
                     <span className="text-sm font-semibold tabular-nums text-foreground">
                       {formatINR(c.amount)}
                     </span>
-                    {isSelected && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
+                    <PickCheck on={isSelected} />
                   </div>
                 </button>
               );
@@ -1028,15 +1070,19 @@ function RefundNewForm({ onDone }) {
         {errors.credit_keys && <p className="text-xs text-destructive">{errors.credit_keys.message}</p>}
       </div>
 
-      {total > 0 && (
-        <div className="flex justify-between app-card px-4 py-3 text-sm font-medium">
-          <span className="text-muted-foreground">Total Refund</span>
-          <span className="text-foreground">{formatINR(total)}</span>
-        </div>
-      )}
-
       <div className="flex flex-col gap-2">
-        <Label>Paid Out By <span className="text-destructive">*</span></Label>
+        <StepHeader icon={CreditCard} done={payments.length > 0} title="Paid out by" required />
+        {/* The payment section treats custom modes as already loaded, so loading and a failed
+            fetch are shown here — otherwise both read as "No payment modes available". */}
+        {modesLoading ? (
+          <InlineLoader className="py-4" label="Loading refund payment modes…" />
+        ) : modesError ? (
+          <ErrorState
+            className="rounded-2xl bg-[#FDF3F1] py-5 shadow-[inset_0_0_0_1px_#F0CFCB]"
+            title="Couldn't load refund payment modes from OrnaVerse."
+            onRetry={() => refetchModes()}
+          />
+        ) : (
         <CheckoutPaymentSection
           bare
           hideHelpers
@@ -1048,22 +1094,27 @@ function RefundNewForm({ onDone }) {
           customModes={paymentModes}
           isPayout
         />
+        )}
       </div>
 
-      <Button
-        type="submit"
-        disabled={isSubmitting || !customerId || selectedCredits.length === 0 || !payments.length}
-        className="h-12 mt-1"
-      >
-        {isSubmitting ? 'Processing Refund…' : 'Submit Refund'}
-      </Button>
-      
-      <p className="flex items-start gap-1.5 text-xs text-muted-foreground -mt-2">
-        <AlertCircle size={13} className="shrink-0 mt-0.5 text-status-made-order" aria-hidden="true" />
+      <p className="flex items-start gap-2 rounded-2xl bg-[#FDF6EA] px-3.5 py-3 text-xs leading-relaxed text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(201,162,107,0.35)]">
+        <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
         The selected credit(s) may still show as outstanding after this — OrnaVerse
         doesn&apos;t reliably mark them settled yet. Track paid-out refunds manually
         until that&apos;s confirmed fixed.
       </p>
+
+      <ActionBar>
+        {total > 0 && <div className="md:flex-1"><TotalBand label="Total refund" amount={total} /></div>}
+        <Button
+          type="submit"
+          disabled={isSubmitting || !customerId || selectedCredits.length === 0 || !payments.length}
+          className={`${SUBMIT_CLS} mt-0 md:ml-auto md:w-72`}
+        >
+          {isSubmitting ? 'Processing Refund…' : 'Submit Refund'}
+        </Button>
+      </ActionBar>
+
     </form>
   );
 }
@@ -1131,16 +1182,19 @@ function AdvanceReceiptNewForm({ onDone }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       <CustomerAttachedBanner customerId={customerId} customerName={customerName} />
-      <p className="text-xs text-muted-foreground -mt-3">
+      <p className="text-xs text-muted-foreground -mt-2">
         Book a customer prepayment here. It&apos;s available as credit on their next invoice or order.
       </p>
 
       <FormField label="Advance Amount (₹)" required error={errors.amount}>
-        <Input type="number" step="0.01" min="0" className="h-11" {...register('amount')} />
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₹</span>
+          <Input type="number" step="0.01" min="0" inputMode="decimal" placeholder="0" className={`${INPUT_CLS} pl-7`} {...register('amount')} />
+        </div>
       </FormField>
 
-      <div className="pt-1">
-        <Label className="text-sm font-medium mb-1.5 block">Payment Mode <span className="text-destructive">*</span></Label>
+      <div className="flex flex-col gap-2">
+        <StepHeader icon={CreditCard} done={payments.length > 0} title="Payment mode" required />
         <CheckoutPaymentSection
           bare={true}
           hideHelpers={true}
@@ -1153,37 +1207,32 @@ function AdvanceReceiptNewForm({ onDone }) {
       </div>
 
       <FormField label="Narration">
-        <Input className="h-11" placeholder="Optional note" {...register('narration')} />
+        <Input className="h-11 rounded-xl bg-white" placeholder="Optional note" {...register('narration')} />
       </FormField>
 
-      <Button type="submit" disabled={isSubmitting || !customerId} className="h-12 mt-1">
+      <Button type="submit" disabled={isSubmitting || !customerId} className={SUBMIT_CLS}>
         {isSubmitting ? 'Processing Advance Receipt…' : 'Submit Advance Receipt'}
       </Button>
     </form>
   );
 }
 
-function TransactionRow({ item, onSelect }) {
+function TransactionRow({ item, onSelect, amountLabel }) {
   return (
-    <button onClick={() => onSelect(item)} className="w-full flex items-center justify-between gap-3 px-4 py-3.5 border-b border-border last:border-0 hover:bg-muted/30 active:bg-muted/50 transition-colors text-left">
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <p className="text-sm font-medium text-foreground truncate">{item.documentNo ?? `#${item.transactionId}`}</p>
-        <p className="text-xs text-muted-foreground truncate">{item.customerName ?? 'Unknown customer'}</p>
-        <p className="text-xs text-muted-foreground">{formatDate(item.documentDate)}</p>
-      </div>
-      <div className="flex items-center gap-2 shrink-0">
-        <div className="flex flex-col items-end gap-1">
-          <p className="text-sm font-semibold text-foreground tabular-nums">{formatINR(item.amount)}</p>
-          {item.status && <PaymentStatusBadge status={item.status} size="sm" />}
-        </div>
-        <ChevronRight className="w-4 h-4 text-muted-foreground" />
-      </div>
-    </button>
+    <DocumentCard
+      onSelect={() => onSelect(item)}
+      docNo={item.documentNo ?? `#${item.transactionId}`}
+      status={item.status ? <PaymentStatusBadge status={item.status} size="sm" /> : null}
+      customerName={item.customerName ?? 'Unknown customer'}
+      date={item.documentDate}
+      amountLabel={amountLabel}
+      amount={item.amount}
+    />
   );
 }
 
 
-function TransactionList({ hook: useHook, emptyMessage, type }) {
+function TransactionList({ hook: useHook, emptyMessage, type, icon: TabIcon, amountLabel }) {
   const [skip, setSkip]         = useState(0);
   const [selected, setSelected] = useState(null);
   const [showOnlyCustomer, setShowOnlyCustomer] = useState(false);
@@ -1206,18 +1255,13 @@ function TransactionList({ hook: useHook, emptyMessage, type }) {
   if (isLoading) return <ListRowsSkeleton rows={5} lines={3} />;
 
   if (isError) return (
-    <div className="flex flex-col items-center gap-3 py-12">
-      <p className="text-sm text-muted-foreground">Failed to load transactions.</p>
-      <button onClick={refetch} className="flex items-center gap-1.5 text-xs font-medium text-primary">
-        <RefreshCw className="w-3.5 h-3.5" /> Retry
-      </button>
-    </div>
+    <ErrorState className="app-card rounded-3xl py-12" title="Failed to load transactions." onRetry={() => refetch()} />
   );
 
   return (
     <>
       {isAttached && (
-        <label className="flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-border bg-card px-4">
+        <label className="app-card flex h-12 w-full items-center justify-between gap-3 rounded-2xl px-4">
           <span className="text-sm font-medium text-foreground truncate">
             Show only {customerName ?? 'this customer'}&apos;s transactions
           </span>
@@ -1226,28 +1270,49 @@ function TransactionList({ hook: useHook, emptyMessage, type }) {
       )}
 
       {!items.length ? (
-        <p className="text-sm text-muted-foreground text-center py-12">
-          {showOnlyCustomer && isAttached && allItems.length > 0
+        <EmptyState
+          className="app-card rounded-3xl border-0 py-14"
+          icon={TabIcon ?? FileText}
+          title={showOnlyCustomer && isAttached && allItems.length > 0
             ? `No transactions for ${customerName ?? 'this customer'} on this page.`
             : emptyMessage}
-        </p>
+        />
       ) : (
         <>
-          {isFetching && !isLoading && (
-            <div className="flex justify-center py-2">
-              <RefreshCw className="w-3.5 h-3.5 text-muted-foreground animate-spin" />
-            </div>
-          )}
-          <div className="rounded-xl border border-border overflow-hidden">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold tabular-nums text-foreground">{totalCount.toLocaleString('en-IN')}</span> total
+            </p>
+            {isFetching && !isLoading && (
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Updating…
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {items.map((item) => (
-              <TransactionRow key={item.transactionId ?? item.documentNo} item={item} onSelect={setSelected} />
+              <TransactionRow key={item.transactionId ?? item.documentNo} item={item} onSelect={setSelected} amountLabel={amountLabel} />
             ))}
           </div>
           {totalPages > 1 && (
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <button onClick={handlePrev} disabled={skip === 0} className="text-xs font-medium text-primary disabled:text-muted-foreground disabled:cursor-not-allowed">← Previous</button>
-              <p className="text-xs text-muted-foreground">Page {currentPage} of {totalPages}</p>
-              <button onClick={handleNext} disabled={currentPage >= totalPages} className="text-xs font-medium text-primary disabled:text-muted-foreground disabled:cursor-not-allowed">Next →</button>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={skip === 0}
+                className="h-10 rounded-full bg-white px-4 text-sm font-medium text-primary shadow-[0_0_0_1px_var(--pearl-edge),var(--pearl-shadow)] transition-colors hover:bg-[#FBF8F6] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                ← Previous
+              </button>
+              <p className="text-xs font-medium tabular-nums text-muted-foreground">Page {currentPage} of {totalPages}</p>
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={currentPage >= totalPages}
+                className="h-10 rounded-full bg-white px-4 text-sm font-medium text-primary shadow-[0_0_0_1px_var(--pearl-edge),var(--pearl-shadow)] transition-colors hover:bg-[#FBF8F6] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                Next →
+              </button>
             </div>
           )}
         </>
@@ -1258,19 +1323,22 @@ function TransactionList({ hook: useHook, emptyMessage, type }) {
 }
 
 const TABS = [
-  { id: 'returns',      label: 'Returns',      icon: RotateCcw,      hook: useReturns,      emptyMessage: 'No return transactions found.',      NewForm: (props) => <SoldItemFlowForm flow="return" {...props} /> },
-  { id: 'refunds',      label: 'Refunds',      icon: CreditCard,     hook: useRefunds,      emptyMessage: 'No refund transactions found.',      NewForm: (props) => <RefundNewForm {...props} /> },
-  { id: 'credit-notes', label: 'Credit Notes', icon: FileText,       hook: useCreditNotes,  emptyMessage: 'No credit notes found.',             NewForm: (props) => <SoldItemFlowForm flow="creditNote" {...props} /> },
-  { id: 'advance-receipt', label: 'Advance Receipt', icon: Wallet,   hook: useAdvanceReceipts, emptyMessage: 'No advance receipts found.',      NewForm: (props) => <AdvanceReceiptNewForm {...props} /> },
-  { id: 'exchange',     label: 'Exchange',     icon: ArrowLeftRight, hook: useExchanges,    emptyMessage: 'No exchange transactions found.',    NewForm: (props) => <SoldItemFlowForm flow="exchange" {...props} /> },
-  { id: 'buyback',      label: 'Buyback',      icon: ShoppingBag,    hook: useBuybacks,     emptyMessage: 'No buyback transactions found.',     NewForm: (props) => <SoldItemFlowForm flow="buyback" {...props} /> },
-  { id: 'urd',          label: 'URD Purchase', icon: Coins,          hook: useURDPurchases, emptyMessage: 'No URD purchase transactions found.',NewForm: (props) => <MetalLineItemForm type="urd" {...props} /> },
+  { id: 'returns',      label: 'Returns',      icon: RotateCcw,      hook: useReturns,      amountLabel: 'Return value', emptyMessage: 'No return transactions found.',      NewForm: (props) => <SoldItemFlowForm flow="return" {...props} /> },
+  // Hidden 2026-12-28: OrnaVerse returns 404 for the refund payment-mode list, so a refund
+  // can't be paid out yet. The tab and its form stay here; drop `hidden` to bring it back.
+  { id: 'refunds',      hidden: true, label: 'Refunds',      icon: CreditCard,     hook: useRefunds,      amountLabel: 'Refunded', emptyMessage: 'No refund transactions found.',      NewForm: (props) => <RefundNewForm {...props} /> },
+  { id: 'credit-notes', label: 'Credit Notes', icon: FileText,       hook: useCreditNotes,  amountLabel: 'Credit value', emptyMessage: 'No credit notes found.',             NewForm: (props) => <SoldItemFlowForm flow="creditNote" {...props} /> },
+  { id: 'advance-receipt', label: 'Advance Receipt', icon: Wallet,   hook: useAdvanceReceipts, amountLabel: 'Advance', emptyMessage: 'No advance receipts found.',      NewForm: (props) => <AdvanceReceiptNewForm {...props} /> },
+  { id: 'exchange',     label: 'Exchange',     icon: ArrowLeftRight, hook: useExchanges,    amountLabel: 'Exchange credit', emptyMessage: 'No exchange transactions found.',    NewForm: (props) => <SoldItemFlowForm flow="exchange" {...props} /> },
+  { id: 'buyback',      label: 'Buyback',      icon: ShoppingBag,    hook: useBuybacks,     amountLabel: 'Buyback value', emptyMessage: 'No buyback transactions found.',     NewForm: (props) => <SoldItemFlowForm flow="buyback" {...props} /> },
+  { id: 'urd',          label: 'URD Purchase', icon: Coins,          hook: useURDPurchases, amountLabel: 'Purchase value', emptyMessage: 'No URD purchase transactions found.',NewForm: (props) => <MetalLineItemForm type="urd" {...props} /> },
 ];
+const VISIBLE_TABS = TABS.filter((t) => !t.hidden);
 
 function TransactionsScreen() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const initialTab = TABS.find((t) => t.id === searchParams.get('tab'))?.id ?? TABS[0].id;
+  const initialTab = VISIBLE_TABS.find((t) => t.id === searchParams.get('tab'))?.id ?? VISIBLE_TABS[0].id;
   const initialView = searchParams.get('new') === '1' ? 'new' : 'list';
 
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -1285,58 +1353,77 @@ function TransactionsScreen() {
     router.replace(`/transactions?tab=${id}`, { scroll: false });
   };
 
-  return (
-    <div className="p-4 pb-8 flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Returns, refunds, and post-sale activity</p>
-        <div className="flex items-center gap-2 shrink-0">
-          {storeId && activeTab === 'returns' && view === 'list' && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1.5"
-              onClick={() => router.push('/transfers')}
-            >
-              <Repeat className="w-3.5 h-3.5" /> Interstore Return
-            </Button>
-          )}
-          {storeId && (
-            <Button
-              size="sm"
-              variant={view === 'new' ? 'outline' : 'default'}
-              className="gap-1.5"
-              onClick={() => setView((v) => (v === 'new' ? 'list' : 'new'))}
-            >
-              {view === 'new' ? <><X className="w-3.5 h-3.5" /> Cancel</> : <><Plus className="w-3.5 h-3.5" /> New</>}
-            </Button>
-          )}
-        </div>
-      </div>
+  const TabIcon = activeTabConfig.icon;
 
+  return (
+    <div className="flex flex-col gap-4 p-4 pb-8 md:p-6">
       {!storeId && (
-        <div className="rounded-xl border border-border p-6 text-center">
-          <p className="text-sm text-muted-foreground">No store selected. Please switch to a store to view transactions.</p>
-        </div>
+        <EmptyState
+          className="app-card rounded-3xl border-0 py-14"
+          icon={FileText}
+          title="No store selected."
+          description="Please switch to a store to view transactions."
+        />
       )}
 
       {storeId && (
         <>
-          <PillTabs
-            tabs={TABS}
-            value={activeTab}
-            onChange={handleTabChange}
-            getKey={(t) => t.id}
-            variant="chip"
-            scrollable
-            className="-mx-4 px-4"
-          />
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 lg:flex-1">
+              <PillTabs
+                tabs={VISIBLE_TABS}
+                value={activeTab}
+                onChange={handleTabChange}
+                getKey={(t) => t.id}
+                scrollable
+              />
+            </div>
+            <div className="flex items-center gap-2 lg:shrink-0">
+              {activeTab === 'returns' && view === 'list' && (
+                <Button
+                  variant="outline"
+                  className="h-11 flex-1 gap-1.5 rounded-xl border-(--pearl-edge) bg-white px-4 font-medium shadow-[var(--pearl-shadow)] hover:bg-white lg:flex-none"
+                  onClick={() => router.push('/transfers')}
+                >
+                  <Repeat className="h-4 w-4" /> Interstore Return
+                </Button>
+              )}
+              <Button
+                variant={view === 'new' ? 'outline' : 'default'}
+                className={`h-11 flex-1 gap-1.5 rounded-xl px-4 font-semibold lg:flex-none ${
+                  view === 'new'
+                    ? 'border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white'
+                    : 'shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]'
+                }`}
+                onClick={() => setView((v) => (v === 'new' ? 'list' : 'new'))}
+              >
+                {view === 'new' ? <><X className="h-4 w-4" /> Cancel</> : <><Plus className="h-4 w-4" /> New {activeTabConfig.label}</>}
+              </Button>
+            </div>
+          </div>
 
           {view === 'list' && (
-            <TransactionList key={activeTab} hook={activeTabConfig.hook} emptyMessage={activeTabConfig.emptyMessage} type={activeTab} />
+            <TransactionList
+              key={activeTab}
+              hook={activeTabConfig.hook}
+              emptyMessage={activeTabConfig.emptyMessage}
+              type={activeTab}
+              icon={activeTabConfig.icon}
+              amountLabel={activeTabConfig.amountLabel}
+            />
           )}
 
           {view === 'new' && (
-            <div key={`new-${activeTab}`} className="app-card p-4">
+            <div key={`new-${activeTab}`} className="app-card flex w-full flex-col gap-5 rounded-3xl p-4 sm:p-6">
+              <div className="flex items-center gap-3 border-b border-(--pearl-edge) pb-4">
+                <span className="brand-coin flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <TabIcon size={16} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold tracking-tight text-foreground">New {activeTabConfig.label}</h2>
+                  <p className="text-xs text-muted-foreground">Returns, refunds and post-sale activity</p>
+                </div>
+              </div>
               <activeTabConfig.NewForm onDone={() => setView('list')} />
             </div>
           )}

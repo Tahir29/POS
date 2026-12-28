@@ -1,15 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  X, Calendar, User, Hash, IndianRupee, AlertCircle, Ban,
-} from 'lucide-react';
+import { Calendar, User, UserCheck, Ban } from 'lucide-react';
 
 import {
   useCancelReturn, useDeleteRefund, useCancelCreditNote, useCancelAdvanceReceipt,
   useCancelExchange, useCancelBuyback, useCancelURDPurchase,
 } from '@/hooks/transactions/useTransactionMutations';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import BottomSheet from '@/components/shared/BottomSheet';
 import PaymentStatusBadge from '@/components/shared/PaymentStatusBadge';
 import InvoiceReportButton from '@/components/features/checkout/InvoiceReportButton';
 import { Button } from '@/components/ui/button';
@@ -68,15 +67,7 @@ export default function TransactionDetailSheet({ transaction, type, onClose, all
   const cancelLabel = allowCancel && transaction.status !== 'cancelled' ? CANCEL_LABEL_BY_TYPE[type] : null;
   const cancelMutation = mutationByType[type];
 
-  const headerRows = [
-    { icon: Hash,        label: 'Document No', value: transaction.documentNo ?? `#${transaction.transactionId}` },
-    { icon: Calendar,    label: 'Date',        value: formatDate(transaction.documentDate) },
-    { icon: User,        label: 'Customer',    value: transaction.customerName ?? '—' },
-    { icon: IndianRupee, label: 'Amount',      value: formatINR(transaction.amount) },
-    ...(raw.posted_by_name
-      ? [{ icon: AlertCircle, label: 'Posted By', value: raw.posted_by_name }]
-      : []),
-  ];
+  const docNo = transaction.documentNo ?? `#${transaction.transactionId}`;
 
   const skipKeys = new Set(['transaction_id', 'document_no', 'document_date', 'party_id', 'party_name', 'net_amount', 'company_id', 'current_company_id', 'document_status', 'posted_by_name']);
 
@@ -86,51 +77,16 @@ export default function TransactionDetailSheet({ transaction, type, onClose, all
 
   const printConfig = PRINT_CONFIG_BY_TYPE[type];
 
+  // Redesign 2026-12-28: the app's own sheet (side sheet on tablet/desktop, bottom
+  // sheet on phones) with a summary card like the order and invoice sheets.
   return (
     <>
-      <div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} />
-      <div className="fixed inset-y-0 right-0 w-full max-w-sm bg-background border-l border-border z-50 flex flex-col shadow-xl">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-          <div>
-            <p className="text-xs text-muted-foreground">Transaction</p>
-            <div className="flex items-center gap-2">
-              <p className="text-sm font-semibold text-foreground">{transaction.documentNo ?? `#${transaction.transactionId}`}</p>
-              {transaction.status && <PaymentStatusBadge status={transaction.status} size="sm" />}
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted/50 transition-colors" aria-label="Close">
-            <X className="w-4 h-4 text-muted-foreground" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
-          <div className="bg-muted/30 rounded-xl p-4 flex flex-col gap-3">
-            {headerRows.map(({ icon: Icon, label, value }) => (
-              <div key={label} className="flex items-start gap-3">
-                <Icon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                <div className="flex flex-col gap-0.5 min-w-0">
-                  <p className="text-xs text-muted-foreground">{label}</p>
-                  <p className="text-sm font-medium text-foreground break-words">{value}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          {extraRows.length > 0 && (
-            <div className="flex flex-col gap-0">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Additional Details</p>
-              <div className="rounded-xl border border-border overflow-hidden divide-y divide-border">
-                {extraRows.map(({ label, value }) => (
-                  <div key={label} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                    <p className="text-xs text-muted-foreground capitalize">{label}</p>
-                    <p className="text-xs font-medium text-foreground text-right max-w-[55%] break-words">{value}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {(printConfig || cancelLabel) && (
-          <div className="border-t border-border p-4 flex flex-col gap-2">
+      <BottomSheet
+        isOpen
+        onClose={onClose}
+        title={printConfig ? printConfig.label : 'Transaction'}
+        footer={(printConfig || cancelLabel) ? (
+          <div className="flex flex-col gap-2">
             {printConfig && (
               <InvoiceReportButton
                 transactionId={transaction.transactionId}
@@ -141,18 +97,75 @@ export default function TransactionDetailSheet({ transaction, type, onClose, all
             {cancelLabel && (
               <Button
                 type="button"
-                variant="destructive"
-                className="w-full h-11 gap-1.5"
+                variant="outline"
+                className="h-11 w-full gap-1.5 rounded-xl border-[#F0CFCB] bg-[#FDF3F1] font-semibold text-[#86352E] hover:bg-[#FAE6E3] hover:text-[#86352E]"
                 disabled={cancelMutation.isPending}
                 onClick={() => setConfirmOpen(true)}
               >
-                <Ban className="w-4 h-4" />
+                <Ban className="h-4 w-4" />
                 {cancelMutation.isPending ? 'Working…' : cancelLabel}
               </Button>
             )}
           </div>
-        )}
-      </div>
+        ) : null}
+      >
+        <div className="flex flex-col gap-3 text-sm">
+          <section className="rates-card">
+            <div className="relative z-[1] p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-semibold tracking-tight text-foreground">{docNo}</p>
+                  <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                    <Calendar size={12} aria-hidden="true" /> {formatDate(transaction.documentDate)}
+                  </p>
+                </div>
+                {transaction.status && <PaymentStatusBadge status={transaction.status} size="sm" />}
+              </div>
+              <div className="mt-4">
+                <p className="text-[11px] font-medium text-muted-foreground">Amount</p>
+                <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">{formatINR(transaction.amount)}</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="app-card flex flex-col gap-2.5 p-4">
+            <div className="flex items-center gap-2.5">
+              <span className="app-icon-badge size-8 shrink-0">
+                <User size={14} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-muted-foreground">Customer</p>
+                <p className="truncate font-semibold text-foreground">{transaction.customerName ?? '—'}</p>
+              </div>
+            </div>
+            {raw.posted_by_name && (
+              <div className="flex items-center gap-2.5">
+                <span className="app-icon-badge size-8 shrink-0">
+                  <UserCheck size={14} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium text-muted-foreground">Posted by</p>
+                  <p className="truncate font-medium text-foreground">{raw.posted_by_name}</p>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {extraRows.length > 0 && (
+            <section className="app-card overflow-hidden">
+              <h3 className="px-4 pb-2 pt-4 text-[13px] font-semibold text-foreground">Additional details</h3>
+              <div className="divide-y divide-(--pearl-edge)">
+                {extraRows.map(({ label, value }) => (
+                  <div key={label} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                    <p className="text-xs capitalize text-muted-foreground">{label}</p>
+                    <p className="max-w-[55%] break-words text-right text-xs font-medium text-foreground">{value}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </BottomSheet>
 
       {cancelLabel && (
         <ConfirmDialog

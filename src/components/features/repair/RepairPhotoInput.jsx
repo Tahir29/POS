@@ -47,11 +47,11 @@ export default function RepairPhotoInput({ value, onChange, onUploadingChange, d
         disabled={disabled || uploading}
       />
       {value ? (
-        <div className="flex items-center gap-3 rounded-xl border border-border p-2">
+        <div className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-[0_0_0_1px_var(--pearl-edge)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- a private, session-only upload */}
-          <img src={value.url} alt="Piece for repair" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
+          <img src={value.url} alt="Piece for repair" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
           <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{value.file_name ?? 'Photo added'}</p>
-          <Button type="button" variant="outline" size="sm" className="gap-1.5" disabled={disabled || uploading}
+          <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 rounded-full bg-white px-3.5" disabled={disabled || uploading}
             onClick={() => inputRef.current?.click()}>
             {uploading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
             Retake
@@ -62,7 +62,7 @@ export default function RepairPhotoInput({ value, onChange, onUploadingChange, d
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={disabled || uploading}
-          className="flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/30 px-3 py-4 text-sm text-muted-foreground hover:bg-muted/60 disabled:opacity-60"
+          className="flex min-h-28 flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#D9C9B4] bg-[#FDFAF6] px-3 py-4 text-sm font-medium text-[#6E4A1C] transition-colors hover:bg-[#FBF3E6] disabled:opacity-60"
         >
           {uploading ? <Loader2 className="size-5 animate-spin" /> : <Camera className="size-5" />}
           {uploading ? 'Uploading photo…' : 'Take or choose a photo of the piece'}

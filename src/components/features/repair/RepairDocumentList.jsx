@@ -1,16 +1,17 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ChevronRight, Search } from 'lucide-react';
+import { Search, Package, MapPin, Wrench } from 'lucide-react';
 import { useRepairDocuments, useBilledRepairOrders } from '@/hooks/repair/useRepairs';
 import ListRowsSkeleton from '@/components/shared/ListRowsSkeleton';
 import EmptyState from '@/components/shared/EmptyState';
 import ErrorState from '@/components/shared/ErrorState';
 import { Input } from '@/components/ui/input';
-import { documentStatus, formatDate, formatINR, toneClass, locationLabel } from './repairFormat';
+import DocumentCard from '@/components/shared/DocumentCard';
+import { documentStatus, toneClass, locationLabel } from './repairFormat';
 import RepairDocumentSheet from './RepairDocumentSheet';
 
-export default function RepairDocumentList({ kind, emptyTitle, emptyDescription, showAmount = false }) {
+export default function RepairDocumentList({ kind, emptyTitle, emptyDescription, showAmount = false, icon = Wrench }) {
   const { data, isLoading, isError, refetch } = useRepairDocuments(kind, { take: 500 });
   const billed = useBilledRepairOrders(kind === 'orders');
   const [query, setQuery] = useState('');
@@ -30,67 +31,73 @@ export default function RepairDocumentList({ kind, emptyTitle, emptyDescription,
   });
 
   if (isLoading) return <ListRowsSkeleton />;
-  if (isError) return <ErrorState title="Couldn't load from OrnaVerse" onRetry={refetch} />;
+  if (isError) return <ErrorState className="app-card rounded-3xl py-12" title="Couldn't load from OrnaVerse" onRetry={refetch} />;
+
+  const countFor = (label) => rows.filter((r) => r.status.label === label).length;
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative flex-1">
+      <div className="flex flex-col gap-2 md:flex-row md:items-center">
+        <div className="relative md:w-80 md:shrink-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search document no. or customer"
-            className="h-11 pl-9"
+            className="h-11 rounded-xl bg-white pl-9"
           />
         </div>
         {statuses.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {['all', ...statuses].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStatusFilter(s)}
-                className={`h-11 shrink-0 rounded-full border px-4 text-xs font-medium ${
-                  statusFilter === s ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground'
-                }`}
-              >
-                {s === 'all' ? `All (${rows.length})` : s}
-              </button>
-            ))}
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]">
+            {['all', ...statuses].map((st) => {
+              const on = statusFilter === st;
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  aria-pressed={on}
+                  className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors ${
+                    on
+                      ? 'bg-primary text-primary-foreground shadow-[0_8px_18px_-10px_rgba(90,65,63,0.7)]'
+                      : 'bg-white text-foreground shadow-[0_0_0_1px_var(--pearl-edge)] hover:bg-[#FBF8F6]'
+                  }`}
+                >
+                  {st === 'all' ? 'All' : st}
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${on ? 'bg-white/20' : 'bg-[#F4EFEC] text-muted-foreground'}`}>
+                    {st === 'all' ? rows.length : countFor(st)}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
 
       {!filtered.length ? (
-        <EmptyState title={rows.length ? 'Nothing matches this filter' : emptyTitle} description={rows.length ? undefined : emptyDescription} />
+        <EmptyState
+          className="app-card rounded-3xl border-0 py-14"
+          icon={icon}
+          title={rows.length ? 'Nothing matches this filter' : emptyTitle}
+          description={rows.length ? undefined : emptyDescription}
+        />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filtered.map(({ doc, status }) => (
-            <button
+            <DocumentCard
               key={doc.transaction_id}
-              type="button"
-              onClick={() => setOpenId(doc.transaction_id)}
-              className="flex w-full items-center justify-between gap-3 border-b border-border px-4 py-3.5 text-left last:border-0 hover:bg-muted/50"
-            >
-              <div className="flex min-w-0 flex-col gap-1">
-                <p className="truncate text-sm font-medium text-foreground">{doc.document_no ?? `#${doc.transaction_id}`}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {doc.party_name ?? '—'}
-                  {kind === 'orders' && ` · ${locationLabel(doc.repair_location_type)}`}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {formatDate(doc.document_date)} · {doc.pieces ?? 0} pc
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <div className="flex flex-col items-end gap-1">
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${toneClass(status.tone)}`}>{status.label}</span>
-                  {showAmount && <span className="text-sm font-semibold tabular-nums text-foreground">{formatINR(Number(doc.net_amount) || (Number(doc.receipt_amount) || 0) + (Number(doc.balance_amount) || 0))}</span>}
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </div>
-            </button>
+              onSelect={() => setOpenId(doc.transaction_id)}
+              docNo={doc.document_no ?? `#${doc.transaction_id}`}
+              status={<span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${toneClass(status.tone)}`}>{status.label}</span>}
+              customerName={doc.party_name ?? '—'}
+              date={doc.document_date}
+              meta={[
+                { icon: Package, text: `${doc.pieces ?? 0} pc` },
+                kind === 'orders' && { icon: MapPin, text: locationLabel(doc.repair_location_type) },
+              ]}
+              amountLabel="Invoice value"
+              amount={showAmount ? (Number(doc.net_amount) || (Number(doc.receipt_amount) || 0) + (Number(doc.balance_amount) || 0)) : null}
+            />
           ))}
         </div>
       )}

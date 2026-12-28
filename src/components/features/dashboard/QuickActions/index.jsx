@@ -52,6 +52,7 @@ const QUICK_ACTIONS = [
   },
   {
     id:          'refund',
+    hidden:      true, // 2026-12-28: refund payout modes 404 in OrnaVerse — shown again with the Refunds tab
     label:       'Refund',
     description: 'Refund customer',
     icon:        CreditCard,
@@ -173,7 +174,7 @@ export default function QuickActionGrid() {
       </h2>
 
       <div className="grid grid-cols-3 gap-2.5">
-        {QUICK_ACTIONS.map((action) => (
+        {QUICK_ACTIONS.filter((action) => !action.hidden).map((action) => (
           <QuickActionButton
             key={action.id}
             action={action}

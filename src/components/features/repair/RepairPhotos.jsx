@@ -13,8 +13,8 @@ export default function RepairPhotos({ transactionId }) {
   });
 
   return (
-    <div className="rounded-xl border border-border px-4 py-3">
-      <p className="pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Photo of the piece</p>
+    <div className="app-card px-4 py-3">
+      <p className="pb-2 text-[13px] font-semibold text-foreground">Photo of the piece</p>
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : isError ? (
@@ -26,7 +26,7 @@ export default function RepairPhotos({ transactionId }) {
           {photos.map((p) => (
             <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer">
               {/* eslint-disable-next-line @next/next/no-img-element -- a private, session-only upload */}
-              <img src={p.url} alt="Piece for repair" className="h-32 w-32 rounded-lg border border-border object-cover" />
+              <img src={p.url} alt="Piece for repair" className="h-32 w-32 rounded-xl object-cover shadow-[0_0_0_1px_var(--pearl-edge)]" />
             </a>
           ))}
         </div>

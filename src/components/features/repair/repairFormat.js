@@ -14,12 +14,13 @@ export function formatDateTime(value) {
 
 export const weight = (v) => (v == null ? '—' : `${Number(v).toFixed(3)} g`);
 
+// Pearl soft tints (redesign 2026-12-28), same as the status chips elsewhere in POS.
 const TONE = {
-  neutral: 'bg-muted text-muted-foreground',
-  info: 'bg-primary/10 text-primary',
-  success: 'bg-status-in-stock/10 text-status-in-stock',
-  warning: 'bg-status-made-order/10 text-status-made-order',
-  danger: 'bg-destructive/10 text-destructive',
+  neutral: 'bg-[#F1ECEA] text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]',
+  info: 'bg-[#F6EEEC] text-primary shadow-[inset_0_0_0_1px_rgba(90,65,63,0.15)]',
+  success: 'bg-[#E2F3E8] text-[#145C37] shadow-[inset_0_0_0_1px_rgba(31,157,91,0.22)]',
+  warning: 'bg-[#F8EBD5] text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(192,138,62,0.25)]',
+  danger: 'bg-[#FAE6E3] text-[#86352E] shadow-[inset_0_0_0_1px_rgba(194,97,90,0.22)]',
 };
 
 export const toneClass = (tone) => TONE[tone] ?? TONE.neutral;
