@@ -1,7 +1,7 @@
 import { getSessionFromRequest } from '@/lib/ornaverse/session';
 import { getLossOfSaleQuestions } from '@/lib/mongo/lossOfSale';
 
-// The loss of sale questionnaire (one set for every store, edited in lucira-pos-admin). Hidden questions are
+// The loss of sale questionnaire: one common set for every store (lib/lossOfSale/questions.js). Hidden questions are
 // included so old records can still show their question; the form asks only the others.
 export async function GET(request) {
   const session = await getSessionFromRequest(request);
