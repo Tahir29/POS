@@ -29,7 +29,7 @@ import {
 function BackHeader() {
   return (
     <div className="flex items-center gap-2">
-      <Button asChild variant="ghost" size="icon" className="-ml-2 size-9" aria-label="Back to Loss of Sale">
+      <Button asChild variant="ghost" size="icon" className="size-9 rounded-full bg-white shadow-[inset_0_0_0_1px_var(--pearl-edge)]" aria-label="Back to Loss of Sale">
         <Link href="/loss-of-sale"><ArrowLeft size={18} aria-hidden="true" /></Link>
       </Button>
       <p className="text-sm text-muted-foreground">New loss of sale</p>
@@ -63,7 +63,7 @@ export default function NewLossOfSalePage() {
   if (!storeId) {
     return (
       <div className="p-4 md:p-6">
-        <div className="rounded-xl border border-border p-6 text-center">
+        <div className="app-card rounded-2xl p-6 text-center">
           <p className="text-sm text-muted-foreground">No store selected. Please switch to a store to record a loss of sale.</p>
         </div>
       </div>
@@ -138,8 +138,8 @@ export default function NewLossOfSalePage() {
         isSubmitting={createRecord.isPending}
         onSubmit={handleSubmit}
         notice={fromVisit && (
-          <div className="flex items-start gap-3 rounded-xl border border-status-made-order/30 bg-status-made-order/10 p-4 text-sm">
-            <TriangleAlert size={18} className="mt-0.5 shrink-0 text-status-made-order" aria-hidden="true" />
+          <div className="flex items-start gap-3 rounded-2xl bg-[#FCF6EC] p-4 text-sm shadow-[inset_0_0_0_1px_#EEDCBC]">
+            <TriangleAlert size={18} className="mt-0.5 shrink-0 text-[#B8894A]" aria-hidden="true" />
             <p className="text-foreground">
               {customer.name}&rsquo;s visit ended without a sale. Fill in this form to continue — it cannot be skipped.
             </p>
@@ -148,11 +148,11 @@ export default function NewLossOfSalePage() {
         header={(
           <div className="mb-3 flex items-center gap-2">
             {fromVisit ? (
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-status-error/10 text-status-error" aria-hidden="true">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FAE6E3] text-[#86352E]" aria-hidden="true">
                 <HandCoins size={18} />
               </span>
             ) : (
-              <Button asChild variant="ghost" size="icon" className="-ml-2 size-9 shrink-0" aria-label="Back to Loss of Sale">
+              <Button asChild variant="ghost" size="icon" className="size-9 shrink-0 rounded-full bg-white shadow-[inset_0_0_0_1px_var(--pearl-edge)]" aria-label="Back to Loss of Sale">
                 <Link href="/loss-of-sale"><ArrowLeft size={18} aria-hidden="true" /></Link>
               </Button>
             )}

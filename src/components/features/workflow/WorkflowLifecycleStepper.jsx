@@ -52,7 +52,7 @@ export default function WorkflowLifecycleStepper({ order }) {
     <>
     {(isStopped || isComplete) && (
       <p className={cn('mb-3 rounded-xl px-3 py-2 text-xs font-medium',
-        isStopped ? 'bg-status-error/10 text-status-error' : 'bg-status-in-stock/10 text-status-in-stock')}>
+        isStopped ? 'bg-[#FDF3F1] text-[#86352E] shadow-[inset_0_0_0_1px_#F0CFCB]' : 'bg-[#EEF8F1] text-[#145C37] shadow-[inset_0_0_0_1px_#CBE8D5]')}>
         {isStopped
           ? `Cancelled${order.cancelled_at ? ` on ${formatDateTime(order.cancelled_at)}` : ''}${current > 0 ? '' : ' — the stage it stopped at is not recorded by the workflow panel.'}`
           : 'Completed — every stage is done.'}
@@ -102,7 +102,7 @@ export default function WorkflowLifecycleStepper({ order }) {
                 <span className="min-w-0">
                   <span className={cn('block text-sm', isCurrent ? 'font-semibold text-foreground' : isPast ? 'font-medium text-foreground' : 'text-muted-foreground')}>
                     {stage.label}
-                    {isCurrent && <span className="ml-2 app-chip-gold align-middle">{isStopped ? 'Stopped' : 'Current'}</span>}
+                    {isCurrent && <span className="ml-2 inline-flex rounded-full bg-[#F6EEEC] px-2 py-0.5 align-middle text-[10px] font-semibold text-primary">{isStopped ? 'Stopped' : 'Current'}</span>}
                   </span>
                   <span className="block text-xs text-muted-foreground">{stage.description}</span>
                   {isCurrent && !isStopped && order.sub_stage && (

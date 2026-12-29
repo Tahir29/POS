@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { ChevronLeft, ChevronRight, RefreshCw, Search, X } from 'lucide-react';
+import { CalendarCheck, ChevronLeft, ChevronRight, Inbox, RefreshCw, Search, Sparkles, Trophy, UserCheck, X } from 'lucide-react';
+import PillTabs from '@/components/shared/PillTabs';
+import PearlStat from '@/components/shared/PearlStat';
 
 import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 import { selectActiveStoreName } from '@/store/slices/storeSlice';
@@ -13,7 +15,6 @@ import ZohoBirthdaysPanel from '@/components/features/deals/ZohoBirthdaysPanel';
 import ZohoDealsPanel from '@/components/features/deals/ZohoDealsPanel';
 import DataTable from '@/components/shared/DataTable';
 import PhoneLink from '@/components/shared/PhoneLink';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -43,30 +44,21 @@ function presetRange(preset) {
 }
 
 const STAGE_TONES = [
-  [/won|converted/, 'bg-status-in-stock/10 text-status-in-stock border-status-in-stock/20'],
-  [/lost|junk|not interested/, 'bg-destructive/10 text-destructive border-destructive/20'],
-  [/negotiation|proposal|decision|appointment/, 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'],
-  [/qualif|contact|lead|new/, 'bg-primary/10 text-primary border-primary/20'],
+  [/won|converted/, 'bg-[#E2F3E8] text-[#145C37] border-transparent'],
+  [/lost|junk|not interested/, 'bg-[#FAE6E3] text-[#86352E] border-transparent'],
+  [/negotiation|proposal|decision|appointment/, 'bg-[#F8EBD5] text-[#6F4A1B] border-transparent'],
+  [/qualif|contact|lead|new/, 'bg-[#F6EEEC] text-primary border-transparent'],
 ];
 
 function StageBadge({ stage }) {
   if (!stage) return <span className="text-muted-foreground">—</span>;
-  const tone = STAGE_TONES.find(([re]) => re.test(stage.toLowerCase()))?.[1] ?? 'bg-muted text-muted-foreground border-border';
+  const tone = STAGE_TONES.find(([re]) => re.test(stage.toLowerCase()))?.[1] ?? 'bg-[#F3EFED] text-[#6B5B58] border-transparent';
   return <span className={cn('inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium', tone)}>{stage}</span>;
 }
 
-function Stat({ label, value, hint, className }) {
-  return (
-    <div className={cn('flex flex-col gap-0.5 app-card p-3 sm:p-4', className)}>
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-xl font-semibold tabular-nums text-foreground">{value}</span>
-      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-    </div>
-  );
-}
-
-// The active tab is filled with the brand colour so it stands out against the grey strip (same look as PillTabs).
-const TAB_TRIGGER = 'px-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:shadow-sm data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:text-foreground';
+// Redesign 2026-12-29 (Pearl): segmented tabs, number tiles with cocoa coins, rounded white
+// toolbar fields and pearl buttons — same as Voice of Lucira / Loss of Sale.
+const PEARL_BTN = 'gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)]';
 
 const stageIs = (deal, re) => re.test(String(deal.stage ?? '').toLowerCase());
 
@@ -141,21 +133,28 @@ export default function DealsPage() {
 
   const rateLimited = /rate limit|cooling down|too many/i.test(error?.message ?? '');
 
+  const sectionTabs = [
+    { key: 'leads', label: 'Leads' },
+    { key: 'deals', label: 'Deals' },
+    { key: 'meetings', label: 'Meetings' },
+    { key: 'birthdays', label: <><span className="sm:hidden">Occasions</span><span className="hidden sm:inline">Birthdays &amp; Anniversaries</span></> },
+  ];
+
   const toolbar = (
     <>
       <div className="relative w-full md:w-72">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search Zoho by name or mobile"
           aria-label="Search Zoho leads"
-          className="h-10 pl-8 md:h-9"
+          className="h-10 rounded-xl bg-white pl-9"
         />
       </div>
       <Select value={datePreset} onValueChange={choosePreset}>
-        <SelectTrigger className="h-10 w-full md:h-9 md:w-40" aria-label="Created">
+        <SelectTrigger className="h-10 w-full rounded-xl bg-white data-[size=default]:h-10 md:w-40" aria-label="Created">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -170,18 +169,18 @@ export default function DealsPage() {
       </Select>
       {datePreset === 'custom' && (
         <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
-          <Input type="date" value={fromDate} max={toDate || todayDateString()} onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className="h-10 md:h-9 md:w-36" aria-label="From date" />
-          <Input type="date" value={toDate} min={fromDate || undefined} max={todayDateString()} onChange={(e) => { setToDate(e.target.value); setPage(1); }} className="h-10 md:h-9 md:w-36" aria-label="To date" />
+          <Input type="date" value={fromDate} max={toDate || todayDateString()} onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className="h-10 rounded-xl bg-white md:w-36" aria-label="From date" />
+          <Input type="date" value={toDate} min={fromDate || undefined} max={todayDateString()} onChange={(e) => { setToDate(e.target.value); setPage(1); }} className="h-10 rounded-xl bg-white md:w-36" aria-label="To date" />
         </div>
       )}
       {(fromDate || toDate) && (
-        <Button type="button" variant="ghost" size="sm" className="gap-1 self-start md:self-auto" onClick={() => choosePreset(ALL)}>
+        <Button type="button" variant="ghost" size="sm" className="h-9 gap-1 self-start rounded-full hover:bg-[#F6EEEC] hover:text-primary md:self-auto" onClick={() => choosePreset(ALL)}>
           <X size={14} aria-hidden="true" /> Clear dates
         </Button>
       )}
       {isSuperAdmin && (
         <Select value={owner} onValueChange={(v) => { setOwner(v); setPage(1); }}>
-          <SelectTrigger className="h-10 w-full md:h-9 md:w-52" aria-label="Owner">
+          <SelectTrigger className="h-10 w-full rounded-xl bg-white data-[size=default]:h-10 md:w-52" aria-label="Owner">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="max-h-72">
@@ -197,32 +196,25 @@ export default function DealsPage() {
   return (
     <div className="flex flex-col gap-4 p-4 pb-8 md:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">
+        <div className="min-w-0">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">CRM Deals</h1>
+        <p className="mt-0.5 text-sm text-muted-foreground">
           {isSuperAdmin
             ? 'Zoho CRM leads, deals, meetings and occasions for every store · read-only'
             : <>Zoho CRM records for <strong className="font-medium text-foreground">{activeStoreName || scope?.storeName || 'your store'}</strong> · read-only</>}
         </p>
+        </div>
         {section === 'leads' && (
-          <Button type="button" variant="outline" className="h-10 gap-1.5 self-start sm:self-auto" onClick={() => refetch()} disabled={isFetching}>
+          <Button type="button" variant="outline" className={`${PEARL_BTN} h-11 self-start sm:self-auto`} onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw size={14} className={cn(isFetching && 'animate-spin')} aria-hidden="true" /> Refresh
           </Button>
         )}
       </div>
 
-      <Tabs value={section} onValueChange={setSection}>
-        <TabsList className="grid h-11 w-full grid-cols-4 gap-1 sm:inline-grid sm:w-auto">
-          <TabsTrigger value="leads" className={TAB_TRIGGER}>Leads</TabsTrigger>
-          <TabsTrigger value="deals" className={TAB_TRIGGER}>Deals</TabsTrigger>
-          <TabsTrigger value="meetings" className={TAB_TRIGGER}>Meetings</TabsTrigger>
-          <TabsTrigger value="birthdays" className={TAB_TRIGGER}>
-            <span className="sm:hidden">Occasions</span>
-            <span className="hidden sm:inline">Birthdays & Anniversaries</span>
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <PillTabs tabs={sectionTabs} value={section} onChange={setSection} scrollable className="sm:w-fit" />
 
       {scope && !scope.mapped && (
-        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+        <p className="rounded-xl bg-[#FCF6EC] px-3 py-2.5 text-sm text-[#6F4A1B] shadow-[inset_0_0_0_1px_#EEDCBC]">
           {scope.storeName ?? 'This store'} is not linked to a Zoho CRM owner yet, so there is nothing to show. Ask the admin team to link it.
         </p>
       )}
@@ -234,15 +226,15 @@ export default function DealsPage() {
       {section === 'leads' && (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <Stat label="Leads loaded" value={isLoading ? '…' : stats.total} hint={moreRecords ? 'More on the next page' : null} />
-            <Stat label="New" value={isLoading ? '…' : stats.fresh} />
-            <Stat label="In follow-up" value={isLoading ? '…' : stats.working} />
-            <Stat label="With appointment" value={isLoading ? '…' : stats.appointments} />
-            <Stat label="Converted" value={isLoading ? '…' : stats.closed} className="col-span-2 sm:col-span-1" />
+            <PearlStat compact icon={Inbox} label="Leads loaded" value={isLoading ? '…' : stats.total} hint={moreRecords ? 'More on the next page' : 'All leads on this page'} />
+            <PearlStat compact icon={Sparkles} label="New" value={isLoading ? '…' : stats.fresh} hint="Not worked on yet" />
+            <PearlStat compact icon={UserCheck} label="In follow-up" value={isLoading ? '…' : stats.working} tone="amber" hint="Being worked on" />
+            <PearlStat compact icon={CalendarCheck} label="With appointment" value={isLoading ? '…' : stats.appointments} tone="blue" hint="Store visit booked" />
+            <PearlStat compact icon={Trophy} label="Converted" value={isLoading ? '…' : stats.closed} tone="green" hint="Won or converted" className="col-span-2 sm:col-span-1" />
           </div>
 
           {isError && rateLimited && (
-            <p className="text-xs text-muted-foreground">Zoho is rate-limiting requests — wait about a minute, then press Refresh.</p>
+            <p className="rounded-xl bg-[#F8EBD5] px-3 py-2 text-xs font-medium text-[#6F4A1B]">Zoho is rate-limiting requests — wait about a minute, then press Refresh.</p>
           )}
 
           <DataTable
@@ -259,11 +251,11 @@ export default function DealsPage() {
 
           {(page > 1 || moreRecords) && (
             <div className="flex items-center justify-center gap-2 text-sm">
-              <Button type="button" variant="outline" size="sm" className="gap-1" disabled={page <= 1 || isFetching} onClick={() => setPage((p) => p - 1)}>
+              <Button type="button" variant="outline" size="sm" className="h-9 gap-1 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white" disabled={page <= 1 || isFetching} onClick={() => setPage((p) => p - 1)}>
                 <ChevronLeft size={14} aria-hidden="true" /> Previous {PER_PAGE}
               </Button>
-              <span className="px-2 text-muted-foreground">Zoho page {page}</span>
-              <Button type="button" variant="outline" size="sm" className="gap-1" disabled={!moreRecords || isFetching} onClick={() => setPage((p) => p + 1)}>
+              <span className="rounded-full bg-[#F6EEEC] px-3 py-1 text-xs font-semibold text-primary">Zoho page {page}</span>
+              <Button type="button" variant="outline" size="sm" className="h-9 gap-1 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white" disabled={!moreRecords || isFetching} onClick={() => setPage((p) => p + 1)}>
                 Next {PER_PAGE} <ChevronRight size={14} aria-hidden="true" />
               </Button>
             </div>

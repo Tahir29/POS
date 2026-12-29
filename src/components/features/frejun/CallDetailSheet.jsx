@@ -13,11 +13,13 @@ import { cn } from '@/lib/utils';
 
 export { callStatusTone, formatCallDuration, resolveAgentInfo };
 
+// Redesign 2026-12-29 (Pearl): soft tints for call status, cocoa chip for direction, and the
+// sheet as a summary card + white section cards.
 const TONE = {
-  done: 'bg-status-in-stock/10 text-status-in-stock ring-1 ring-status-in-stock/20',
-  active: 'bg-status-made-order/10 text-status-made-order ring-1 ring-status-made-order/20',
-  error: 'bg-status-error/10 text-status-error ring-1 ring-status-error/20',
-  neutral: 'bg-muted text-muted-foreground ring-1 ring-border',
+  done: 'bg-[#E2F3E8] text-[#145C37]',
+  active: 'bg-[#F8EBD5] text-[#6F4A1B]',
+  error: 'bg-[#FAE6E3] text-[#86352E]',
+  neutral: 'bg-[#F3EFED] text-[#6B5B58]',
 };
 
 export function CallStatusBadge({ status, size = 'sm' }) {
@@ -25,7 +27,7 @@ export function CallStatusBadge({ status, size = 'sm' }) {
   return (
     <Badge
       className={cn(
-        'h-auto rounded-full font-medium capitalize',
+        'h-auto rounded-full border-0 font-semibold capitalize',
         size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-3 py-1 text-xs',
         TONE[callStatusTone(status)],
       )}
@@ -39,7 +41,7 @@ export function CallTypeBadge({ type }) {
   const isIncoming = isIncomingCall(type);
   const Icon = isIncoming ? PhoneIncoming : PhoneOutgoing;
   return (
-    <Badge variant="outline" className="h-auto gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium capitalize">
+    <Badge variant="outline" className="h-auto gap-1 rounded-full border-0 bg-[#F6EEEC] px-2 py-0.5 text-[11px] font-semibold capitalize text-primary">
       <Icon aria-hidden="true" />
       {isIncoming ? 'Incoming' : 'Outgoing'}
     </Badge>
@@ -51,7 +53,7 @@ export function CallTagBadge({ tags }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
       {tags.map((t) => (
-        <Badge key={t.id || t.name} variant="secondary" className="h-auto max-w-full whitespace-normal break-words rounded-full px-2 py-0.5 text-[11px] font-medium">
+        <Badge key={t.id || t.name} variant="secondary" className="h-auto max-w-full whitespace-normal break-words rounded-full bg-[#E8EEF8] px-2 py-0.5 text-[11px] font-semibold text-[#2F4A7A]">
           {t.name?.trim()}
         </Badge>
       ))}
@@ -69,10 +71,25 @@ function Row({ label, value }) {
   );
 }
 
+function Fact({ label, value }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl bg-white/80 px-2.5 py-2 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.25)]">
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="text-xs font-semibold text-foreground wrap-break-word">{value || '—'}</span>
+    </div>
+  );
+}
+
+function initialsOf(name) {
+  const parts = (name ?? '').split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+  if (!parts.length) return '?';
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
+
 function Section({ title, children }) {
   return (
-    <section className="flex flex-col gap-2 border-t border-border pt-3">
-      <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</span>
+    <section className="app-card flex flex-col gap-2.5 rounded-2xl p-4">
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{title}</span>
       {children}
     </section>
   );
@@ -86,17 +103,25 @@ export default function CallDetailSheet({ call, isOpen, onClose }) {
     <BottomSheet isOpen={isOpen} onClose={onClose} title="Call" maxWidth="max-w-lg">
       {call && (
         <div className="flex flex-col gap-3 text-sm">
-          <div className="flex flex-wrap items-center gap-2">
-            <CallStatusBadge status={call.status} size="md" />
-            <CallTypeBadge type={call.call_type} />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <Row label="Customer" value={name || 'Unknown lead'} />
-            <Row label="Mobile" value={call.candidate_number ? <PhoneLink phone={call.candidate_number} /> : null} />
-            <Row label="Started" value={formatDateTime(call.call_start_time)} />
-            <Row label="Ended" value={formatDateTime(call.call_end_time)} />
-            <Row label="Talk time" value={formatCallDuration(call.call_duration)} />
+          <div className="rates-card flex flex-col gap-3 rounded-2xl p-4">
+            <div className="flex items-start gap-3">
+              <span className="brand-coin flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
+                {initialsOf(name || 'Unknown lead')}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base font-semibold text-foreground">{name || 'Unknown lead'}</p>
+                {call.candidate_number && <PhoneLink phone={call.candidate_number} className="text-sm text-muted-foreground" />}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <CallStatusBadge status={call.status} size="md" />
+              <CallTypeBadge type={call.call_type} />
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <Fact label="Started" value={formatDateTime(call.call_start_time)} />
+              <Fact label="Ended" value={formatDateTime(call.call_end_time)} />
+              <Fact label="Talk time" value={formatCallDuration(call.call_duration)} />
+            </div>
           </div>
 
           {call.recording_url && (
@@ -140,7 +165,7 @@ export default function CallDetailSheet({ call, isOpen, onClose }) {
             <Section title="AI insights & transcript">
               {call.ai_insights && <p className="leading-relaxed text-foreground/80">{call.ai_insights}</p>}
               {call.call_transcript && (
-                <div className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground">
+                <div className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-xl bg-[#FBF8F6] p-3 text-xs text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                   {call.call_transcript}
                 </div>
               )}
@@ -153,7 +178,7 @@ export default function CallDetailSheet({ call, isOpen, onClose }) {
           </Section>
 
           {call.link && (
-            <Button asChild variant="outline" className="h-11 w-full gap-2">
+            <Button asChild variant="outline" className="h-11 w-full gap-2 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white">
               <a href={call.link} target="_blank" rel="noopener noreferrer">
                 <ExternalLink size={14} aria-hidden="true" />
                 Open in FreJun

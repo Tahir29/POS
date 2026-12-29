@@ -114,7 +114,7 @@ export default function ZohoMeetingsPanel() {
   const toolbar = (
     <>
       <Select value={range} onValueChange={chooseRange}>
-        <SelectTrigger className="h-10 w-full md:h-9 md:w-44" aria-label="Meeting dates"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-10 w-full rounded-xl bg-white data-[size=default]:h-10 md:w-44" aria-label="Meeting dates"><SelectValue /></SelectTrigger>
         <SelectContent>
           {Object.entries(RANGES).map(([key, [label]]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
           <SelectItem value="custom">Custom range</SelectItem>
@@ -124,17 +124,17 @@ export default function ZohoMeetingsPanel() {
         <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
           <label className="flex flex-col gap-0.5 text-xs text-muted-foreground md:flex-row md:items-center md:gap-1.5">
             From
-            <Input type="date" value={fromDate} max={toDate || undefined} onChange={(e) => reset(setFromDate)(e.target.value)} className="h-10 md:h-9 md:w-36" />
+            <Input type="date" value={fromDate} max={toDate || undefined} onChange={(e) => reset(setFromDate)(e.target.value)} className="h-10 rounded-xl bg-white md:w-36" />
           </label>
           <label className="flex flex-col gap-0.5 text-xs text-muted-foreground md:flex-row md:items-center md:gap-1.5">
             To
-            <Input type="date" value={toDate} min={fromDate || undefined} onChange={(e) => reset(setToDate)(e.target.value)} className="h-10 md:h-9 md:w-36" />
+            <Input type="date" value={toDate} min={fromDate || undefined} onChange={(e) => reset(setToDate)(e.target.value)} className="h-10 rounded-xl bg-white md:w-36" />
           </label>
         </div>
       )}
       {isSuperAdmin && (
         <Select value={owner} onValueChange={reset(setOwner)}>
-          <SelectTrigger className="h-10 w-full md:h-9 md:w-52" aria-label="Owner"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-10 w-full rounded-xl bg-white data-[size=default]:h-10 md:w-52" aria-label="Owner"><SelectValue /></SelectTrigger>
           <SelectContent className="max-h-72">
             <SelectItem value={ALL}>All owners (store / team)</SelectItem>
             {owner !== ALL && !owners.includes(owner) && <SelectItem value={owner}>{owner}</SelectItem>}
@@ -147,10 +147,10 @@ export default function ZohoMeetingsPanel() {
 
   const actions = (
     <>
-      <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => query.refetch()} disabled={query.isFetching}>
+      <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white" onClick={() => query.refetch()} disabled={query.isFetching}>
         <RefreshCw size={14} className={query.isFetching ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
       </Button>
-      <Button type="button" size="sm" className="gap-1.5" onClick={print} disabled={!view.rows.length}>
+      <Button type="button" size="sm" className="h-9 gap-1.5 rounded-xl font-semibold shadow-[0_8px_20px_-12px_rgba(90,65,63,0.8)]" onClick={print} disabled={!view.rows.length}>
         <Printer size={14} aria-hidden="true" /> Print
       </Button>
     </>
@@ -171,11 +171,11 @@ export default function ZohoMeetingsPanel() {
       />
       {(page > 1 || moreRecords) && (
         <div className="flex items-center justify-center gap-2 text-sm">
-          <Button type="button" variant="outline" size="sm" className="gap-1" disabled={page <= 1 || query.isFetching} onClick={() => setPage((p) => p - 1)}>
+          <Button type="button" variant="outline" size="sm" className="h-9 gap-1 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white" disabled={page <= 1 || query.isFetching} onClick={() => setPage((p) => p - 1)}>
             <ChevronLeft size={14} aria-hidden="true" /> Previous
           </Button>
-          <span className="px-2 text-muted-foreground">Zoho page {page}</span>
-          <Button type="button" variant="outline" size="sm" className="gap-1" disabled={!moreRecords || query.isFetching} onClick={() => setPage((p) => p + 1)}>
+          <span className="rounded-full bg-[#F6EEEC] px-3 py-1 text-xs font-semibold text-primary">Zoho page {page}</span>
+          <Button type="button" variant="outline" size="sm" className="h-9 gap-1 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white" disabled={!moreRecords || query.isFetching} onClick={() => setPage((p) => p + 1)}>
             Next <ChevronRight size={14} aria-hidden="true" />
           </Button>
         </div>

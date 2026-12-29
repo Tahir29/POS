@@ -74,7 +74,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
 
         {/* Customer names attended callout */}
         {consultant.attended_customers && consultant.attended_customers !== '—' && (
-          <div className="flex items-start gap-2 rounded-lg border border-border/60 bg-muted/40 p-2.5 text-xs">
+          <div className="flex items-start gap-2 rounded-xl bg-[#FBF8F6] p-2.5 text-xs shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
             <Users size={14} className="shrink-0 text-primary mt-0.5" />
             <div className="min-w-0">
               <span className="font-semibold text-foreground mr-1">Customers Attended:</span>
@@ -128,7 +128,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
                 {categories.map((cat) => {
                   const pct = Math.min(100, Math.round(((cat.total_value || 0) / totalSales) * 100));
                   return (
-                    <div key={cat.category} className="flex flex-col gap-1.5 p-3.5 hover:bg-muted/30 transition-colors">
+                    <div key={cat.category} className="flex flex-col gap-1.5 p-3.5 hover:bg-[#FBF8F6] transition-colors">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-bold">
@@ -145,7 +145,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
                       </div>
                       {/* Visual contribution bar */}
                       <div className="flex items-center gap-2">
-                        <div className="h-1.5 flex-1 rounded-full bg-muted overflow-hidden">
+                        <div className="h-1.5 flex-1 rounded-full bg-[#F3EFED] overflow-hidden">
                           <div
                             className="h-full rounded-full bg-primary transition-all duration-300"
                             style={{ width: `${pct}%` }}
@@ -218,7 +218,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
                       {c.categories.map((cat) => (
                         <span
                           key={cat}
-                          className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                          className="rounded-full bg-[#F3EFED] px-2 py-0.5 text-[11px] font-medium text-[#6B5B58]"
                         >
                           {cat}
                         </span>

@@ -84,8 +84,11 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, reportInvalidFields)} className="flex flex-col gap-4">
-
+    // Redesign 2026-12-29 (Pearl): the same fields in the same order, grouped into soft sections. UI only.
+    <form onSubmit={handleSubmit(onSubmit, reportInvalidFields)} className="flex flex-col gap-3">
+      <section className="flex flex-col gap-4 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Contact</h3>
+        <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="party_name">
           Full name <span className="text-destructive">*</span>
@@ -93,7 +96,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         <Input
           id="party_name"
           {...register('party_name')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           placeholder="Customer full name"
         />
         {errors.party_name && (
@@ -141,7 +144,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
           id="email"
           type="email"
           {...register('email')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           placeholder="customer@email.com"
         />
         {errors.email && (
@@ -149,6 +152,12 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         )}
       </div>
 
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Tax & ID documents</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="pan_no">
           PAN <span className="text-muted-foreground text-xs">(optional)</span>
@@ -156,7 +165,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         <Input
           id="pan_no"
           {...register('pan_no')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           placeholder="ABCDE1234F"
           style={{ textTransform: 'uppercase' }}
         />
@@ -172,7 +181,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         <Input
           id="tax_no"
           {...register('tax_no')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           placeholder="15-character GSTIN"
           style={{ textTransform: 'uppercase' }}
         />
@@ -188,7 +197,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         <Input
           id="passport_number"
           {...register('passport_number')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           style={{ textTransform: 'uppercase' }}
         />
         {errors.passport_number && (
@@ -205,7 +214,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
           type="text"
           inputMode="numeric"
           {...register('aadhaar_number')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           placeholder="12-digit Aadhaar number"
           maxLength={12}
         />
@@ -221,7 +230,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         <Input
           id="dl_number"
           {...register('dl_number')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           style={{ textTransform: 'uppercase' }}
         />
         {errors.dl_number && (
@@ -229,6 +238,12 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         )}
       </div>
 
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Personal</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="birth_date">
           Date of birth <span className="text-muted-foreground text-xs">(optional)</span>
@@ -238,7 +253,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
           type="date"
           max={todayDateString()}
           {...register('birth_date')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
         />
         {errors.birth_date && (
           <p className="text-sm text-destructive">{errors.birth_date.message}</p>
@@ -254,7 +269,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
           type="date"
           max={todayDateString()}
           {...register('anniversary')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
         />
         {errors.anniversary && (
           <p className="text-sm text-destructive">{errors.anniversary.message}</p>
@@ -273,7 +288,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
               value={field.value != null ? String(field.value) : ''}
               onValueChange={(value) => field.onChange(Number(value))}
             >
-              <SelectTrigger className="h-11 w-full">
+              <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11">
                 <SelectValue placeholder="Select gender" />
               </SelectTrigger>
               <SelectContent>
@@ -300,7 +315,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
               value={field.value != null ? String(field.value) : ''}
               onValueChange={(value) => field.onChange(Number(value))}
             >
-              <SelectTrigger className="h-11 w-full">
+              <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11">
                 <SelectValue placeholder="Select marital status" />
               </SelectTrigger>
               <SelectContent>
@@ -327,7 +342,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
               value={field.value != null ? String(field.value) : ''}
               onValueChange={(value) => field.onChange(Number(value))}
             >
-              <SelectTrigger className="h-11 w-full">
+              <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11">
                 <SelectValue placeholder="Select religion" />
               </SelectTrigger>
               <SelectContent>
@@ -342,18 +357,24 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Address</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label>
           Address <span className="text-muted-foreground text-xs">(optional)</span>
         </Label>
         <Input
           {...register('address')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           placeholder="Address line 1"
         />
         <Input
           {...register('address_1')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           placeholder="Address line 2 (optional)"
         />
       </div>
@@ -410,7 +431,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
           type="text"
           inputMode="numeric"
           {...register('pin_code')}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
           placeholder="6-digit PIN"
           maxLength={6}
         />
@@ -436,8 +457,14 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
         />
       </div>
 
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Credit</h3>
+        <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label className="flex items-center gap-2 cursor-pointer select-none">
+        <label className="flex min-h-11 cursor-pointer select-none items-center gap-2.5 rounded-xl bg-[#FBF8F6] px-3 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
           <Controller
             name="allow_credit"
             control={control}
@@ -445,7 +472,7 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
               <Checkbox checked={field.value} onCheckedChange={field.onChange} />
             )}
           />
-          <span className="text-sm text-foreground">Allow credit</span>
+          <span className="text-sm font-medium text-foreground">Allow credit</span>
         </label>
         {allowCredit && (
           <Input
@@ -454,12 +481,15 @@ export default function NewCustomerForm({ defaultMobile = '', defaultName = '', 
             inputMode="numeric"
             placeholder="Credit limit"
             {...register('credit_limit')}
-            className="h-11"
+            className="h-11 rounded-xl bg-white"
           />
         )}
       </div>
 
-      <Button type="submit" disabled={createCustomer.isPending} className="h-11 mt-1">
+        </div>
+      </section>
+
+      <Button type="submit" disabled={createCustomer.isPending} className="mt-1 h-12 rounded-xl text-[15px] font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]">
         {createCustomer.isPending ? 'Checking & creating…' : 'Create Customer'}
       </Button>
     </form>

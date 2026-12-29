@@ -112,7 +112,7 @@ export default function KPICard({ label, value, trend, sparkline, icon: Icon, is
         <span
           className={cn(
             'flex size-11 shrink-0 items-center justify-center rounded-full',
-            accent ? 'rates-coin !size-11' : 'bg-secondary text-primary'
+            accent ? 'brand-coin !size-11' : 'bg-secondary text-primary'
           )}
           aria-hidden="true"
         >

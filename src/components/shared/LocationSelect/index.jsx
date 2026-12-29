@@ -27,7 +27,7 @@ export default function LocationSelect({
           onValueChange={(value) => { if (value !== '') field.onChange(Number(value)); }}
           disabled={disabled || isLoading}
         >
-          <SelectTrigger className="h-11 w-full">
+          <SelectTrigger className="h-11 w-full rounded-xl bg-white">
             <SelectValue
               placeholder={isLoading ? 'Loading…' : (disabled ? disabledPlaceholder : placeholder)}
             />

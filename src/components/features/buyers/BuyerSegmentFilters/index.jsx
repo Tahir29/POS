@@ -7,10 +7,10 @@ import { RECENCY_OPTIONS, FREQUENCY_OPTIONS, SORT_OPTIONS } from '@/lib/buyers/b
 
 function FilterSelect({ label, value, onChange, options, className = '' }) {
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+    <div className={`flex flex-col gap-2 ${className}`}>
+      <span className="text-sm font-semibold text-foreground">{label}</span>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-10 w-full" aria-label={label}>
+        <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11" aria-label={label}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -29,20 +29,20 @@ const RANGES = {
 };
 
 const STAGE_TONES = [
-  [/won/, 'bg-status-in-stock/10 text-status-in-stock border-status-in-stock/20'],
-  [/lost/, 'bg-destructive/10 text-destructive border-destructive/20'],
-  [/negotiation|proposal|checkout|payment|cart/, 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'],
-  [/prospect/, 'bg-primary/10 text-primary border-primary/20'],
+  [/won/, 'bg-[#E2F3E8] text-[#145C37] border-transparent'],
+  [/lost/, 'bg-[#FAE6E3] text-[#86352E] border-transparent'],
+  [/negotiation|proposal|checkout|payment|cart/, 'bg-[#F8EBD5] text-[#6F4A1B] border-transparent'],
+  [/prospect/, 'bg-[#F6EEEC] text-primary border-transparent'],
 ];
 const WORK_TONES = {
-  open: 'bg-primary/10 text-primary border-primary/20',
-  wip: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
-  closed: 'bg-muted text-muted-foreground border-border',
+  open: 'bg-[#F6EEEC] text-primary border-transparent',
+  wip: 'bg-[#F8EBD5] text-[#6F4A1B] border-transparent',
+  closed: 'bg-[#F3EFED] text-[#6B5B58] border-transparent',
 };
 
 function Badge({ text, tone }) {
   if (!text) return <span className="text-muted-foreground">—</span>;
-  return <span className={cn('inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium', tone ?? 'bg-muted text-muted-foreground border-border')}>{text}</span>;
+  return <span className={cn('inline-flex whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium', tone ?? 'bg-[#F3EFED] text-[#6B5B58] border-transparent')}>{text}</span>;
 }
 const stageTone = (s) => STAGE_TONES.find(([re]) => re.test(String(s).toLowerCase()))?.[1];
 
@@ -116,7 +116,7 @@ export default function ZohoDealsPanel() {
   const toolbar = (
     <>
       <Select value={range} onValueChange={chooseRange}>
-        <SelectTrigger className="h-10 w-full md:h-9 md:w-44" aria-label="Deal created"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-10 w-full rounded-xl bg-white data-[size=default]:h-10 md:w-44" aria-label="Deal created"><SelectValue /></SelectTrigger>
         <SelectContent>
           {Object.entries(RANGES).map(([key, [label]]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
           <SelectItem value="custom">Custom range</SelectItem>
@@ -124,8 +124,8 @@ export default function ZohoDealsPanel() {
       </Select>
       {range === 'custom' && (
         <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
-          <Input type="date" value={fromDate} max={toDate || istDate(0)} onChange={(e) => setFromDate(e.target.value)} className="h-10 md:h-9 md:w-36" aria-label="From date" />
-          <Input type="date" value={toDate} min={fromDate || undefined} max={istDate(0)} onChange={(e) => setToDate(e.target.value)} className="h-10 md:h-9 md:w-36" aria-label="To date" />
+          <Input type="date" value={fromDate} max={toDate || istDate(0)} onChange={(e) => setFromDate(e.target.value)} className="h-10 rounded-xl bg-white md:w-36" aria-label="From date" />
+          <Input type="date" value={toDate} min={fromDate || undefined} max={istDate(0)} onChange={(e) => setToDate(e.target.value)} className="h-10 rounded-xl bg-white md:w-36" aria-label="To date" />
         </div>
       )}
     </>
@@ -133,10 +133,10 @@ export default function ZohoDealsPanel() {
 
   const actions = (
     <>
-      <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => query.refetch()} disabled={query.isFetching}>
+      <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white" onClick={() => query.refetch()} disabled={query.isFetching}>
         <RefreshCw size={14} className={query.isFetching ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
       </Button>
-      <Button type="button" size="sm" className="gap-1.5" onClick={print} disabled={!view.rows.length}>
+      <Button type="button" size="sm" className="h-9 gap-1.5 rounded-xl font-semibold shadow-[0_8px_20px_-12px_rgba(90,65,63,0.8)]" onClick={print} disabled={!view.rows.length}>
         <Printer size={14} aria-hidden="true" /> Print
       </Button>
     </>
@@ -144,7 +144,7 @@ export default function ZohoDealsPanel() {
 
   if (noAccess) {
     return (
-      <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+      <p className="rounded-xl bg-[#FCF6EC] px-3 py-2.5 text-sm text-[#6F4A1B] shadow-[inset_0_0_0_1px_#EEDCBC]">
         Deals can&apos;t be shown yet: the Zoho connection doesn&apos;t have permission to read Deals. Ask the admin team to re-issue the Zoho token with Deals access.
       </p>
     );

@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Search, X, Loader2, RefreshCw, UserX, SlidersHorizontal } from 'lucide-react';
+import { X, Loader2, RefreshCw, UserX, SlidersHorizontal } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select';
+import { FiltersSheetFooter, FILTERS_SHEET_FOOTER_CLS } from '@/components/shared/DocumentListFilters';
+import { SearchField, FilterSelect, ActiveDot, PEARL_BTN } from '@/components/features/buyers/buyersUi';
 import BottomSheet from '@/components/shared/BottomSheet';
 import EmptyState from '@/components/shared/EmptyState';
 import ErrorState from '@/components/shared/ErrorState';
@@ -20,7 +19,8 @@ import { selectActiveStoreId, selectActiveStoreName, selectAvailableStores } fro
 import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 import { todayDateString } from '@/lib/dateUtils';
 import { RECENCY_OPTIONS, VISIT_FREQUENCY_OPTIONS } from '@/lib/buyers/buyerFilters';
-import APP_CONFIG from '@/constants/appConfig';
+import APP_CONFIG from '@/constants/appConfig';
+
 import { indianMobileFromQuery } from '@/lib/phoneFormat';
 
 // Every non-buyer is shown by default; the filters narrow it down.
@@ -31,24 +31,6 @@ const SORT_OPTIONS = [
   { value: 'visits', label: 'Most visits' },
   { value: 'recent', label: 'Latest visit' },
 ];
-
-function FilterSelect({ label, value, onChange, options }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-10 w-full" aria-label={label}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent className="max-h-72 overflow-y-auto">
-          {options.map((o) => (
-            <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
-}
 
 export default function NonBuyersPage() {
   const activeStoreId   = useSelector(selectActiveStoreId);
@@ -125,75 +107,64 @@ export default function NonBuyersPage() {
   };
 
   const renderSearchInput = (className = '') => (
-    <div className={`relative w-full ${className}`}>
-      <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-      <Input
-        type="text"
-        inputMode="search"
-        placeholder="Search by name or mobile number"
-        value={search}
-        onChange={(e) => handleSearchChange(e.target.value)}
-        className="h-11 w-full pl-9 pr-9"
-        aria-label="Search non-buyers"
-      />
-      {search.length > 0 && (
-        <button
-          type="button"
-          onClick={clearSearch}
-          aria-label="Clear search"
-          className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center h-7 w-7 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-        >
-          <X size={15} aria-hidden="true" />
-        </button>
-      )}
-    </div>
+    <SearchField
+      className={`w-full ${className}`}
+      value={search}
+      onChange={(e) => handleSearchChange(e.target.value)}
+      onClear={clearSearch}
+      placeholder="Search by name or mobile number"
+      label="Search non-buyers"
+    />
   );
 
   return (
-    <div className="flex flex-col gap-4 w-full p-4 pb-28 md:p-6 md:pb-6">
-      <div className="sticky top-0 z-10 -mx-4 -mt-4 flex flex-col gap-2 border-b border-border bg-background px-4 pt-4 pb-3 md:-mx-6 md:-mt-6 md:px-6 md:pt-6">
-        <div>
-          <h1 className="text-lg font-bold text-foreground">Non-Buyers</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Walk-ins at {companyId === 'all' ? 'every store' : (companyName ?? 'this store')} who have never made a purchase.
-          </p>
-        </div>
-
-        <div className="hidden md:flex items-center gap-2">
-          {renderSearchInput('flex-1')}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsFilterOpen(true)}
-            className="h-11 w-40 shrink-0 gap-2"
-          >
-            <SlidersHorizontal size={16} aria-hidden="true" />
-            Filters
-            {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => refresh()}
-            disabled={isFetching}
-            aria-label="Refresh"
-            className="h-11 w-11 shrink-0"
-          >
-            <RefreshCw size={16} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" />
-          </Button>
-        </div>
-
-        {!isLoading && !isError && (
-          <p className="text-xs text-muted-foreground">
-            {total} non-buyer{total !== 1 ? 's' : ''}{hasActiveFilters || debouncedSearch ? ' matching filters' : ''}
-          </p>
-        )}
+    <div className="flex w-full flex-col gap-4 p-4 pb-28 md:p-6 md:pb-6">
+      {/* Redesign 2026-12-29 (Pearl): title + plain explanation, glass search bar, pearl
+          cards. Logic unchanged. */}
+      <div className="flex flex-col gap-1">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">Non-Buyers</h1>
+        <p className="text-sm text-muted-foreground">
+          Walk-ins at {companyId === 'all' ? 'every store' : (companyName ?? 'this store')} who have never made a purchase.
+          Tap a card to see their visits and call them back.
+        </p>
       </div>
 
-      <StaggerList className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
+      <div className="glass-strong sticky top-2 z-10 hidden items-center gap-2 rounded-2xl p-2.5 md:flex">
+        {renderSearchInput('flex-1')}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setIsFilterOpen(true)}
+          className={PEARL_BTN}
+        >
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          Filters
+          <ActiveDot show={hasActiveFilters} />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={() => refresh()}
+          disabled={isFetching}
+          aria-label="Refresh"
+          title="Refresh"
+          className={`${PEARL_BTN} w-11 px-0`}
+        >
+          <RefreshCw size={16} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" />
+        </Button>
+      </div>
+
+      {!isLoading && !isError && (
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold tabular-nums text-foreground">{total}</span>{' '}
+          non-buyer{total !== 1 ? 's' : ''}{hasActiveFilters || debouncedSearch ? ' matching filters' : ''}
+        </p>
+      )}
+
+      <StaggerList className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {isLoading ? (
-          <div className="col-span-full flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+          <div className="app-card col-span-full flex items-center justify-center gap-2 rounded-2xl py-10 text-sm text-muted-foreground">
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />
             Matching walk-ins against orders and invoices…
           </div>
@@ -205,7 +176,7 @@ export default function NonBuyersPage() {
           />
         ) : nonBuyers.length === 0 ? (
           <EmptyState
-            className="col-span-full"
+            className="app-card col-span-full rounded-2xl"
             icon={UserX}
             title={debouncedSearch || hasActiveFilters ? 'No matching non-buyers.' : 'No non-buyers yet.'}
             description={hasActiveFilters ? 'Try changing or clearing the filters.' : undefined}
@@ -243,28 +214,14 @@ export default function NonBuyersPage() {
         isOpen={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}
         title="Filters"
-        footerClassName="p-0"
-        footer={
-          <div className="flex items-stretch">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-14 flex-1 rounded-none"
-              onClick={() => { clearFilters(); clearSearch(); }}
-            >
-              Clear All
-            </Button>
-            <Button type="button" className="min-h-14 flex-1 rounded-none" onClick={() => setIsFilterOpen(false)}>
-              Apply Filters
-            </Button>
-          </div>
-        }
+        footerClassName={FILTERS_SHEET_FOOTER_CLS}
+        footer={<FiltersSheetFooter onClearAll={() => { clearFilters(); clearSearch(); }} onApply={() => setIsFilterOpen(false)} />}
       >
         <div className="flex flex-col gap-5">
           {renderSearchInput('md:hidden')}
 
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Visit period</span>
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-foreground">Visit period</span>
             <div className="flex items-center gap-2 w-full">
               <Input
                 type="date"
@@ -272,7 +229,7 @@ export default function NonBuyersPage() {
                 max={toDate || todayDateString()}
                 onChange={(e) => setFromDate(e.target.value)}
                 aria-label="From date"
-                className="h-11 flex-1 min-w-0"
+                className="h-11 min-w-0 flex-1 rounded-xl bg-white"
               />
               <span className="text-muted-foreground text-sm shrink-0">to</span>
               <Input
@@ -282,7 +239,7 @@ export default function NonBuyersPage() {
                 max={todayDateString()}
                 onChange={(e) => setToDate(e.target.value)}
                 aria-label="To date"
-                className="h-11 flex-1 min-w-0"
+                className="h-11 min-w-0 flex-1 rounded-xl bg-white"
               />
               {(fromDate || toDate) && (
                 <Button
@@ -291,7 +248,7 @@ export default function NonBuyersPage() {
                   size="icon"
                   onClick={() => { setFromDate(''); setToDate(''); }}
                   aria-label="Show all dates"
-                  className="h-11 w-11 shrink-0"
+                  className={`${PEARL_BTN} w-11 px-0`}
                 >
                   <X size={14} aria-hidden="true" />
                 </Button>

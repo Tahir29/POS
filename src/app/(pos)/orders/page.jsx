@@ -230,7 +230,8 @@ export default function OrdersPage() {
 
   return (
     <div className="flex flex-col gap-3 w-full p-4 pb-28 md:p-6 md:pb-6">
-      <div className={`sticky top-0 z-10 -mx-4 -mt-4 ${hasFilters ? 'flex' : 'hidden md:flex'} flex-col gap-2 border-b border-border bg-background px-4 pt-4 pb-3 md:-mx-6 md:-mt-6 md:px-6 md:pt-6`}>
+      {/* Redesign 2026-12-29 (Pearl): the pinned glass search bar, same as Order Status and Walk-ins. */}
+      <div className={`glass-strong sticky top-2 z-10 ${hasFilters ? 'flex' : 'hidden md:flex'} flex-col gap-2 rounded-2xl p-2.5`}>
         {isAllFetching && !isAllLoading && (
           <div className="flex justify-end -mb-1">
             <Loader2 size={14} className="animate-spin text-muted-foreground" aria-hidden="true" />

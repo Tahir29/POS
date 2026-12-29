@@ -126,11 +126,12 @@ export function getStageMeta(stageKey) {
   );
 }
 
+// Redesign 2026-12-29 (Pearl): the same soft status tints as orders, repair and transfers.
 const TONE = {
-  done: 'bg-status-in-stock/10 text-status-in-stock ring-1 ring-status-in-stock/20',
-  active: 'bg-status-made-order/10 text-status-made-order ring-1 ring-status-made-order/20',
-  error: 'bg-status-error/10 text-status-error ring-1 ring-status-error/20',
-  neutral: 'bg-muted text-muted-foreground ring-1 ring-border',
+  done: 'bg-[#E2F3E8] text-[#145C37] font-semibold',
+  active: 'bg-[#F8EBD5] text-[#6F4A1B] font-semibold',
+  error: 'bg-[#FAE6E3] text-[#86352E] font-semibold',
+  neutral: 'bg-[#F3EFED] text-[#6B5B58] font-semibold',
 };
 
 export const WORKFLOW_STATUS_CONFIG = {

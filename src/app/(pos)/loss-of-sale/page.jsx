@@ -28,6 +28,9 @@ import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 
 const ALL = 'all';
 const SHOWN_ANSWER_COLUMNS = 3;
+// Redesign 2026-12-29 (Pearl): same looks as Voice of Lucira.
+const FIELD = 'h-11 w-full rounded-xl bg-white data-[size=default]:h-11';
+const PEARL_BTN = 'h-11 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)]';
 
 const monthStart = (month) => `${month}-01`;
 function monthEnd(month) {
@@ -42,8 +45,8 @@ const dayLabel = (day) => new Intl.DateTimeFormat('en-IN', { day: '2-digit', mon
 
 function FilterField({ label, children }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+    <div className="flex min-w-0 flex-col justify-end gap-1.5">
+      <Label className="text-xs leading-snug font-semibold text-foreground">{label}</Label>
       {children}
     </div>
   );
@@ -114,7 +117,7 @@ export default function LossOfSalePage() {
   if (!isSuperAdmin && !activeStoreId) {
     return (
       <div className="p-4 md:p-6">
-        <div className="rounded-xl border border-border p-6 text-center">
+        <div className="app-card rounded-2xl p-6 text-center">
           <p className="text-sm text-muted-foreground">No store selected. Please switch to a store to view Loss of Sale.</p>
         </div>
       </div>
@@ -129,40 +132,40 @@ export default function LossOfSalePage() {
     <div className="flex flex-col gap-4 p-4 pb-8 md:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-lg font-bold text-foreground">Loss of Sale</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">Visits that ended without a sale · {scopeLabel}</p>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Loss of Sale</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">Visits that ended without a sale, and why · {scopeLabel}</p>
         </div>
         <div className="flex gap-2">
-          <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => refetch()} disabled={isFetching} aria-label="Refresh">
+          <Button type="button" variant="outline" size="icon" className={`${PEARL_BTN} size-11 shrink-0`} onClick={() => refetch()} disabled={isFetching} aria-label="Refresh" title="Refresh">
             <RefreshCw size={16} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" />
           </Button>
-          <Button asChild variant="outline" className="h-11 flex-1 gap-1.5 sm:flex-none">
+          <Button asChild variant="outline" className={`${PEARL_BTN} flex-1 sm:flex-none`}>
             <a href={lossOfSaleExportUrl(filters)} download>
               <Download size={16} aria-hidden="true" /> Export
             </a>
           </Button>
           {activeStoreId && (
-            <Button asChild className="h-11 flex-1 gap-1.5 sm:flex-none">
+            <Button asChild className="h-11 flex-1 gap-1.5 rounded-xl font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)] sm:flex-none">
               <Link href="/loss-of-sale/new"><Plus size={16} aria-hidden="true" /> New record</Link>
             </Button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 app-card p-3 sm:p-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="glass-strong grid grid-cols-2 gap-3 rounded-2xl p-3 sm:p-4 md:grid-cols-3 xl:grid-cols-6">
         <FilterField label="Month">
-          <Input type="month" value={selectedMonth} max={currentMonth()} onChange={(e) => setMonth(e.target.value)} className="h-11" aria-label="Month" />
+          <Input type="month" value={selectedMonth} max={currentMonth()} onChange={(e) => setMonth(e.target.value)} className={FIELD} aria-label="Month" />
         </FilterField>
         <FilterField label="From">
-          <Input type="date" value={from} max={to || todayDateString()} onChange={(e) => setFrom(e.target.value)} className="h-11" aria-label="From date" />
+          <Input type="date" value={from} max={to || todayDateString()} onChange={(e) => setFrom(e.target.value)} className={FIELD} aria-label="From date" />
         </FilterField>
         <FilterField label="To">
-          <Input type="date" value={to} min={from || undefined} max={todayDateString()} onChange={(e) => setTo(e.target.value)} className="h-11" aria-label="To date" />
+          <Input type="date" value={to} min={from || undefined} max={todayDateString()} onChange={(e) => setTo(e.target.value)} className={FIELD} aria-label="To date" />
         </FilterField>
         {manyStores && (
           <FilterField label="Store">
             <Select value={storeFilter} onValueChange={(v) => { setStoreFilter(v); setJcFilter(ALL); }}>
-              <SelectTrigger className="h-11 w-full" aria-label="Store"><SelectValue /></SelectTrigger>
+              <SelectTrigger className={FIELD} aria-label="Store"><SelectValue /></SelectTrigger>
               <SelectContent className="max-h-72 overflow-y-auto">
                 <SelectItem value={ALL}>{isSuperAdmin ? 'All stores' : 'All my stores'}</SelectItem>
                 {availableStores.map((s) => (
@@ -174,7 +177,7 @@ export default function LossOfSalePage() {
         )}
         <FilterField label="Jewelry Consultant">
           <Select value={jcFilter} onValueChange={setJcFilter} disabled={!scopedStoreId}>
-            <SelectTrigger className="h-11 w-full" aria-label="Jewelry Consultant">
+            <SelectTrigger className={FIELD} aria-label="Jewelry Consultant">
               <SelectValue placeholder={scopedStoreId ? 'All' : 'Pick a store first'} />
             </SelectTrigger>
             <SelectContent className="max-h-72 overflow-y-auto">
@@ -195,7 +198,7 @@ export default function LossOfSalePage() {
                 return next;
               })}
             >
-              <SelectTrigger className="h-11 w-full" aria-label={q.text}><SelectValue /></SelectTrigger>
+              <SelectTrigger className={FIELD} aria-label={q.text}><SelectValue /></SelectTrigger>
               <SelectContent className="max-h-72 overflow-y-auto">
                 <SelectItem value={ALL}>All</SelectItem>
                 {choicesOf(q).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
@@ -206,11 +209,12 @@ export default function LossOfSalePage() {
       </div>
 
       {isLoading || (!questions.data && !questions.isError) ? (
-        <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+        <p className="app-card flex items-center justify-center gap-2 rounded-2xl py-10 text-sm text-muted-foreground">
           <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading…
         </p>
       ) : !isError && total === 0 ? (
         <EmptyState
+          className="app-card rounded-2xl"
           icon={HandCoins}
           title="No loss of sale for these filters."
           description={activeStoreId ? 'Recorded when a visit ends with "No sale", or tap New record.' : 'Try a wider date range.'}
@@ -227,7 +231,7 @@ export default function LossOfSalePage() {
             onRowClick={(row) => setSelected(row.record)}
           />
           {hasMore && (
-            <Button type="button" variant="outline" className="h-11 self-center" onClick={() => loadMore()} disabled={isLoadingMore}>
+            <Button type="button" variant="outline" className={`${PEARL_BTN} self-center px-5`} onClick={() => loadMore()} disabled={isLoadingMore}>
               {isLoadingMore ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading…</> : `Load more (${rows.length} of ${total})`}
             </Button>
           )}

@@ -40,17 +40,17 @@ export default function BuyersFilterPanel({
         <button
           type="button"
           onClick={onClearFilters}
-          className="self-end text-xs font-medium text-destructive hover:underline"
+          className="self-end rounded-full px-2 py-1 text-xs font-semibold text-primary hover:bg-[#F6EEEC]"
         >
           Clear all
         </button>
       )}
 
       {isSuperAdmin && (
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground">Store</span>
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-semibold text-foreground">Store</span>
           <Select value={storeFilter} onValueChange={onStoreFilterChange}>
-            <SelectTrigger className="h-10 w-full">
+            <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11">
               <SelectValue placeholder="All stores" />
             </SelectTrigger>
             <SelectContent>
@@ -65,10 +65,10 @@ export default function BuyersFilterPanel({
         </div>
       )}
 
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-muted-foreground">Jewelry Consultant</span>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-semibold text-foreground">Jewelry Consultant</span>
         <Select value={salesPerson} onValueChange={onSalesPersonChange}>
-          <SelectTrigger className="h-10 w-full" aria-label="Jewelry Consultant">
+          <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11" aria-label="Jewelry Consultant">
             <SelectValue placeholder="All jewelry consultants" />
           </SelectTrigger>
           <SelectContent className="max-h-72 overflow-y-auto">
@@ -88,14 +88,16 @@ export default function BuyersFilterPanel({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-muted-foreground">Document Type</span>
-        <div className="flex flex-row flex-wrap items-center gap-5">
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-semibold text-foreground">Document Type</span>
+        <div className="grid grid-cols-2 gap-2">
           {DOCUMENT_TYPES.map(({ value, label, icon: Icon }) => (
             <Label
               key={value}
               htmlFor={`doc-type-${value}`}
-              className="flex items-center gap-2 text-sm font-normal cursor-pointer select-none"
+              className={`flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors ${
+                documentTypes.includes(value) ? 'border-primary bg-[#F6EEEC] text-primary' : 'border-(--pearl-edge) bg-white text-foreground hover:bg-[#FBF8F6]'
+              }`}
             >
               <Checkbox
                 id={`doc-type-${value}`}

@@ -759,8 +759,8 @@ select[aria-hidden="true"][tabindex="-1"] {
   height: 2.75rem; /* matches h-11 inputs elsewhere on these forms */
   padding: 0 0.625rem;
   border: 1px solid var(--input);
-  border-radius: var(--radius-lg);
-  background: transparent;
+  border-radius: var(--radius-xl);
+  background: #FFFFFF;
 }
 .pos-phone-input .PhoneInputCountryIcon {
   width: 1.25rem;

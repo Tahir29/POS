@@ -135,7 +135,7 @@ function QuickActionButton({ action, onClick }) {
       <span
         className={cn(
           'flex size-9 shrink-0 items-center justify-center rounded-full',
-          action.featured ? 'rates-coin !size-9' : 'app-icon-badge size-9 group-hover/qa:text-[#8A6430]'
+          action.featured ? 'brand-coin !size-9' : 'app-icon-badge size-9 group-hover/qa:text-primary'
         )}
       >
         <Icon size={17} strokeWidth={1.8} aria-hidden="true" className="shrink-0" />

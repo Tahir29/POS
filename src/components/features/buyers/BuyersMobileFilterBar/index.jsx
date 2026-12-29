@@ -16,7 +16,7 @@ export default function BuyersMobileFilterBar({
 }) {
   return (
     <div className="md:hidden fixed inset-x-0 bottom-4 z-30 flex justify-center pointer-events-none">
-      <div className="pointer-events-auto flex items-stretch overflow-hidden rounded-full bg-primary text-background shadow-xl">
+      <div className="sidebar-glass pointer-events-auto flex items-stretch overflow-hidden rounded-full text-background shadow-[0_14px_32px_-12px_rgba(40,30,28,0.55)]">
         {showSync && (
           <>
             <button
@@ -40,7 +40,7 @@ export default function BuyersMobileFilterBar({
         >
           <SlidersHorizontal size={16} aria-hidden="true" />
           Filter
-          {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
+          {hasActiveFilters && <span className="size-2 rounded-full bg-background" aria-hidden="true" />}
         </button>
       </div>
     </div>

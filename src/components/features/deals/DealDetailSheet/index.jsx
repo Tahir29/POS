@@ -27,16 +27,16 @@ import { cn } from '@/lib/utils';
 function StageBadge({ stage }) {
   if (!stage) return null;
   const s = stage.toLowerCase();
-  let color = 'bg-muted text-muted-foreground border-border';
+  let color = 'bg-[#F3EFED] text-[#6B5B58] border-transparent';
 
   if (s.includes('won') || s.includes('converted')) {
-    color = 'bg-status-in-stock/10 text-status-in-stock border-status-in-stock/20';
+    color = 'bg-[#E2F3E8] text-[#145C37] border-transparent';
   } else if (s.includes('lost') || s.includes('junk') || s.includes('not interested')) {
-    color = 'bg-destructive/10 text-destructive border-destructive/20';
+    color = 'bg-[#FAE6E3] text-[#86352E] border-transparent';
   } else if (s.includes('negotiation') || s.includes('proposal') || s.includes('decision')) {
-    color = 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+    color = 'bg-[#F8EBD5] text-[#6F4A1B] border-transparent';
   } else if (s.includes('qualif') || s.includes('contact') || s.includes('lead') || s.includes('new')) {
-    color = 'bg-primary/10 text-primary border-primary/20';
+    color = 'bg-[#F6EEEC] text-primary border-transparent';
   }
 
   return (
@@ -48,19 +48,19 @@ function StageBadge({ stage }) {
 
 function DealScoreBadge({ score }) {
   if (score == null) return null;
-  let bg = 'bg-muted text-muted-foreground';
+  let bg = 'bg-[#F3EFED] text-[#6B5B58]';
   let label = 'Cold';
 
   if (score >= 70) {
-    bg = 'bg-status-in-stock/15 text-status-in-stock font-bold';
+    bg = 'bg-[#E2F3E8] text-[#145C37] font-semibold';
     label = 'Hot';
   } else if (score >= 40) {
-    bg = 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-medium';
+    bg = 'bg-[#F8EBD5] text-[#6F4A1B] font-semibold';
     label = 'Warm';
   }
 
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs', bg)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs', bg)}>
       <Sparkles size={11} aria-hidden="true" />
       Score: {score} ({label})
     </span>
@@ -69,9 +69,13 @@ function DealScoreBadge({ score }) {
 
 function Section({ title, icon: Icon, children }) {
   return (
-    <div className="flex flex-col gap-2 app-card p-4">
-      <div className="flex items-center gap-2 border-b border-border/60 pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {Icon && <Icon size={14} className="text-primary shrink-0" aria-hidden="true" />}
+    <div className="app-card flex flex-col gap-2 rounded-2xl p-4">
+      <div className="flex items-center gap-2 border-b border-(--pearl-edge) pb-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        {Icon && (
+          <span className="brand-coin flex size-6 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
+            <Icon size={12} />
+          </span>
+        )}
         <span>{title}</span>
       </div>
       <div className="flex flex-col gap-2 pt-1">{children}</div>
@@ -105,7 +109,7 @@ export default function DealDetailSheet({ deal, isOpen, onClose }) {
     >
       <div className="flex flex-col gap-4 text-sm pb-6">
         {/* Header Hero Banner */}
-        <div className="flex flex-col gap-2.5 rounded-xl bg-muted/60 p-4 border border-border">
+        <div className="rates-card flex flex-col gap-2.5 rounded-2xl p-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-xs text-muted-foreground">Zoho CRM Lead #{deal.id}</p>
@@ -122,18 +126,18 @@ export default function DealDetailSheet({ deal, isOpen, onClose }) {
             <StageBadge stage={deal.stage} />
             <DealScoreBadge score={deal.dealScore} />
             {deal.intentStage && (
-              <span className="rounded-md border border-border bg-background px-2 py-0.5 text-xs text-foreground/80 font-medium">
+              <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-medium text-foreground/80 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                 Intent: {deal.intentStage}
               </span>
             )}
             {deal.purchaseReason && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs text-primary font-medium">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6EEEC] px-2.5 py-0.5 text-xs font-semibold text-primary">
                 <Gift size={11} />
                 {deal.purchaseReason}
               </span>
             )}
             {deal.schemeMonthlyAmount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400 font-medium">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#F8EBD5] px-2.5 py-0.5 text-xs font-semibold text-[#6F4A1B]">
                 <Coins size={11} />
                 Gold Scheme: ₹{deal.schemeMonthlyAmount.toLocaleString('en-IN')}/mo
               </span>
@@ -143,20 +147,20 @@ export default function DealDetailSheet({ deal, isOpen, onClose }) {
 
         {/* Tab-Wise Detail View */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 h-auto gap-1 p-1 bg-muted/80 rounded-xl">
-            <TabsTrigger value="clienteling" className="text-xs font-medium py-1.5 px-2">
+          <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl bg-[rgba(90,65,63,0.055)] p-1 shadow-[inset_0_1px_2px_rgba(40,30,28,0.05)] sm:grid-cols-5">
+            <TabsTrigger value="clienteling" className="rounded-lg px-2 py-1.5 text-xs font-medium data-[state=active]:bg-card data-[state=active]:font-semibold data-[state=active]:text-primary data-[state=active]:shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_12px_-6px_rgba(40,30,28,0.25)]">
               Customer
             </TabsTrigger>
-            <TabsTrigger value="store" className="text-xs font-medium py-1.5 px-2">
+            <TabsTrigger value="store" className="rounded-lg px-2 py-1.5 text-xs font-medium data-[state=active]:bg-card data-[state=active]:font-semibold data-[state=active]:text-primary data-[state=active]:shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_12px_-6px_rgba(40,30,28,0.25)]">
               Store & Staff
             </TabsTrigger>
-            <TabsTrigger value="scheme" className="text-xs font-medium py-1.5 px-2">
+            <TabsTrigger value="scheme" className="rounded-lg px-2 py-1.5 text-xs font-medium data-[state=active]:bg-card data-[state=active]:font-semibold data-[state=active]:text-primary data-[state=active]:shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_12px_-6px_rgba(40,30,28,0.25)]">
               Scheme
             </TabsTrigger>
-            <TabsTrigger value="attribution" className="text-xs font-medium py-1.5 px-2">
+            <TabsTrigger value="attribution" className="rounded-lg px-2 py-1.5 text-xs font-medium data-[state=active]:bg-card data-[state=active]:font-semibold data-[state=active]:text-primary data-[state=active]:shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_12px_-6px_rgba(40,30,28,0.25)]">
               Attribution
             </TabsTrigger>
-            <TabsTrigger value="address" className="text-xs font-medium py-1.5 px-2">
+            <TabsTrigger value="address" className="rounded-lg px-2 py-1.5 text-xs font-medium data-[state=active]:bg-card data-[state=active]:font-semibold data-[state=active]:text-primary data-[state=active]:shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_12px_-6px_rgba(40,30,28,0.25)]">
               Location
             </TabsTrigger>
           </TabsList>
@@ -224,8 +228,8 @@ export default function DealDetailSheet({ deal, isOpen, onClose }) {
 
           {/* TAB 3: Jewelry Savings Scheme */}
           <TabsContent value="scheme" className="flex flex-col gap-3 pt-2">
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 flex flex-col gap-3">
-              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-semibold text-xs uppercase tracking-wider border-b border-amber-500/20 pb-2">
+            <div className="flex flex-col gap-3 rounded-2xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] p-4 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)]">
+              <div className="flex items-center gap-2 border-b border-[rgba(201,162,107,0.3)] pb-2 text-xs font-semibold uppercase tracking-wide text-[#6F4A1B]">
                 <Coins size={15} />
                 <span>Lucira Jewelry Savings Plan</span>
               </div>

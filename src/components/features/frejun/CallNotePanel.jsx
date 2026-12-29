@@ -26,7 +26,7 @@ export default function CallNotePanel({ call, onSaved }) {
       </p>
     );
   }
-  if (error) return <p className="text-sm text-destructive">{error.message}</p>;
+  if (error) return <p className="rounded-xl bg-[#FAE6E3] px-3 py-2 text-sm text-[#86352E]">{error.message}</p>;
   if (!data) return null;
 
   const submit = (fields) => {
@@ -43,7 +43,7 @@ export default function CallNotePanel({ call, onSaved }) {
   return (
     <div className="flex flex-col gap-3">
       {data.customerName !== undefined && (
-        <p className="flex flex-wrap items-center gap-1.5 text-sm">
+        <p className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#FBF8F6] px-3 py-2 text-sm shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
           <UserRound size={14} className="text-muted-foreground" aria-hidden="true" />
           {data.isBuyer ? (
             <>
@@ -60,7 +60,7 @@ export default function CallNotePanel({ call, onSaved }) {
       )}
 
       {data.logs?.map((l) => (
-        <div key={l.id} className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
+        <div key={l.id} className="rounded-xl bg-[#EEF8F1] p-3 text-sm text-[#145C37] shadow-[inset_0_0_0_1px_#CBE8D5]">
           <p className="font-medium">
             {CALL_OUTCOME_LABELS[l.outcome] ?? l.outcome} · {l.jcName}
             {l.jcMatchesBuyer === true && <CheckCircle2 size={12} className="ml-1 inline" aria-label="own JC" />}

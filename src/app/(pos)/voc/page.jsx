@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import PillTabs from '@/components/shared/PillTabs';
 import { useVocResponses, useVocReferrals, useVocSkips } from '@/hooks/voc/useVoc';
 import { useSalesPersonOptions } from '@/hooks/schemes/useSalesPersonOptions';
 import { vocExportUrl } from '@/services/vocService';
@@ -24,6 +24,9 @@ import { selectActiveStoreId, selectActiveStoreName, selectAvailableStores } fro
 import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 
 const ALL = 'all';
+// Redesign 2026-12-29 (Pearl): shared looks for this page.
+const FIELD = 'h-11 w-full rounded-xl bg-white data-[size=default]:h-11';
+const PEARL_BTN = 'h-11 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)]';
 const PURCHASE_OPTIONS = QUESTIONS.find((q) => q.id === 'q7').options;
 
 const monthStart = (month) => `${month}-01`;
@@ -60,7 +63,7 @@ const SKIP_COLUMNS = (isSuperAdmin) => [
 function FilterField({ label, children, className }) {
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${className ?? ''}`}>
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label className="text-xs font-semibold text-foreground">{label}</Label>
       {children}
     </div>
   );
@@ -151,7 +154,7 @@ export default function VocPage() {
   if (!isSuperAdmin && !activeStoreId) {
     return (
       <div className="p-4 md:p-6">
-        <div className="rounded-xl border border-border p-6 text-center">
+        <div className="app-card rounded-2xl p-6 text-center">
           <p className="text-sm text-muted-foreground">No store selected. Please switch to a store to view Voice of Lucira.</p>
         </div>
       </div>
@@ -162,46 +165,46 @@ export default function VocPage() {
     <div className="flex flex-col gap-4 p-4 pb-8 md:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-lg font-bold text-foreground">Voice of Lucira</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Voice of Lucira</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Customer feedback · {isSuperAdmin
+            What customers told us at the end of their visit · {isSuperAdmin
               ? (storeFilter === ALL ? 'all stores' : availableStores.find((s) => String(s.company_id) === storeFilter)?.mailing_name)
               : activeStoreName}
           </p>
         </div>
         <div className="flex gap-2">
-          <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => refetch()} disabled={isFetching} aria-label="Refresh">
+          <Button type="button" variant="outline" size="icon" className={`${PEARL_BTN} size-11 shrink-0`} onClick={() => refetch()} disabled={isFetching} aria-label="Refresh" title="Refresh">
             <RefreshCw size={16} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" />
           </Button>
           {isSuperAdmin && (
-            <Button asChild variant="outline" className="h-11 flex-1 gap-1.5 sm:flex-none">
+            <Button asChild variant="outline" className={`${PEARL_BTN} flex-1 sm:flex-none`}>
               <a href={vocExportUrl(filters)} download>
                 <Download size={16} aria-hidden="true" /> Export
               </a>
             </Button>
           )}
           {activeStoreId && (
-            <Button asChild className="h-11 flex-1 gap-1.5 sm:flex-none">
+            <Button asChild className="h-11 flex-1 gap-1.5 rounded-xl font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)] sm:flex-none">
               <Link href="/voc/new"><Plus size={16} aria-hidden="true" /> New feedback</Link>
             </Button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 app-card p-3 sm:p-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="glass-strong grid grid-cols-2 gap-3 rounded-2xl p-3 sm:p-4 md:grid-cols-3 xl:grid-cols-6">
         <FilterField label="Month">
-          <Input type="month" value={selectedMonth} max={currentMonth()} onChange={(e) => setMonth(e.target.value)} className="h-11" aria-label="Month" />
+          <Input type="month" value={selectedMonth} max={currentMonth()} onChange={(e) => setMonth(e.target.value)} className={FIELD} aria-label="Month" />
         </FilterField>
         <FilterField label="From">
-          <Input type="date" value={from} max={to || todayDateString()} onChange={(e) => setFrom(e.target.value)} className="h-11" aria-label="From date" />
+          <Input type="date" value={from} max={to || todayDateString()} onChange={(e) => setFrom(e.target.value)} className={FIELD} aria-label="From date" />
         </FilterField>
         <FilterField label="To">
-          <Input type="date" value={to} min={from || undefined} max={todayDateString()} onChange={(e) => setTo(e.target.value)} className="h-11" aria-label="To date" />
+          <Input type="date" value={to} min={from || undefined} max={todayDateString()} onChange={(e) => setTo(e.target.value)} className={FIELD} aria-label="To date" />
         </FilterField>
         {isSuperAdmin && (
           <FilterField label="Store">
             <Select value={storeFilter} onValueChange={(v) => { setStoreFilter(v); setJcFilter(ALL); }}>
-              <SelectTrigger className="h-11 w-full" aria-label="Store"><SelectValue /></SelectTrigger>
+              <SelectTrigger className={FIELD} aria-label="Store"><SelectValue /></SelectTrigger>
               <SelectContent className="max-h-72 overflow-y-auto">
                 <SelectItem value={ALL}>All stores</SelectItem>
                 {availableStores.map((s) => (
@@ -213,7 +216,7 @@ export default function VocPage() {
         )}
         {tab !== 'skipped' && <FilterField label="Jewelry Consultant">
           <Select value={jcFilter} onValueChange={setJcFilter} disabled={!scopedStoreId}>
-            <SelectTrigger className="h-11 w-full" aria-label="Jewelry Consultant">
+            <SelectTrigger className={FIELD} aria-label="Jewelry Consultant">
               <SelectValue placeholder={scopedStoreId ? 'All' : 'Pick a store first'} />
             </SelectTrigger>
             <SelectContent className="max-h-72 overflow-y-auto">
@@ -226,7 +229,7 @@ export default function VocPage() {
         </FilterField>}
         {tab !== 'skipped' && <FilterField label="Purchased">
           <Select value={purchased} onValueChange={setPurchased}>
-            <SelectTrigger className="h-11 w-full" aria-label="Purchased"><SelectValue /></SelectTrigger>
+            <SelectTrigger className={FIELD} aria-label="Purchased"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All</SelectItem>
               {PURCHASE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
@@ -235,13 +238,16 @@ export default function VocPage() {
         </FilterField>}
       </div>
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="w-full sm:w-fit">
-          <TabsTrigger value="feedback" className="px-3">Feedback{isLoading ? '' : ` (${total})`}</TabsTrigger>
-          <TabsTrigger value="referrals" className="px-3">Referrals{referrals.data ? ` (${referrals.data.total})` : ''}</TabsTrigger>
-          <TabsTrigger value="skipped" className="px-3">Skipped{skips.data ? ` (${skips.data.total})` : ''}</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <PillTabs
+        className="sm:w-fit"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { key: 'feedback', label: `Feedback${isLoading ? '' : ` (${total})`}` },
+          { key: 'referrals', label: `Referrals${referrals.data ? ` (${referrals.data.total})` : ''}` },
+          { key: 'skipped', label: `Skipped${skips.data ? ` (${skips.data.total})` : ''}` },
+        ]}
+      />
 
       {tab === 'referrals' ? (
         <DataTable
@@ -262,11 +268,12 @@ export default function VocPage() {
           emptyMessage="No skipped feedback for these filters."
         />
       ) : isLoading ? (
-        <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+        <p className="app-card flex items-center justify-center gap-2 rounded-2xl py-10 text-sm text-muted-foreground">
           <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading feedback…
         </p>
       ) : !isError && total === 0 ? (
         <EmptyState
+          className="app-card rounded-2xl"
           icon={MessageSquareHeart}
           title="No feedback for these filters."
           description={activeStoreId ? 'Take feedback at the end of a customer visit, or tap New feedback.' : 'Try a wider date range.'}
@@ -284,7 +291,7 @@ export default function VocPage() {
             onRowClick={(row) => setSelected(row.response)}
           />
           {hasMore && (
-            <Button type="button" variant="outline" className="h-11 self-center" onClick={() => loadMore()} disabled={isLoadingMore}>
+            <Button type="button" variant="outline" className={`${PEARL_BTN} self-center px-5`} onClick={() => loadMore()} disabled={isLoadingMore}>
               {isLoadingMore ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading…</> : `Load more (${rows.length} of ${total})`}
             </Button>
           )}

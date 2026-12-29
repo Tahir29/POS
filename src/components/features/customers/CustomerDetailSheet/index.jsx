@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   Phone, Mail, MapPin, CreditCard, UserCircle, History,
-  Loader2,
+  Loader2, CheckCircle2, UserPlus, Hash,
 } from 'lucide-react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,6 +26,33 @@ import { useCountries, useStates, useCities, useIndiaCountryId } from '@/hooks/s
 import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 import { formatMobileWithCountryCode } from '@/lib/phoneFormat';
 import PhoneLink from '@/components/shared/PhoneLink';
+import { initialsOf } from '@/components/features/buyers/buyersUi';
+
+// Redesign 2026-12-29 (Pearl): UI only. Profile = gold header card + detail tiles; Edit = the same form, grouped into
+// soft sections with rounded pearl fields.
+const FIELD = 'h-11 rounded-xl bg-white';
+const PEARL_BTN = 'h-11 w-full gap-2 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)]';
+
+function Detail({ icon: Icon, label, children }) {
+  return (
+    <div className="flex min-w-0 items-start gap-3 rounded-xl bg-[#FBF8F6] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+      <span className="brand-coin flex size-8 shrink-0 items-center justify-center rounded-full" aria-hidden="true"><Icon size={14} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+        <div className="mt-0.5 wrap-break-word text-sm text-foreground">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function FormSection({ title, children }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+      {children}
+    </section>
+  );
+}
 
 const TAB_LABELS = { profile: 'Profile', edit: 'Edit' };
 function ProfileTab({ customer, onAttach, isAttached, onClose }) {
@@ -36,79 +63,77 @@ function ProfileTab({ customer, onAttach, isAttached, onClose }) {
   // applicable for a non-admin.
   const isSuperAdmin = useSelector(selectIsSuperAdmin);
 
+  const address = customerAddress && (customerAddress.address || customerAddress.city)
+    ? [customerAddress.address, customerAddress.city, customerAddress.state, customerAddress.zip].filter(Boolean).join(', ')
+    : null;
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 text-sm">
-        {customerMobile && (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Phone size={15} className="shrink-0 text-muted-foreground/70" />
-            <PhoneLink phone={customerMobile} />
-          </div>
-        )}
-        {customerPhone && (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Phone size={15} className="shrink-0 text-muted-foreground/70" />
-            <PhoneLink phone={customerPhone} /> <span className="text-xs">(phone)</span>
-          </div>
-        )}
-        {customerEmail && (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Mail size={15} className="shrink-0 text-muted-foreground/70" />
-            <span className="truncate">{customerEmail}</span>
-          </div>
-        )}
-        {customerAddress && (customerAddress.address || customerAddress.city) && (
-          <div className="flex items-start gap-2 text-muted-foreground">
-            <MapPin size={15} className="shrink-0 text-muted-foreground/70 mt-0.5" />
-            <span>
-              {[customerAddress.address, customerAddress.city, customerAddress.state, customerAddress.zip]
-                .filter(Boolean).join(', ')}
-            </span>
-          </div>
-        )}
-        {customerPan && (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <CreditCard size={15} className="shrink-0 text-muted-foreground/70" />
-            PAN: {customerPan}
-          </div>
-        )}
-        {taxNo && (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <CreditCard size={15} className="shrink-0 text-muted-foreground/70" />
-            GSTIN: {taxNo}
-          </div>
-        )}
-        {partyCode && (
-          <p className="text-xs text-muted-foreground/70">Code: {partyCode}</p>
+      <div className="rates-card flex items-center gap-3 rounded-2xl p-4">
+        <span className="brand-coin flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold tracking-wide" aria-hidden="true">
+          {initialsOf(customerName)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-base font-semibold text-foreground">{customerName || 'Customer'}</p>
+          {customerMobile && <p className="mt-0.5 text-sm text-[#6F4A1B]"><PhoneLink phone={customerMobile} /></p>}
+        </div>
+        {isAttached && (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#E2F3E8] px-2.5 py-1 text-[11px] font-semibold text-[#145C37]">
+            <CheckCircle2 size={12} aria-hidden="true" /> In session
+          </span>
         )}
       </div>
 
-      <Button
-        type="button"
-        onClick={onAttach}
-        disabled={isAttached}
-        className="h-11 w-full"
-      >
-        {isAttached ? 'Already assigned to session' : 'Assign to Session'}
-      </Button>
-      {isAttached && (
-        <>
-          <Button asChild type="button" variant="outline" className="h-11 w-full gap-2">
-            <Link href={`/customers/${customer.customerId}${nameParam ? `?${nameParam}` : ''}`} onClick={onClose}>
-              <UserCircle size={16} />
-              View Full Profile
-            </Link>
-          </Button>
-          {isSuperAdmin && (
-            <Button asChild type="button" variant="outline" className="h-11 w-full gap-2">
-              <Link href={`/customers/${customer.customerId}?tab=360${nameParam ? `&${nameParam}` : ''}`} onClick={onClose}>
-                <History size={16} />
-                Customer 360
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {customerPhone && (
+          <Detail icon={Phone} label="Phone"><PhoneLink phone={customerPhone} /></Detail>
+        )}
+        {customerEmail && (
+          <Detail icon={Mail} label="Email"><span className="break-all">{customerEmail}</span></Detail>
+        )}
+        {address && (
+          <Detail icon={MapPin} label="Address"><span>{address}</span></Detail>
+        )}
+        {customerPan && (
+          <Detail icon={CreditCard} label="PAN">{customerPan}</Detail>
+        )}
+        {taxNo && (
+          <Detail icon={CreditCard} label="GSTIN">{taxNo}</Detail>
+        )}
+        {partyCode && (
+          <Detail icon={Hash} label="Code">{partyCode}</Detail>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Button
+          type="button"
+          onClick={onAttach}
+          disabled={isAttached}
+          className="h-12 w-full gap-2 rounded-xl text-[15px] font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]"
+        >
+          {isAttached ? <CheckCircle2 size={17} aria-hidden="true" /> : <UserPlus size={17} aria-hidden="true" />}
+          {isAttached ? 'Already assigned to session' : 'Assign to Session'}
+        </Button>
+        {isAttached && (
+          <div className={`grid gap-2 ${isSuperAdmin ? 'sm:grid-cols-2' : ''}`}>
+            <Button asChild type="button" variant="outline" className={PEARL_BTN}>
+              <Link href={`/customers/${customer.customerId}${nameParam ? `?${nameParam}` : ''}`} onClick={onClose}>
+                <UserCircle size={16} />
+                View Full Profile
               </Link>
             </Button>
-          )}
-        </>
-      )}
+            {isSuperAdmin && (
+              <Button asChild type="button" variant="outline" className={PEARL_BTN}>
+                <Link href={`/customers/${customer.customerId}?tab=360${nameParam ? `&${nameParam}` : ''}`} onClick={onClose}>
+                  <History size={16} />
+                  Customer 360
+                </Link>
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -211,23 +236,24 @@ function EditTab({ customer }) {
   return (
     <div className="relative">
       {loadingFull && (
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-3">
+        <div className="mb-3 flex w-fit items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
           <Loader2 size={11} className="animate-spin" />
           Loading full details…
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+        <FormSection title="Contact">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_party_name">Full name <span className="text-destructive">*</span></Label>
-          <Input id="ds_party_name" {...register('party_name')} className="h-11" />
+          <Input id="ds_party_name" {...register('party_name')} className={FIELD} />
           {errors.party_name && <p className="text-sm text-destructive">{errors.party_name.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_mobile">Mobile <span className="text-destructive">*</span></Label>
           {isMaskedValue(raw?.mobile) ? (
-            <Input id="ds_mobile" value={formatMobileWithCountryCode(raw.mobile)} disabled className="h-11" />
+            <Input id="ds_mobile" value={formatMobileWithCountryCode(raw.mobile)} disabled className={FIELD} />
           ) : (
             <Controller
               name="mobile"
@@ -243,7 +269,7 @@ function EditTab({ customer }) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_phone">Phone <span className="text-muted-foreground text-xs">(optional)</span></Label>
           {isMaskedValue(raw?.phone) ? (
-            <Input id="ds_phone" value={formatMobileWithCountryCode(raw.phone)} disabled className="h-11" />
+            <Input id="ds_phone" value={formatMobileWithCountryCode(raw.phone)} disabled className={FIELD} />
           ) : (
             <Controller
               name="phone"
@@ -259,47 +285,53 @@ function EditTab({ customer }) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_email">Email</Label>
           <Input
-            id="ds_email" type="email" {...register('email')} className="h-11"
+            id="ds_email" type="email" {...register('email')} className={FIELD}
           />
           {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
         </div>
 
+        </FormSection>
+
+        <FormSection title="Tax & ID documents">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_pan_no">PAN</Label>
-          <Input id="ds_pan_no" {...register('pan_no')} disabled={isMaskedValue(raw?.pan_no)} className="h-11" style={{ textTransform: 'uppercase' }} />
+          <Input id="ds_pan_no" {...register('pan_no')} disabled={isMaskedValue(raw?.pan_no)} className={FIELD} style={{ textTransform: 'uppercase' }} />
           {errors.pan_no && <p className="text-sm text-destructive">{errors.pan_no.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_tax_no">GSTIN <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ds_tax_no" {...register('tax_no')} disabled={isMaskedValue(raw?.tax_no)} className="h-11" style={{ textTransform: 'uppercase' }} />
+          <Input id="ds_tax_no" {...register('tax_no')} disabled={isMaskedValue(raw?.tax_no)} className={FIELD} style={{ textTransform: 'uppercase' }} />
           {errors.tax_no && <p className="text-sm text-destructive">{errors.tax_no.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_passport_number">Passport No <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ds_passport_number" {...register('passport_number')} className="h-11" style={{ textTransform: 'uppercase' }} />
+          <Input id="ds_passport_number" {...register('passport_number')} className={FIELD} style={{ textTransform: 'uppercase' }} />
           {errors.passport_number && <p className="text-sm text-destructive">{errors.passport_number.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_aadhaar_number">Aadhaar No <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ds_aadhaar_number" type="text" inputMode="numeric" maxLength={12} {...register('aadhaar_number')} className="h-11" />
+          <Input id="ds_aadhaar_number" type="text" inputMode="numeric" maxLength={12} {...register('aadhaar_number')} className={FIELD} />
           {errors.aadhaar_number && <p className="text-sm text-destructive">{errors.aadhaar_number.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ds_dl_number">Driving License <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ds_dl_number" {...register('dl_number')} className="h-11" style={{ textTransform: 'uppercase' }} />
+          <Input id="ds_dl_number" {...register('dl_number')} className={FIELD} style={{ textTransform: 'uppercase' }} />
           {errors.dl_number && <p className="text-sm text-destructive">{errors.dl_number.message}</p>}
         </div>
 
+        </FormSection>
+
+        <FormSection title="Address">
         <div className="flex flex-col gap-1.5">
           <Label>Address</Label>
           <Input
-            {...register('address')} className="h-11" placeholder="Address line 1"
+            {...register('address')} className={FIELD} placeholder="Address line 1"
           />
-          <Input {...register('address_1')} className="h-11" placeholder="Address line 2 (optional)" />
+          <Input {...register('address_1')} className={FIELD} placeholder="Address line 2 (optional)" />
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -338,7 +370,7 @@ function EditTab({ customer }) {
             type="text"
             inputMode="numeric"
             {...register('pin_code')}
-            className="h-11"
+            className={FIELD}
             maxLength={6}
           />
           {errors.pin_code && <p className="text-sm text-destructive">{errors.pin_code.message}</p>}
@@ -353,10 +385,12 @@ function EditTab({ customer }) {
           />
         </div>
 
+        </FormSection>
+
         <Button
           type="submit"
           disabled={updateCustomer.isPending || !isDirty}
-          className="h-11 mt-1"
+          className="mt-1 h-12 rounded-xl text-[15px] font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]"
         >
           {updateCustomer.isPending ? 'Saving…' : 'Save Changes'}
         </Button>

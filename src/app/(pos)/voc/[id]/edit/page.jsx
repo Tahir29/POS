@@ -23,7 +23,7 @@ export default function EditVocPage({ params }) {
   if (!isSuperAdmin) {
     return (
       <div className="p-4 md:p-6">
-        <div className="rounded-xl border border-border p-6 text-center">
+        <div className="app-card rounded-2xl p-6 text-center">
           <p className="text-sm text-muted-foreground">Only a super admin can edit feedback.</p>
         </div>
       </div>
@@ -63,7 +63,7 @@ export default function EditVocPage({ params }) {
         onSubmit={handleSubmit}
         header={(
           <div className="mb-3 flex items-center gap-2">
-            <Button asChild variant="ghost" size="icon" className="-ml-2 size-9 shrink-0" aria-label="Back to Voice of Lucira">
+            <Button asChild variant="ghost" size="icon" className="size-9 shrink-0 rounded-full bg-white shadow-[inset_0_0_0_1px_var(--pearl-edge)]" aria-label="Back to Voice of Lucira">
               <Link href="/voc"><ArrowLeft size={18} aria-hidden="true" /></Link>
             </Button>
             <div className="min-w-0">

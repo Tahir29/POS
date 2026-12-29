@@ -376,7 +376,8 @@ function CatalogScreen() {
     <div className="flex flex-col">
       {/* Redesign 2026-12-26 (Pearl): a floating frosted toolbar instead of a grey strip. */}
       <div className="sticky-band hidden md:block z-20 px-4 pt-3 pb-2 md:px-6">
-        <div>
+        {/* Redesign 2026-12-29: the same glass search bar shell as Orders, Invoices and Order Status. */}
+        <div className="glass-strong rounded-2xl p-2.5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="w-full min-w-0 lg:flex-1">
             <ProductSearchBar
@@ -402,7 +403,7 @@ function CatalogScreen() {
             >
               <SlidersHorizontal size={16} />
               Filters
-              {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
+              {hasActiveFilters && <span className="size-2 rounded-full bg-primary" aria-hidden="true" />}
             </Button>
           </div>
         </div>

@@ -52,7 +52,7 @@ export default function PhoneNumberField({ value, onChange, onBlur, id, placehol
       placeholder={placeholder}
       disabled={disabled}
       className="pos-phone-input"
-      numberInputProps={{ className: 'h-11' }}
+      numberInputProps={{ className: 'h-11 rounded-xl bg-white' }}
     />
   );
 }

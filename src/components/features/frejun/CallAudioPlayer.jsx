@@ -144,8 +144,8 @@ export default function CallAudioPlayer({
           size="sm"
           variant="outline"
           className={cn(
-            'h-7 w-7 rounded-full p-0 shadow-none border-primary/30 text-primary hover:bg-primary/10',
-            hasError && 'border-destructive/40 text-destructive'
+            'h-9 w-9 rounded-full border-transparent bg-primary p-0 text-primary-foreground shadow-[0_6px_14px_-8px_rgba(90,65,63,0.8)] hover:bg-primary/90 hover:text-primary-foreground',
+            hasError && 'bg-[#FAE6E3] text-[#86352E] shadow-none hover:bg-[#FAE6E3]'
           )}
           onClick={togglePlay}
           title={hasError ? 'Playback error' : isPlaying ? 'Pause' : 'Play recording'}
@@ -171,7 +171,7 @@ export default function CallAudioPlayer({
   return (
     <div
       className={cn(
-        'app-card/60 p-3 flex flex-col gap-2',
+        'flex flex-col gap-2 rounded-2xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] p-3 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)]',
         className
       )}
       onClick={(e) => e.stopPropagation()}
@@ -184,7 +184,7 @@ export default function CallAudioPlayer({
             type="button"
             size="sm"
             variant="default"
-            className="h-8 w-8 rounded-full p-0 shadow-sm"
+            className="h-10 w-10 rounded-full p-0 shadow-[0_8px_18px_-10px_rgba(90,65,63,0.8)]"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause recording' : 'Play recording'}
           >

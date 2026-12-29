@@ -10,11 +10,11 @@ import {
 function JcCheck({ caller, buyerJc, matches }) {
   if (matches == null && (!caller || !buyerJc)) return null;
   return (matches ?? isSameJc(caller, buyerJc)) ? (
-    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+    <span className="inline-flex items-center gap-1 text-[#145C37]">
       <CheckCircle2 size={12} aria-hidden="true" /> own JC
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
+    <span className="inline-flex items-center gap-1 text-[#6F4A1B]">
       <AlertTriangle size={12} aria-hidden="true" /> not buyer&rsquo;s JC
     </span>
   );
@@ -29,7 +29,9 @@ export default function BuyerCallStatus({ status, buyerJc, onLogCall }) {
   const due = isFollowUpDue(status);
 
   return (
-    <div className="mt-1 flex flex-col gap-1.5 border-t border-border pt-2 text-[13px] text-muted-foreground">
+    // Redesign 2026-12-29 (Pearl): sits in the card's foot band — called (green) vs not called
+    // (plain), follow-ups as soft chips, and a round Log call button.
+    <div className="flex flex-col gap-2 text-[13px] text-muted-foreground">
       {buyerJc && (
         <div className="flex items-center gap-2">
           <UserRound size={13} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
@@ -38,8 +40,8 @@ export default function BuyerCallStatus({ status, buyerJc, onLogCall }) {
       )}
 
       {lastAt ? (
-        <div className="flex items-start gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-2 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
-          <PhoneOutgoing size={14} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
+        <div className="flex items-start gap-2 rounded-xl bg-[#EEF8F1] px-3 py-2 text-[#145C37] shadow-[inset_0_0_0_1px_#CBE8D5]">
+          <PhoneOutgoing size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="font-semibold">
               Already called · {formatCallTime(new Date(lastAt).toISOString())}
@@ -54,7 +56,7 @@ export default function BuyerCallStatus({ status, buyerJc, onLogCall }) {
           </span>
         </div>
       ) : (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
           <PhoneCall size={13} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
           <span>Not called recently</span>
         </div>
@@ -74,13 +76,13 @@ export default function BuyerCallStatus({ status, buyerJc, onLogCall }) {
       )}
 
       {openFollowUp?.visitAt && (
-        <div className="flex items-center gap-2 text-sky-700 dark:text-sky-400">
+        <div className="flex items-center gap-2 rounded-xl bg-[#E8EEF8] px-3 py-1.5 text-[#2F4A7A]">
           <Store size={13} className="shrink-0" aria-hidden="true" />
           <span>Store visit {formatCallTime(openFollowUp.visitAt)}</span>
         </div>
       )}
       {openFollowUp?.followUpAt && (
-        <div className={`flex items-center gap-2 ${due ? 'font-medium text-destructive' : 'text-amber-700 dark:text-amber-400'}`}>
+        <div className={`flex items-center gap-2 rounded-xl px-3 py-1.5 ${due ? 'bg-[#FAE6E3] font-semibold text-[#86352E]' : 'bg-[#F8EBD5] text-[#6F4A1B]'}`}>
           <CalendarClock size={13} className="shrink-0" aria-hidden="true" />
           <span>Follow-up {due ? 'due' : ''} {formatCallTime(openFollowUp.followUpAt)}{openFollowUp.jcName ? ` · ${openFollowUp.jcName}` : ''}</span>
         </div>
@@ -91,7 +93,7 @@ export default function BuyerCallStatus({ status, buyerJc, onLogCall }) {
           type="button"
           variant="outline"
           size="sm"
-          className="mt-1 min-h-9 w-full gap-2"
+          className="min-h-10 w-full gap-2 rounded-full border-(--pearl-edge) bg-white font-semibold text-primary shadow-[var(--pearl-shadow)] hover:bg-white"
           onClick={(e) => {
             e.stopPropagation();
             onLogCall();

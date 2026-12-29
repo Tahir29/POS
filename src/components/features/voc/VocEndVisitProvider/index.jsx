@@ -196,7 +196,7 @@ export default function VocEndVisitProvider({ children }) {
       <Dialog open={visit?.stage === 'ask'} onOpenChange={(open) => { if (!open) setVisit(null); }}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader className="items-center gap-3 text-center">
-            <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span className="brand-coin flex size-12 items-center justify-center rounded-full">
               <MessageSquareHeart size={24} aria-hidden="true" />
             </span>
             <DialogTitle>Take {visit?.customer.name}&rsquo;s feedback?</DialogTitle>
@@ -205,10 +205,10 @@ export default function VocEndVisitProvider({ children }) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:flex-col">
-            <Button type="button" className="h-11 w-full" onClick={() => setVisit((v) => ({ ...v, stage: 'form' }))} autoFocus>
+            <Button type="button" className="h-11 w-full rounded-xl font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)]" onClick={() => setVisit((v) => ({ ...v, stage: 'form' }))} autoFocus>
               Take feedback
             </Button>
-            <Button type="button" variant="outline" className="h-11 w-full" onClick={skip}>
+            <Button type="button" variant="outline" className="h-11 w-full rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white" onClick={skip}>
               Skip &amp; end visit
             </Button>
           </DialogFooter>
@@ -243,7 +243,7 @@ export default function VocEndVisitProvider({ children }) {
                   <Button
                     type="button"
                     variant="ghost"
-                    className="h-9 shrink-0 gap-1 px-2 text-muted-foreground"
+                    className="h-9 shrink-0 gap-1 rounded-full px-3 text-muted-foreground hover:bg-[#F6EEEC]"
                     onClick={skip}
                     disabled={createVoc.isPending}
                   >

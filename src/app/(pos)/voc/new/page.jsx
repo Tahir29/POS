@@ -20,7 +20,7 @@ import {
 function BackHeader() {
   return (
     <div className="flex items-center gap-2">
-      <Button asChild variant="ghost" size="icon" className="-ml-2 size-9" aria-label="Back to Voice of Lucira">
+      <Button asChild variant="ghost" size="icon" className="size-9 rounded-full bg-white shadow-[inset_0_0_0_1px_var(--pearl-edge)]" aria-label="Back to Voice of Lucira">
         <Link href="/voc"><ArrowLeft size={18} aria-hidden="true" /></Link>
       </Button>
       <p className="text-sm text-muted-foreground">New feedback</p>
@@ -47,7 +47,7 @@ export default function NewVocPage() {
   if (!storeId) {
     return (
       <div className="p-4 md:p-6">
-        <div className="rounded-xl border border-border p-6 text-center">
+        <div className="app-card rounded-2xl p-6 text-center">
           <p className="text-sm text-muted-foreground">No store selected. Please switch to a store to take feedback.</p>
         </div>
       </div>
@@ -69,8 +69,8 @@ export default function NewVocPage() {
           </p>
         )}
         {today.data?.alreadyGiven && (
-          <div className="flex items-start gap-3 rounded-xl border border-status-in-stock/30 bg-status-in-stock/10 p-4 text-sm">
-            <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-status-in-stock" aria-hidden="true" />
+          <div className="flex items-start gap-3 rounded-2xl bg-[#EEF8F1] p-4 text-sm shadow-[inset_0_0_0_1px_#CBE8D5]">
+            <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#2F8A57]" aria-hidden="true" />
             <p className="text-foreground">
               {customerName} has already given feedback at {storeName ?? 'this store'} today. Only one response per customer per day is kept.
             </p>
@@ -106,7 +106,7 @@ export default function NewVocPage() {
         onSubmit={handleSubmit}
         header={(
           <div className="mb-3 flex items-center gap-2">
-            <Button asChild variant="ghost" size="icon" className="-ml-2 size-9 shrink-0" aria-label="Back to Voice of Lucira">
+            <Button asChild variant="ghost" size="icon" className="size-9 shrink-0 rounded-full bg-white shadow-[inset_0_0_0_1px_var(--pearl-edge)]" aria-label="Back to Voice of Lucira">
               <Link href="/voc"><ArrowLeft size={18} aria-hidden="true" /></Link>
             </Button>
             <div className="min-w-0">

@@ -6,8 +6,10 @@ import {
   ArrowLeft, Phone, Mail, MapPin, CreditCard,
   ClipboardList, BookOpen,
   ShoppingCart, FileText, RotateCcw, ArrowLeftRight, Coins, Gem, Receipt, Star, Info, Heart, History,
-  ExternalLink, Orbit,
+  ExternalLink, Orbit, Globe, Cake, HeartHandshake, Hash, Wallet, UserRound, Sparkles, AlertTriangle,
 } from 'lucide-react';
+import PearlStat from '@/components/shared/PearlStat';
+import { initialsOf } from '@/components/features/buyers/buyersUi';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSelector } from 'react-redux';
@@ -57,7 +59,6 @@ import { useLiveCatalogPrices }   from '@/hooks/catalog/useLiveCatalogPrices';
 import { useCrossStoreStockCodes } from '@/hooks/catalog/useCrossStoreStockCodes';
 import { useCountries, useStates, useCities, useIndiaCountryId } from '@/hooks/settings/useLocation';
 import ProductCard from '@/components/features/catalog/ProductCard';
-import { Badge } from '@/components/ui/badge';
 import Logo from '@/components/shared/Logo';
 import { formatAmountOrDash } from '@/lib/priceUtils';
 import { formatDateNumeric, todayDateString } from '@/lib/dateUtils';
@@ -103,6 +104,22 @@ function fmtWeight(grams) {
 }
 
 // ── Shared primitives ─────────────────────────────────────────────────────────
+// Redesign 2026-12-29 (Pearl): UI only — detail tiles, pearl rows, soft chips and rounded pearl fields.
+const FIELD = 'h-11 rounded-xl bg-white';
+const PEARL_BTN = 'rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)]';
+const ROW = 'flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--pearl-edge)]';
+
+function Detail({ icon: Icon, label, children }) {
+  return (
+    <div className="flex min-w-0 items-start gap-3 rounded-xl bg-[#FBF8F6] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+      <span className="brand-coin flex size-8 shrink-0 items-center justify-center rounded-full" aria-hidden="true"><Icon size={14} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+        <div className="mt-0.5 wrap-break-word text-sm text-foreground">{children}</div>
+      </div>
+    </div>
+  );
+}
 function TabLoading({ label }) {
   return <InlineLoader className="py-12" label={label} />;
 }
@@ -127,52 +144,24 @@ function ProfileTab({ customer }) {
   const oneviewMobile = knownMobile ? String(knownMobile).replace(/\D/g, '').slice(-10) : null;
   const oneviewBaseUrl = process.env.NEXT_PUBLIC_ONEVIEW_BASE_URL;
 
+  const address = customerAddress && (customerAddress.address || customerAddress.city)
+    ? [customerAddress.address, customerAddress.city, customerAddress.state, customerAddress.zip].filter(Boolean).join(', ')
+    : null;
+
   return (
-    <div className="flex flex-col gap-3 text-sm">
-      {customerMobile && (
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Phone size={15} className="shrink-0 text-muted-foreground/70" />
-          <PhoneLink phone={customerMobile} />
-        </div>
-      )}
-      {customerEmail && (
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Mail size={15} className="shrink-0 text-muted-foreground/70" />
-          <span className="truncate">{customerEmail}</span>
-        </div>
-      )}
-      {customerAddress && (customerAddress.address || customerAddress.city) && (
-        <div className="flex items-start gap-2 text-muted-foreground">
-          <MapPin size={15} className="shrink-0 text-muted-foreground/70 mt-0.5" />
-          <span>
-            {[customerAddress.address, customerAddress.city, customerAddress.state, customerAddress.zip]
-              .filter(Boolean).join(', ')}
-          </span>
-        </div>
-      )}
-      {customerPan && (
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <CreditCard size={15} className="shrink-0 text-muted-foreground/70" />
-          PAN: {customerPan}
-        </div>
-      )}
-      {taxNo && (
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <CreditCard size={15} className="shrink-0 text-muted-foreground/70" />
-          GSTIN: {taxNo}
-        </div>
-      )}
-      {partyCode && (
-        <p className="text-xs text-muted-foreground/70">Customer code: {partyCode}</p>
-      )}
-      {birthDate && (
-        <p className="text-xs text-muted-foreground">Birthday: {birthDate}</p>
-      )}
-      {anniversary && (
-        <p className="text-xs text-muted-foreground">Anniversary: {anniversary}</p>
-      )}
+    <div className="flex flex-col gap-4 text-sm">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {customerMobile && <Detail icon={Phone} label="Mobile"><PhoneLink phone={customerMobile} /></Detail>}
+        {customerEmail && <Detail icon={Mail} label="Email"><span className="break-all">{customerEmail}</span></Detail>}
+        {address && <Detail icon={MapPin} label="Address">{address}</Detail>}
+        {customerPan && <Detail icon={CreditCard} label="PAN">{customerPan}</Detail>}
+        {taxNo && <Detail icon={CreditCard} label="GSTIN">{taxNo}</Detail>}
+        {partyCode && <Detail icon={Hash} label="Customer code">{partyCode}</Detail>}
+        {birthDate && <Detail icon={Cake} label="Birthday">{birthDate}</Detail>}
+        {anniversary && <Detail icon={HeartHandshake} label="Anniversary">{anniversary}</Detail>}
+      </div>
       {customerId != null && oneviewBaseUrl && (
-        <Button type="button" variant="secondary" size="sm" className="self-start gap-1.5" onClick={async () => {
+        <Button type="button" variant="outline" className={`h-10 self-start gap-1.5 ${PEARL_BTN}`} onClick={async () => {
           const win = window.open('', '_blank');
           try {
             const res =  await fetch('/api/oneview/token', {
@@ -206,9 +195,11 @@ function CreditBalanceCard({ customerId }) {
   const total = sumCreditBalance(credits);
 
   return (
-    <div className="rounded-lg border border-border p-3 flex flex-col gap-2">
+    <div className="flex flex-col gap-3 rounded-2xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] p-4 shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)]">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground/70">Credit Balance</p>
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#6F4A1B]">
+          <Wallet size={14} aria-hidden="true" /> Credit Balance
+        </p>
         {isLoading ? (
           <span className="text-xs text-muted-foreground">Loading…</span>
         ) : isError ? (
@@ -216,13 +207,13 @@ function CreditBalanceCard({ customerId }) {
             Failed to load — retry
           </button>
         ) : (
-          <p className="text-sm font-semibold text-foreground">{fmt(total)}</p>
+          <p className="text-xl font-semibold tabular-nums text-foreground">{fmt(total)}</p>
         )}
       </div>
       {!isLoading && !isError && credits.length > 0 && (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-1.5">
           {credits.map((c) => (
-            <li key={`${c.document_id}-${c.transaction_id}`} className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <li key={`${c.document_id}-${c.transaction_id}`} className="flex items-center justify-between gap-2 rounded-lg bg-white/70 px-3 py-2 text-xs text-muted-foreground">
               <span className="truncate">
                 {c.document_name} · {c.document_no}
                 {c.document_date ? ` · ${fmtDate(c.document_date)}` : ''}
@@ -347,18 +338,18 @@ function EditTab({ customer, onSaved }) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, reportInvalidFields)} className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <form onSubmit={handleSubmit(onSubmit, reportInvalidFields)} className="flex flex-col gap-3">
+      <div className="grid grid-cols-1 gap-4 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)] sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_name">Full name <span className="text-destructive">*</span></Label>
-          <Input id="ep_name" {...register('party_name')} className="h-11" />
+          <Input id="ep_name" {...register('party_name')} className={FIELD} />
           {errors.party_name && <p className="text-sm text-destructive">{errors.party_name.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_mobile">Mobile <span className="text-destructive">*</span></Label>
           {isMaskedValue(raw?.mobile) ? (
-            <Input id="ep_mobile" value={formatMobileWithCountryCode(raw.mobile)} disabled className="h-11" />
+            <Input id="ep_mobile" value={formatMobileWithCountryCode(raw.mobile)} disabled className={FIELD} />
           ) : (
             <Controller
               name="mobile"
@@ -374,7 +365,7 @@ function EditTab({ customer, onSaved }) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_phone">Phone <span className="text-muted-foreground text-xs">(optional)</span></Label>
           {isMaskedValue(raw?.phone) ? (
-            <Input id="ep_phone" value={formatMobileWithCountryCode(raw.phone)} disabled className="h-11" />
+            <Input id="ep_phone" value={formatMobileWithCountryCode(raw.phone)} disabled className={FIELD} />
           ) : (
             <Controller
               name="phone"
@@ -389,43 +380,43 @@ function EditTab({ customer, onSaved }) {
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_email">Email</Label>
-          <Input id="ep_email" type="email" {...register('email')} className="h-11" />
+          <Input id="ep_email" type="email" {...register('email')} className={FIELD} />
           {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_pan">PAN</Label>
-          <Input id="ep_pan" {...register('pan_no')} disabled={isMaskedValue(raw?.pan_no)} className="h-11" style={{ textTransform: 'uppercase' }} />
+          <Input id="ep_pan" {...register('pan_no')} disabled={isMaskedValue(raw?.pan_no)} className={FIELD} style={{ textTransform: 'uppercase' }} />
           {errors.pan_no && <p className="text-sm text-destructive">{errors.pan_no.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_tax_no">GSTIN <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ep_tax_no" {...register('tax_no')} disabled={isMaskedValue(raw?.tax_no)} className="h-11" style={{ textTransform: 'uppercase' }} />
+          <Input id="ep_tax_no" {...register('tax_no')} disabled={isMaskedValue(raw?.tax_no)} className={FIELD} style={{ textTransform: 'uppercase' }} />
           {errors.tax_no && <p className="text-sm text-destructive">{errors.tax_no.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_passport_number">Passport No <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ep_passport_number" {...register('passport_number')} className="h-11" style={{ textTransform: 'uppercase' }} />
+          <Input id="ep_passport_number" {...register('passport_number')} className={FIELD} style={{ textTransform: 'uppercase' }} />
           {errors.passport_number && <p className="text-sm text-destructive">{errors.passport_number.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_aadhaar_number">Aadhaar No <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ep_aadhaar_number" type="text" inputMode="numeric" maxLength={12} {...register('aadhaar_number')} disabled={isMaskedValue(raw?.aadhaar_number ? String(raw.aadhaar_number) : '')} className="h-11" />
+          <Input id="ep_aadhaar_number" type="text" inputMode="numeric" maxLength={12} {...register('aadhaar_number')} disabled={isMaskedValue(raw?.aadhaar_number ? String(raw.aadhaar_number) : '')} className={FIELD} />
           {errors.aadhaar_number && <p className="text-sm text-destructive">{errors.aadhaar_number.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_dl_number">Driving License <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ep_dl_number" {...register('dl_number')} className="h-11" style={{ textTransform: 'uppercase' }} />
+          <Input id="ep_dl_number" {...register('dl_number')} className={FIELD} style={{ textTransform: 'uppercase' }} />
           {errors.dl_number && <p className="text-sm text-destructive">{errors.dl_number.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_pin">PIN Code</Label>
-          <Input id="ep_pin" type="text" inputMode="numeric" {...register('pin_code')} className="h-11" maxLength={6} />
+          <Input id="ep_pin" type="text" inputMode="numeric" {...register('pin_code')} className={FIELD} maxLength={6} />
           {errors.pin_code && <p className="text-sm text-destructive">{errors.pin_code.message}</p>}
         </div>
 
@@ -469,12 +460,12 @@ function EditTab({ customer, onSaved }) {
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_birth_date">Birth Date <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ep_birth_date" type="date" max={todayDateString()} {...register('birth_date')} className="h-11" />
+          <Input id="ep_birth_date" type="date" max={todayDateString()} {...register('birth_date')} className={FIELD} />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="ep_anniversary">Anniversary <span className="text-muted-foreground text-xs">(optional)</span></Label>
-          <Input id="ep_anniversary" type="date" max={todayDateString()} {...register('anniversary')} className="h-11" />
+          <Input id="ep_anniversary" type="date" max={todayDateString()} {...register('anniversary')} className={FIELD} />
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -484,7 +475,7 @@ function EditTab({ customer, onSaved }) {
             control={control}
             render={({ field }) => (
               <Select value={field.value != null ? String(field.value) : ''} onValueChange={(v) => field.onChange(Number(v))}>
-                <SelectTrigger className="h-11 w-full"><SelectValue placeholder="Select gender" /></SelectTrigger>
+                <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11"><SelectValue placeholder="Select gender" /></SelectTrigger>
                 <SelectContent>
                   {GENDER_OPTIONS.map((g) => <SelectItem key={g.value} value={String(g.value)}>{g.label}</SelectItem>)}
                 </SelectContent>
@@ -500,7 +491,7 @@ function EditTab({ customer, onSaved }) {
             control={control}
             render={({ field }) => (
               <Select value={field.value != null ? String(field.value) : ''} onValueChange={(v) => field.onChange(Number(v))}>
-                <SelectTrigger className="h-11 w-full"><SelectValue placeholder="Select marital status" /></SelectTrigger>
+                <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11"><SelectValue placeholder="Select marital status" /></SelectTrigger>
                 <SelectContent>
                   {MARITAL_STATUS_OPTIONS.map((m) => <SelectItem key={m.value} value={String(m.value)}>{m.label}</SelectItem>)}
                 </SelectContent>
@@ -516,7 +507,7 @@ function EditTab({ customer, onSaved }) {
             control={control}
             render={({ field }) => (
               <Select value={field.value != null ? String(field.value) : ''} onValueChange={(v) => field.onChange(Number(v))}>
-                <SelectTrigger className="h-11 w-full"><SelectValue placeholder="Select religion" /></SelectTrigger>
+                <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11"><SelectValue placeholder="Select religion" /></SelectTrigger>
                 <SelectContent>
                   {RELIGION_OPTIONS.map((r) => <SelectItem key={r.value} value={String(r.value)}>{r.label}</SelectItem>)}
                 </SelectContent>
@@ -525,13 +516,13 @@ function EditTab({ customer, onSaved }) {
           />
         </div>
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
         <Label>Address</Label>
-        <Input {...register('address')} className="h-11" placeholder="Address line 1" />
-        <Input {...register('address_1')} className="h-11" placeholder="Address line 2 (optional)" />
+        <Input {...register('address')} className={FIELD} placeholder="Address line 1" />
+        <Input {...register('address_1')} className={FIELD} placeholder="Address line 2 (optional)" />
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 rounded-2xl bg-white/70 p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
         <Label>PAN Document</Label>
         <PanDocumentUpload
           customerId={customer.customerId}
@@ -542,20 +533,20 @@ function EditTab({ customer, onSaved }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="flex items-center gap-2 cursor-pointer select-none">
+        <label className="flex min-h-11 cursor-pointer select-none items-center gap-2.5 rounded-xl bg-[#FBF8F6] px-3 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
           <Controller
             name="allow_credit"
             control={control}
             render={({ field }) => <Checkbox checked={field.value} onCheckedChange={field.onChange} />}
           />
-          <span className="text-sm text-foreground">Allow credit</span>
+          <span className="text-sm font-medium text-foreground">Allow credit</span>
         </label>
         {allowCredit && (
-          <Input id="ep_credit_limit" type="number" inputMode="numeric" placeholder="Credit limit" {...register('credit_limit')} className="h-11" />
+          <Input id="ep_credit_limit" type="number" inputMode="numeric" placeholder="Credit limit" {...register('credit_limit')} className={FIELD} />
         )}
       </div>
 
-      <Button type="submit" disabled={updateCustomer.isPending || !isDirty} className="h-11 mt-1">
+      <Button type="submit" disabled={updateCustomer.isPending || !isDirty} className="mt-1 h-12 rounded-xl text-[15px] font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)] sm:w-fit sm:px-8">
         {updateCustomer.isPending ? 'Saving…' : 'Save Changes'}
       </Button>
     </form>
@@ -573,8 +564,9 @@ function SchemesTab({ customerId }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
       {enrollments.map((e, idx) => (
-        <div key={e.enrollmentId ?? idx} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
-          <div className="min-w-0">
+        <div key={e.enrollmentId ?? idx} className={ROW}>
+          <span className="brand-coin flex size-9 shrink-0 items-center justify-center rounded-full" aria-hidden="true"><Gem size={15} /></span>
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-foreground truncate">{e.schemeName ?? 'Scheme'}</p>
             <p className="text-xs text-muted-foreground mt-0.5">
               {fmt(e.schemeAmount)}/month · {e.tenure} months
@@ -589,14 +581,14 @@ function SchemesTab({ customerId }) {
               </p>
             )}
           </div>
-          <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
+          <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
             e.status === 'cancelled'
-              ? 'bg-status-error/10 text-status-error'
+              ? 'bg-[#FAE6E3] text-[#86352E]'
               : e.status === 'active'
-                ? 'bg-status-in-stock/10 text-status-in-stock'
+                ? 'bg-[#E2F3E8] text-[#145C37]'
                 : (e.status === 'matured' || e.status === 'redeemed')
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'bg-muted text-muted-foreground'
+                  ? 'bg-[#E8EEF8] text-[#2F4A7A]'
+                  : 'bg-[#F3EFED] text-[#6B5B58]'
           }`}>
             {e.status}
           </span>
@@ -612,15 +604,13 @@ function InsightCard({ insight }) {
 
   return (
     <div
-      className={`flex items-start gap-2.5 rounded-lg border p-3 ${
-        elevated ? 'border-status-error/30 bg-status-error/5' : 'border-accent/30 bg-accent/5'
+      className={`flex items-start gap-3 rounded-xl p-3.5 ${
+        elevated ? 'bg-[#FDF3F1] shadow-[inset_0_0_0_1px_#F2D3CE]' : 'bg-[#FCF6EC] shadow-[inset_0_0_0_1px_#EEDCBC]'
       }`}
     >
-      <Icon
-        size={16}
-        className={`shrink-0 mt-0.5 ${elevated ? 'text-status-error' : 'text-accent'}`}
-        aria-hidden="true"
-      />
+      <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${elevated ? 'bg-[#FAE6E3] text-[#86352E]' : 'bg-[#F8EBD5] text-[#6F4A1B]'}`} aria-hidden="true">
+        {elevated ? <AlertTriangle size={15} /> : <Icon size={15} />}
+      </span>
       <div className="min-w-0">
         <p className="text-sm font-semibold text-foreground">{insight.title}</p>
         {insight.detail && <p className="text-xs text-muted-foreground mt-0.5">{insight.detail}</p>}
@@ -633,9 +623,9 @@ function DocumentRow({ doc }) {
   const weight = fmtWeight(doc.net_weight ?? doc.weight);
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
+    <div className={ROW}>
       <div className="min-w-0">
-        <p className="text-sm font-medium text-foreground truncate">{doc.document_no ?? '—'}</p>
+        <p className="text-sm font-semibold text-foreground truncate">{doc.document_no ?? '—'}</p>
         <p className="text-xs text-muted-foreground mt-0.5">
           {doc.document_date ? fmtDate(doc.document_date) : '—'}
           {doc.pieces != null ? ` · ${doc.pieces} pc` : ''}
@@ -644,7 +634,7 @@ function DocumentRow({ doc }) {
       </div>
       <div className="text-right shrink-0">
         {doc.net_amount != null && <p className="text-sm font-semibold text-foreground">{fmt(doc.net_amount)}</p>}
-        {doc.balance_amount > 0 && <p className="text-xs text-status-error">Due {fmt(doc.balance_amount)}</p>}
+        {doc.balance_amount > 0 && <p className="mt-0.5 rounded-full bg-[#FAE6E3] px-2 py-0.5 text-[11px] font-semibold text-[#86352E]">Due {fmt(doc.balance_amount)}</p>}
       </div>
     </div>
   );
@@ -665,34 +655,17 @@ function Customer360Tab({ customerId }) {
   return (
     <div className="flex flex-col gap-4">
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-        <div className="rounded-lg border border-border p-3">
-          <p className="text-xs text-muted-foreground/70">Total Earnings</p>
-          <p className="text-sm font-semibold text-status-in-stock mt-0.5">{fmt(totals.invoiceTotal)}</p>
-        </div>
-        <div className="rounded-lg border border-border p-3">
-          <p className="text-xs text-muted-foreground/70">Credit Balance</p>
-          <p className="text-sm font-semibold mt-0.5 text-foreground">
-            {creditsLoading ? '…' : fmt(creditBalance)}
-          </p>
-        </div>
-        <div className="rounded-lg border border-border p-3">
-          <p className="text-xs text-muted-foreground/70">Invoices</p>
-          <p className="text-sm font-semibold text-foreground mt-0.5">{documents.invoice.length}</p>
-        </div>
-        <div className="rounded-lg border border-border p-3">
-          <p className="text-xs text-muted-foreground/70">Orders</p>
-          <p className="text-sm font-semibold text-foreground mt-0.5">{documents.order.length}</p>
-        </div>
-        <div className="rounded-lg border border-border p-3">
-          <p className="text-xs text-muted-foreground/70">Returns</p>
-          <p className="text-sm font-semibold text-foreground mt-0.5">{documents.return.length}</p>
-        </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <PearlStat compact tone="green" icon={Wallet} label="Total Earnings" value={fmt(totals.invoiceTotal)} className="col-span-2 sm:col-span-1" />
+        <PearlStat compact icon={Coins} label="Credit Balance" value={creditsLoading ? '…' : fmt(creditBalance)} />
+        <PearlStat compact icon={FileText} label="Invoices" value={documents.invoice.length} />
+        <PearlStat compact icon={ShoppingCart} label="Orders" value={documents.order.length} />
+        <PearlStat compact icon={RotateCcw} label="Returns" value={documents.return.length} />
       </div>
 
       {insights.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Sales Insights</p>
+          <h3 className="app-section-title flex items-center gap-1.5"><Sparkles size={15} className="text-primary/70" aria-hidden="true" /> Sales Insights</h3>
           {insights.map((insight, idx) => (
             <InsightCard key={insight.title ?? idx} insight={insight} />
           ))}
@@ -704,14 +677,12 @@ function Customer360Tab({ customerId }) {
           tabs={DOC_TYPES}
           value={docType}
           onChange={setDocType}
-          variant="chip"
           scrollable
-          className="-mx-1 px-1"
         />
         {activeDocs.length === 0 ? (
           <TabEmpty icon={ClipboardList} label={`No ${activeLabel.toLowerCase()} records.`} />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {activeDocs.map((doc, idx) => (
               <DocumentRow key={doc.transaction_id ?? doc.document_id ?? idx} doc={doc} />
             ))}
@@ -770,15 +741,17 @@ function LucraCoinsCard({ customerMobile, customerId }) {
   const settingsLoading = !!activeStoreId && loyaltySettings === undefined;
 
   return (
-    <div className="rounded-xl border border-border bg-gradient-to-br from-amber-50 to-card p-4 flex flex-col gap-3">
+    <div className="rates-card flex flex-col gap-3 rounded-2xl p-5">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-foreground">Lucira Coins Balance</p>
-          <p className="text-xs text-muted-foreground mt-0.5">1 Coin = 1 Rupee</p>
+        <div className="flex items-center gap-3">
+          <span className="rates-coin flex size-11 shrink-0 items-center justify-center rounded-full" aria-hidden="true"><Coins size={19} /></span>
+          <div>
+            <p className="text-sm font-semibold text-foreground">Lucira Coins Balance</p>
+            <p className="mt-0.5 text-xs text-[#6F4A1B]/80">1 Coin = 1 Rupee</p>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-card border border-border px-3 py-1.5 shrink-0">
-          <Coins size={16} className="text-amber-500" aria-hidden="true" />
-          <span className="text-base font-bold text-foreground tabular-nums">
+        <div className="shrink-0">
+          <span className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
             {!customerMobile || settingsLoading || isLoading ? '—' : points.toLocaleString('en-IN')}
           </span>
         </div>
@@ -801,15 +774,16 @@ function PointsTab({ customerMobile, customerId }) {
   );
 }
 
-// Same flag shape/position ProductCard's own StockBadge uses (left-0,
-// rounded flag) — one consistent badge system, not a foreign label bolted on.
-function WebsiteFlag({ stacked }) {
+// Redesign 2026-12-29 (Pearl): a cocoa pill shaped like the card's own stock pill, sitting inside the photo — under
+// the stock pill when there is one — instead of a ribbon glued to the card's edge. `className` sets its position.
+function WebsiteFlag({ className = '' }) {
   return (
-    <div className={`absolute left-0 z-10 ${stacked ? 'top-10' : 'top-3'}`}>
-      <Badge className="h-auto rounded-l-none rounded-r-full bg-primary/95 py-0.5 pl-2 pr-2.5 text-[10px] font-semibold text-primary-foreground shadow-sm sm:py-1 sm:pl-2.5 sm:pr-3 sm:text-[11px]">
-        On website
-      </Badge>
-    </div>
+    <span
+      className={`pointer-events-none absolute z-10 inline-flex items-center gap-1 rounded-full bg-primary/90 px-2.5 py-1 text-[11px] font-semibold leading-[1.1] text-primary-foreground shadow-[0_4px_12px_-4px_rgba(40,30,28,0.45)] backdrop-blur-sm max-sm:px-2 max-sm:text-[10px] ${className}`}
+    >
+      <Globe size={11} className="shrink-0" aria-hidden="true" />
+      On website
+    </span>
   );
 }
 
@@ -819,20 +793,20 @@ function WebsiteFlag({ stacked }) {
 // a button: there's nowhere real for it to navigate to.
 function WebsiteItemCard({ title, image, price, comparePrice, meta }) {
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden app-card text-left ">
-      <div className="relative aspect-square w-full overflow-hidden bg-muted">
+    <div className="product-card flex h-full w-full flex-col overflow-hidden p-2 text-left">
+      <div className="product-well relative aspect-square w-full overflow-hidden">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt={title ?? ''} className="h-full w-full object-cover" />
+          <img src={image} alt={title ?? ''} className="h-full w-full object-cover mix-blend-multiply" />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-muted">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5">
             <Logo variant="icon" color="brown" width={32} height={32} className="opacity-40" />
             <span className="text-[10px] text-muted-foreground/60 tracking-wide">No image</span>
           </div>
         )}
-        <WebsiteFlag stacked={false} />
+        <WebsiteFlag className="left-2 top-2" />
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 border-t border-border p-2.5 sm:p-3.5">
+      <div className="flex flex-1 flex-col gap-1.5 px-1.5 pt-3 pb-1.5 sm:px-2">
         <span className="min-h-4 text-xs sm:block hidden text-muted-foreground">{meta ?? ' '}</span>
         {price != null ? (
           <p className="flex flex-wrap items-baseline gap-x-1.5 font-sans text-sm font-bold text-foreground sm:text-base md:text-lg">
@@ -894,7 +868,8 @@ function WebsiteProductCard({ catalogRow, price, isPricing, realStock }) {
   const showStockBadge = realStock != null;
   return (
     <div className="relative">
-      <WebsiteFlag stacked={showStockBadge} />
+      {/* The card's photo sits 0.5rem in, its pills another 0.5rem; under the stock pill when that shows. */}
+      <WebsiteFlag className={`left-4 ${showStockBadge ? 'top-11 max-sm:top-10' : 'top-4'}`} />
       <ProductCard
         product={{ ...catalogRow, price, is_pricing: isPricing }}
         showStockBadge={showStockBadge}
@@ -1099,7 +1074,7 @@ export default function CustomerDetailPage() {
   };
 
   return (
-    <div className="p-4 pb-8 flex flex-col gap-4 w-full">
+    <div className="flex w-full flex-col gap-4 p-4 pb-8 md:p-6">
       {isLoading && (
         <InlineLoader
           className="py-16"
@@ -1108,11 +1083,11 @@ export default function CustomerDetailPage() {
       )}
 
       {isError && !isLoading && (
-        <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <p className="text-sm text-destructive">
+        <div className="app-card flex flex-col items-center gap-3 rounded-2xl py-16 text-center">
+          <p className="text-sm text-[#86352E]">
             {fallbackCustomerName ? `Failed to load ${fallbackCustomerName}'s profile.` : 'Failed to load customer.'}
           </p>
-          <Button type="button" variant="outline" onClick={refetch}>Retry</Button>
+          <Button type="button" variant="outline" className={`h-11 ${PEARL_BTN}`} onClick={refetch}>Retry</Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => router.push('/dashboard')}>
             Back to Dashboard
           </Button>
@@ -1120,36 +1095,52 @@ export default function CustomerDetailPage() {
       )}
 
       {customer && !isLoading && (
-        <div className="app-card p-4 flex flex-col gap-4 ">
-          <div className='flex align-top justify-start gap-4'>
+        <div className="flex flex-col gap-4">
+          {/* Redesign 2026-12-29 (Pearl): gold customer header, the POS's segmented tabs in a pinned glass bar, then
+              the active tab in a pearl card. */}
+          <div className="rates-card flex items-center gap-3 rounded-2xl p-4 sm:gap-4 sm:p-5">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="icon"
               onClick={() => router.push('/dashboard')}
               aria-label="Back to dashboard"
-              className="h-9 w-9 -ml-2 shrink-0"
+              className={`size-10 shrink-0 rounded-full ${PEARL_BTN}`}
             >
               <ArrowLeft size={18} aria-hidden="true" />
             </Button>
-            <div>
-              <h2 className="text-base font-bold text-foreground">{customer.customerName ?? fallbackCustomerName}</h2>
-              {customer.raw?.party_code && customer.raw.party_code !== 'NA' && (
-                <p className="text-xs text-muted-foreground/70 mt-0.5">Code: {customer.raw.party_code}</p>
-              )}
+            <span className="brand-coin flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold tracking-wide sm:size-14 sm:text-base" aria-hidden="true">
+              {initialsOf(customer.customerName ?? fallbackCustomerName)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-lg font-semibold tracking-tight text-foreground sm:text-xl">{customer.customerName ?? fallbackCustomerName}</h1>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#6F4A1B]">
+                {customer.raw?.party_code && customer.raw.party_code !== 'NA' && (
+                  <span className="rounded-full bg-white/70 px-2 py-0.5 font-medium">Code: {customer.raw.party_code}</span>
+                )}
+                {customer.customerMobile && (
+                  <span className="flex items-center gap-1"><Phone size={12} aria-hidden="true" /><PhoneLink phone={customer.customerMobile} /></span>
+                )}
+                {isLoggedInCustomer && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E2F3E8] px-2 py-0.5 font-semibold text-[#145C37]">
+                    <UserRound size={11} aria-hidden="true" /> In session
+                  </span>
+                )}
+              </div>
             </div>
           </div>
-          
-          <PillTabs
-            tabs={visibleTabs}
-            value={activeTab}
-            onChange={setActiveTab}
-            getKey={(t) => t}
-            getLabel={(t) => TAB_LABELS[t]}
-            variant="chip"
-            scrollable
-            className="-mx-1 px-1"
-          />
+
+          <div className="glass-strong sticky top-2 z-10 rounded-2xl p-1.5">
+            <PillTabs
+              tabs={visibleTabs}
+              value={activeTab}
+              onChange={setActiveTab}
+              getKey={(t) => t}
+              getLabel={(t) => TAB_LABELS[t]}
+              scrollable
+            />
+          </div>
+          <div className="app-card rounded-2xl p-4 sm:p-5">
           <div className={TEXT_TABS.includes(activeTab) ? 'max-w-full w-full' : 'w-full'}>
             {activeTab === 'profile' && <ProfileTab customer={customer} />}
             {activeTab === 'edit'    && <EditTab customer={customer} onSaved={handleSaved} />}
@@ -1161,7 +1152,7 @@ export default function CustomerDetailPage() {
             {activeTab === 'RecentlyViewed' && <RecentlyViewedTab customerId={customer.customerId} customerMobile={customer.customerMobile} customerEmail={customer.customerEmail} />}
             {activeTab === 'ticketing' && <TicketList partyId={customer.customerId} />}
           </div>
-
+          </div>
         </div>
       )}
     </div>

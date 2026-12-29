@@ -34,6 +34,8 @@ function usePageTitle() {
   const pathname = usePathname();
   
   if (pathname.startsWith('/products/')) return 'Product Detail';
+  // A customer's profile URL ends in their id; show a name for the page instead of the number.
+  if (pathname.startsWith('/customers/')) return 'Customer Profile';
 
   const match = ALL_NAV_ITEMS.find(
     (item) => pathname === item.href || pathname.startsWith(item.href + '/')

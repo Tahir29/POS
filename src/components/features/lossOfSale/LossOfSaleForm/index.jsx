@@ -37,9 +37,12 @@ function Choice({ multiple, selected, onClick, children }) {
       aria-checked={selected}
       onClick={onClick}
       className={cn(
-        'flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors',
+        // Redesign 2026-12-29 (Pearl): same answer tiles as the Voice of Lucira form.
+        'flex min-h-12 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-all active:scale-[0.99]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-background text-foreground hover:bg-muted',
+        selected
+          ? 'border-primary bg-[#F6EEEC] text-primary shadow-[0_6px_16px_-12px_rgba(90,65,63,0.7)]'
+          : 'border-(--pearl-edge) bg-white text-foreground hover:bg-[#FBF8F6]',
       )}
     >
       <span
@@ -47,7 +50,7 @@ function Choice({ multiple, selected, onClick, children }) {
         className={cn(
           'flex size-5 shrink-0 items-center justify-center border',
           multiple ? 'rounded-md' : 'rounded-full',
-          selected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40',
+          selected ? 'border-primary bg-primary text-primary-foreground' : 'border-[#D9CFCC] bg-white',
         )}
       >
         {selected && <Check size={12} strokeWidth={3} />}
@@ -60,7 +63,7 @@ function Choice({ multiple, selected, onClick, children }) {
 function Fixed({ label, value }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</dt>
       <dd className="text-sm font-medium text-foreground wrap-break-word">{value || '—'}</dd>
     </div>
   );
@@ -81,26 +84,26 @@ function QuestionCard({ question, number, value, otherText, answered, highlighte
     <div
       id={`los-${question.id}`}
       className={cn(
-        'flex flex-col gap-3 app-card p-4 transition-shadow sm:p-5',
-        highlighted ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
+        'flex flex-col gap-3.5 app-card rounded-2xl p-4 transition-shadow sm:p-5',
+        highlighted ? 'ring-2 ring-[#C4574C]/40' : '',
       )}
     >
       <div className="flex gap-3">
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-            answered ? 'bg-status-in-stock text-white' : 'bg-muted text-muted-foreground',
+            'flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+            answered ? 'bg-[#E2F3E8] text-[#145C37]' : 'brand-coin',
           )}
         >
           {answered ? <Check size={14} strokeWidth={3} /> : number}
         </span>
-        <p id={labelId} className="pt-0.5 text-sm font-semibold leading-snug text-foreground sm:text-base">
+        <p id={labelId} className="pt-1 text-sm font-semibold leading-snug text-foreground sm:text-base">
           {question.text}
           {question.required ? <span className="text-destructive"> *</span> : <span className="font-normal text-muted-foreground"> (optional)</span>}
         </p>
       </div>
-      {multiple && <p className="-mt-1 text-xs text-muted-foreground sm:pl-10">Pick all that apply.</p>}
+      {multiple && <p className="-mt-1 text-xs text-muted-foreground sm:pl-11">Pick all that apply.</p>}
 
       {question.type === 'single' || multiple ? (
         <div role={multiple ? 'group' : 'radiogroup'} aria-labelledby={labelId} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -117,6 +120,7 @@ function QuestionCard({ question, number, value, otherText, answered, highlighte
           maxLength={TEXT_MAX.long}
           rows={4}
           aria-labelledby={labelId}
+          className="rounded-xl bg-white"
           placeholder="Type here"
         />
       ) : (
@@ -127,7 +131,7 @@ function QuestionCard({ question, number, value, otherText, answered, highlighte
           maxLength={question.type === 'number' ? 15 : TEXT_MAX.short}
           aria-labelledby={labelId}
           placeholder={question.type === 'number' ? 'Enter a number' : 'Type here'}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
         />
       )}
 
@@ -139,7 +143,7 @@ function QuestionCard({ question, number, value, otherText, answered, highlighte
           maxLength={OTHER_TEXT_MAX}
           placeholder="Please specify"
           aria-label={`Other answer for ${question.text}`}
-          className="h-11"
+          className="h-11 rounded-xl bg-white"
         />
       )}
     </div>
@@ -199,11 +203,11 @@ export default function LossOfSaleForm({ storeId, storeName, customer, initialJc
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-      <div id="los-progress" className="sticky top-0 z-20 -mx-4 -mt-4 border-b border-border bg-background/95 px-4 pt-4 pb-3 backdrop-blur md:-mx-6 md:-mt-6 md:px-6 md:pt-5">
+      <div id="los-progress" className="glass-strong sticky top-2 z-20 rounded-2xl px-4 pt-3 pb-3 md:px-5">
         {header}
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span className="font-medium text-foreground">{answeredCount} of {required.length} required answered</span>
-          <span className="tabular-nums text-muted-foreground">{percent}%</span>
+          <span className="rounded-full bg-[#F6EEEC] px-2 py-0.5 text-xs font-semibold tabular-nums text-primary">{percent}%</span>
         </div>
         <div
           role="progressbar"
@@ -211,15 +215,15 @@ export default function LossOfSaleForm({ storeId, storeName, customer, initialJc
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-[#F3EFED]"
         >
-          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
+          <div className="h-full rounded-full bg-[linear-gradient(90deg,#7A5A57,#5A413F)] transition-[width] duration-300" style={{ width: `${percent}%` }} />
         </div>
       </div>
 
       {notice}
 
-      <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-muted/40 p-4 sm:grid-cols-4 sm:p-5">
+      <dl className="rates-card grid grid-cols-2 gap-3 rounded-2xl p-4 sm:grid-cols-4 sm:p-5">
         <Fixed label="Store" value={storeName} />
         <Fixed label="Date" value={todayLabel()} />
         <Fixed label="Customer" value={customer.name} />
@@ -229,8 +233,8 @@ export default function LossOfSaleForm({ storeId, storeName, customer, initialJc
       <div
         id="los-jc"
         className={cn(
-          'flex flex-col gap-2 app-card p-4 sm:p-5',
-          highlight === 'jc' && !jcName ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
+          'flex flex-col gap-2 app-card rounded-2xl p-4 sm:p-5',
+          highlight === 'jc' && !jcName ? 'ring-2 ring-[#C4574C]/40' : '',
         )}
       >
         <p className="text-sm font-semibold text-foreground sm:text-base">
@@ -255,12 +259,12 @@ export default function LossOfSaleForm({ storeId, storeName, customer, initialJc
         />
       ))}
 
-      <div className="sticky bottom-0 z-20 -mx-4 -mb-8 mt-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:-mb-6 md:px-6">
+      <div className="glass-strong sticky bottom-2 z-20 mt-2 rounded-2xl px-4 py-3 md:px-5">
         <div className="flex items-center justify-between gap-3">
           <p className="hidden text-sm text-muted-foreground sm:block">
             {answeredCount === required.length ? 'All required questions answered.' : `${required.length - answeredCount} required left`}
           </p>
-          <Button type="submit" className="h-12 w-full sm:w-auto sm:min-w-56" disabled={isSubmitting}>
+          <Button type="submit" className="h-12 w-full rounded-xl text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgba(90,65,63,0.7)] sm:w-auto sm:min-w-56" disabled={isSubmitting}>
             {isSubmitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Saving…</> : 'Submit loss of sale'}
           </Button>
         </div>

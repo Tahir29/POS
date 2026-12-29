@@ -55,9 +55,9 @@ function BuyerPoints({ companyId, partyId, mobile, points: preloadedPoints }) {
   return (
     <span
       ref={ref}
-      className="mt-1 inline-flex w-fit app-chip-gold"
+      className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-[#F6EEEC] px-2 py-0.5 text-[10.5px] font-semibold text-primary"
     >
-      <Coins size={12} className="shrink-0 text-amber-500" aria-hidden="true" />
+      <Coins size={12} className="shrink-0 text-primary/70" aria-hidden="true" />
       {loading ? 'Lucira points …' : ready ? `${points.toLocaleString('en-IN')} Lucira points` : 'Lucira points —'}
     </span>
   );

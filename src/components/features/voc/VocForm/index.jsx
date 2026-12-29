@@ -13,11 +13,13 @@ import {
   SECTIONS, OTHER_VALUE, OTHER_TEXT_MAX, visibleQuestions, isAnswered, progress,
 } from '@/lib/voc/questions';
 
+// Redesign 2026-12-29 (Pearl): soft rose / amber / green score chips; the picked one fills in.
 const NPS_TONE = {
-  low:  { idle: 'border-status-error/30 text-status-error hover:bg-status-error/10', active: 'border-status-error bg-status-error text-white' },
-  mid:  { idle: 'border-status-made-order/30 text-status-made-order hover:bg-status-made-order/10', active: 'border-status-made-order bg-status-made-order text-white' },
-  high: { idle: 'border-status-in-stock/30 text-status-in-stock hover:bg-status-in-stock/10', active: 'border-status-in-stock bg-status-in-stock text-white' },
+  low:  { idle: 'border-[#F1D3CF] bg-[#FDF3F1] text-[#86352E] hover:bg-[#FAE6E3]', active: 'border-[#C4574C] bg-[#C4574C] text-white shadow-[0_8px_18px_-10px_rgba(196,87,76,0.8)]' },
+  mid:  { idle: 'border-[#EEDCBC] bg-[#FCF6EC] text-[#6F4A1B] hover:bg-[#F8EBD5]', active: 'border-[#B8894A] bg-[#B8894A] text-white shadow-[0_8px_18px_-10px_rgba(184,137,74,0.8)]' },
+  high: { idle: 'border-[#CBE8D5] bg-[#EEF8F1] text-[#145C37] hover:bg-[#E2F3E8]', active: 'border-[#2F8A57] bg-[#2F8A57] text-white shadow-[0_8px_18px_-10px_rgba(47,138,87,0.8)]' },
 };
+const FIELD = 'h-11 rounded-xl bg-white';
 const npsTone = (n) => NPS_TONE[n >= 9 ? 'high' : n >= 7 ? 'mid' : 'low'];
 const questionNumber = (q) => q.id.slice(1);
 const REFERRALS_MAX = 5;
@@ -41,16 +43,18 @@ function OptionButton({ selected, onClick, children }) {
       aria-checked={selected}
       onClick={onClick}
       className={cn(
-        'flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors',
+        'flex min-h-12 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-all active:scale-[0.99]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-background text-foreground hover:bg-muted',
+        selected
+          ? 'border-primary bg-[#F6EEEC] text-primary shadow-[0_6px_16px_-12px_rgba(90,65,63,0.7)]'
+          : 'border-(--pearl-edge) bg-white text-foreground hover:bg-[#FBF8F6]',
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
           'flex size-5 shrink-0 items-center justify-center rounded-full border',
-          selected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40',
+          selected ? 'border-primary bg-primary text-primary-foreground' : 'border-[#D9CFCC] bg-white',
         )}
       >
         {selected && <Check size={12} strokeWidth={3} />}
@@ -99,26 +103,26 @@ function QuestionCard({ question, value, otherText, answered, highlighted, hint,
     <div
       id={`voc-${question.id}`}
       className={cn(
-        'relative scroll-mt-40 flex flex-col gap-3 app-card p-4 sm:p-5 transition-shadow',
-        highlighted ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
+        'relative scroll-mt-40 flex flex-col gap-3.5 app-card rounded-2xl p-4 sm:p-5 transition-shadow',
+        highlighted ? 'ring-2 ring-[#C4574C]/40' : '',
       )}
     >
       <div className="flex gap-3">
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-            answered ? 'bg-status-in-stock text-white' : 'bg-muted text-muted-foreground',
+            'flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+            answered ? 'bg-[#E2F3E8] text-[#145C37]' : 'brand-coin',
           )}
         >
           {answered ? <Check size={14} strokeWidth={3} /> : questionNumber(question)}
         </span>
-        <p id={labelId} className="pt-0.5 text-sm font-semibold leading-snug text-foreground sm:text-base">
+        <p id={labelId} className="pt-1 text-sm font-semibold leading-snug text-foreground sm:text-base">
           <span className="sr-only">Question {questionNumber(question)}: </span>
           {question.text}
         </p>
       </div>
-      {hint && <p className="text-xs text-muted-foreground sm:pl-10">{hint}</p>}
+      {hint && <p className="rounded-xl bg-[#E8EEF8] px-3 py-2 text-xs font-medium text-[#2F4A7A] sm:ml-11">{hint}</p>}
 
       {question.type === 'nps' ? (
         <NpsScale question={question} value={value} onAnswer={onAnswer} labelId={labelId} />
@@ -144,7 +148,7 @@ function QuestionCard({ question, value, otherText, answered, highlighted, hint,
           maxLength={OTHER_TEXT_MAX}
           placeholder="Please specify"
           aria-label={`Other answer for question ${questionNumber(question)}`}
-          className="h-11"
+          className={FIELD}
         />
       )}
     </div>
@@ -208,11 +212,11 @@ export default function VocForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-      <div id="voc-progress" className="sticky top-0 z-20 -mx-4 -mt-4 border-b border-border bg-background/95 px-4 pt-4 pb-3 backdrop-blur md:-mx-6 md:-mt-6 md:px-6 md:pt-5">
+      <div id="voc-progress" className="glass-strong sticky top-2 z-20 rounded-2xl px-4 pt-3 pb-3 md:px-5">
         {header}
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span className="font-medium text-foreground">{answered} of {total} answered</span>
-          <span className="tabular-nums text-muted-foreground">{percent}%</span>
+          <span className="rounded-full bg-[#F6EEEC] px-2 py-0.5 text-xs font-semibold tabular-nums text-primary">{percent}%</span>
         </div>
         <div
           role="progressbar"
@@ -220,9 +224,9 @@ export default function VocForm({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-[#F3EFED]"
         >
-          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
+          <div className="h-full rounded-full bg-[linear-gradient(90deg,#7A5A57,#5A413F)] transition-[width] duration-300" style={{ width: `${percent}%` }} />
         </div>
         <div className="mt-2.5 -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
           {sections.map((s) => {
@@ -233,10 +237,10 @@ export default function VocForm({
                 type="button"
                 onClick={() => scrollTo(`voc-section-${s.id}`)}
                 className={cn(
-                  'relative flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                  'relative flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
                   complete
-                    ? 'border-status-in-stock/40 bg-status-in-stock/10 text-status-in-stock'
-                    : 'border-border text-muted-foreground hover:bg-muted',
+                    ? 'bg-[#E2F3E8] text-[#145C37]'
+                    : 'bg-white text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)] hover:text-foreground',
                 )}
               >
                 {complete && <Check size={12} strokeWidth={3} aria-hidden="true" />}
@@ -251,13 +255,14 @@ export default function VocForm({
       <div
         id="voc-jc"
         className={cn(
-          'scroll-mt-40 flex flex-col gap-2 app-card p-4 sm:p-5',
-          highlight === 'jc' && !jcName ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
+          'scroll-mt-40 flex flex-col gap-2 app-card rounded-2xl p-4 sm:p-5',
+          highlight === 'jc' && !jcName ? 'ring-2 ring-[#C4574C]/40' : '',
         )}
       >
         <p className="text-sm font-semibold text-foreground sm:text-base">
           Jewelry Consultant <span className="text-destructive">*</span>
         </p>
+        <p className="-mt-1 text-xs text-muted-foreground">Who served this customer today.</p>
         <div className="sm:max-w-sm">
           <SalesPersonSelect companyId={storeId} value={jcId} onChange={setJcId} />
         </div>
@@ -265,7 +270,7 @@ export default function VocForm({
 
       {sections.map((s) => (
         <section key={s.id} id={`voc-section-${s.id}`} className="scroll-mt-40 flex flex-col gap-3" aria-label={s.title}>
-          <h2 className="px-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{s.title}</h2>
+          <h2 className="app-section-title px-1 pt-2">{s.title}</h2>
           {s.questions.map((q) => (
             <QuestionCard
               key={q.id}
@@ -286,12 +291,12 @@ export default function VocForm({
         id="voc-referrals"
         aria-labelledby="voc-referrals-title"
         className={cn(
-          'scroll-mt-40 flex flex-col gap-3 app-card p-4 sm:p-5',
-          highlight === 'referrals' ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
+          'scroll-mt-40 flex flex-col gap-3 app-card rounded-2xl p-4 sm:p-5',
+          highlight === 'referrals' ? 'ring-2 ring-[#C4574C]/40' : '',
         )}
       >
         <div className="flex gap-3">
-          <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <span aria-hidden="true" className="brand-coin flex size-8 shrink-0 items-center justify-center rounded-full">
             <UserPlus size={14} />
           </span>
           <div>
@@ -310,7 +315,7 @@ export default function VocForm({
               maxLength={100}
               placeholder="Name"
               aria-label={`Referral ${i + 1} name`}
-              className="h-11"
+              className={FIELD}
             />
             <Input
               value={r.mobile}
@@ -319,13 +324,13 @@ export default function VocForm({
               maxLength={14}
               placeholder="10-digit mobile"
               aria-label={`Referral ${i + 1} mobile`}
-              className="order-3 col-span-2 h-11 sm:order-0 sm:col-span-1"
+              className={`${FIELD} order-3 col-span-2 sm:order-0 sm:col-span-1`}
             />
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="size-11 text-muted-foreground"
+              className="size-11 rounded-xl text-muted-foreground hover:bg-[#FAE6E3] hover:text-[#86352E]"
               onClick={() => setReferrals((prev) => prev.filter((_, j) => j !== i))}
               aria-label={`Remove referral ${i + 1}`}
             >
@@ -338,7 +343,7 @@ export default function VocForm({
           <Button
             type="button"
             variant="outline"
-            className="h-11 gap-1.5 self-start"
+            className="h-11 gap-1.5 self-start rounded-xl border-dashed border-(--pearl-edge-warm) bg-white text-primary hover:bg-[#FBF8F6]"
             onClick={() => setReferrals((prev) => [...prev, { name: '', mobile: '' }])}
           >
             <Plus size={16} aria-hidden="true" /> Add referral
@@ -346,12 +351,12 @@ export default function VocForm({
         )}
       </section>
 
-      <div className="sticky bottom-0 z-20 -mx-4 -mb-8 mt-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:-mb-6 md:px-6">
+      <div className="glass-strong sticky bottom-2 z-20 mt-2 rounded-2xl px-4 py-3 md:px-5">
         <div className="flex items-center justify-between gap-3">
           <p className="hidden text-sm text-muted-foreground sm:block">
             {answered === total ? 'All questions answered.' : `${total - answered} question${total - answered === 1 ? '' : 's'} left`}
           </p>
-          <Button type="submit" className="h-12 w-full sm:w-auto sm:min-w-56" disabled={isSubmitting}>
+          <Button type="submit" className="h-12 w-full rounded-xl text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgba(90,65,63,0.7)] sm:w-auto sm:min-w-56" disabled={isSubmitting}>
             {isSubmitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Saving…</> : submitLabel}
           </Button>
         </div>

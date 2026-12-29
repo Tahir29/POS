@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { ChevronLeft, ChevronRight, ExternalLink, Headphones, RefreshCw, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, ExternalLink, Headphones, PhoneCall, PhoneMissed, RefreshCw, Users, X } from 'lucide-react';
+import PearlStat from '@/components/shared/PearlStat';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +14,9 @@ import ErrorState from '@/components/shared/ErrorState';
 import InlineLoader from '@/components/shared/InlineLoader';
 import PillTabs from '@/components/shared/PillTabs';
 import { StaggerList } from '@/components/shared/StaggerList';
-import { DocumentSearchInput, ListFiltersHeader, ListMobileFilterBar } from '@/components/shared/DocumentListFilters';
+import {
+  DocumentSearchInput, ListFiltersHeader, ListMobileFilterBar, FiltersSheetFooter, FILTERS_SHEET_FOOTER_CLS,
+} from '@/components/shared/DocumentListFilters';
 import CallDetailSheet, { resolveAgentInfo, callStatusTone } from '@/components/features/frejun/CallDetailSheet';
 import { isIncomingCall, resolveAllAgents } from '@/lib/frejun/agentInfo';
 import CallListItem from '@/components/features/frejun/CallListItem';
@@ -98,6 +101,8 @@ function calculatePresetDates(presetKey) {
 }
 
 const DEFAULT_PRESET = '7days';
+const FIELD = 'rounded-xl bg-white';
+const PEARL_BTN = 'rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)]';
 
 function DateRangeControls({ preset, fromDate, toDate, onPreset, onCustom, compact = false }) {
   const [draftFrom, setDraftFrom] = useState(fromDate);
@@ -106,12 +111,12 @@ function DateRangeControls({ preset, fromDate, toDate, onPreset, onCustom, compa
   const applyIfValid = (from, to) => {
     if (from && to && from <= to && (from !== fromDate || to !== toDate)) onCustom(from, to);
   };
-  const inputClass = compact ? 'h-10 w-[9.5rem]' : 'h-11 flex-1 min-w-0';
+  const inputClass = `${FIELD} ${compact ? 'h-10 w-[9.5rem]' : 'h-11 flex-1 min-w-0'}`;
 
   return (
     <div className={compact ? 'flex items-center gap-2' : 'flex flex-col gap-2'}>
       <Select value={preset} onValueChange={onPreset}>
-        <SelectTrigger className={compact ? 'h-10 w-40' : 'h-11 w-full'} aria-label="Date range">
+        <SelectTrigger className={`${FIELD} ${compact ? 'w-40 data-[size=default]:h-10' : 'w-full data-[size=default]:h-11'}`} aria-label="Date range">
           <SelectValue />
         </SelectTrigger>
         <SelectContent align="start">
@@ -137,9 +142,9 @@ function DateRangeControls({ preset, fromDate, toDate, onPreset, onCustom, compa
 function FilterSelect({ label, value, onChange, options, allLabel }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium text-foreground">{label}</h3>
+      <h3 className="text-sm font-semibold text-foreground">{label}</h3>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-11 w-full" aria-label={label}>
+        <SelectTrigger className={`${FIELD} w-full data-[size=default]:h-11`} aria-label={label}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent align="start" className="max-h-72">
@@ -151,30 +156,20 @@ function FilterSelect({ label, value, onChange, options, allLabel }) {
   );
 }
 
-function SummaryTile({ label, value, hint, className = '' }) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-lg border border-border bg-card px-3 py-2.5">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className={`text-lg font-bold tabular-nums text-foreground ${className}`}>{value}</span>
-      {hint && <span className="text-[11px] leading-tight text-muted-foreground">{hint}</span>}
-    </div>
-  );
-}
-
 function CallSummaryTiles({ summary, isLoading, error, isAllStores }) {
-  if (error) return <p className="text-xs text-status-error">Couldn&apos;t load the overall totals: {error.message}</p>;
+  if (error) return <p className="rounded-xl bg-[#FAE6E3] px-3 py-2 text-xs font-medium text-[#86352E]">Couldn&apos;t load the overall totals: {error.message}</p>;
   const fmt = (n) => (isLoading || n == null ? '…' : Number(n).toLocaleString('en-IN'));
   const rate = summary?.total ? `${((summary.connected / summary.total) * 100).toFixed(1)}% of calls` : null;
   const uniqueHint = !isLoading && summary && summary.uniqueCustomers == null
     ? (isAllStores ? 'Pick a store or a shorter range' : 'Pick a shorter range')
     : (summary && !summary.uniqueExact ? 'Latest calls only' : 'Distinct numbers');
   return (
-    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
-      <SummaryTile label="Total calls" value={fmt(summary?.total)} />
-      <SummaryTile label="Connected" value={fmt(summary?.connected)} hint={rate} className="text-status-in-stock" />
-      <SummaryTile label="Not connected" value={fmt(summary?.notConnected)} className="text-status-error" />
-      <SummaryTile label="Unique customers" value={fmt(summary?.uniqueCustomers)} hint={uniqueHint} />
-      <SummaryTile label="Talk time" value={isLoading || !summary ? '…' : formatTalkTime(summary.minutes)} />
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <PearlStat compact icon={PhoneCall} label="Total calls" value={fmt(summary?.total)} />
+      <PearlStat compact icon={PhoneCall} label="Connected" value={fmt(summary?.connected)} hint={rate} tone="green" />
+      <PearlStat compact icon={PhoneMissed} label="Not connected" value={fmt(summary?.notConnected)} tone="rose" />
+      <PearlStat compact icon={Users} label="Unique customers" value={fmt(summary?.uniqueCustomers)} hint={uniqueHint} />
+      <PearlStat compact icon={Clock} label="Talk time" value={isLoading || !summary ? '…' : formatTalkTime(summary.minutes)} />
     </div>
   );
 }
@@ -440,7 +435,8 @@ export default function FrejunTelephonyPage() {
 
   return (
     <div className="flex flex-col gap-3 w-full p-4 pb-28 md:p-6 md:pb-6">
-      <div className="sticky top-0 z-10 -mx-4 -mt-4 flex flex-col gap-2 border-b border-border bg-background px-4 pt-4 pb-3 md:-mx-6 md:-mt-6 md:px-6 md:pt-6">
+      {/* Redesign 2026-12-29 (Pearl): the pinned glass search bar, same as Order Status and Walk-ins. */}
+      <div className="glass-strong sticky top-2 z-10 flex flex-col gap-2 rounded-2xl p-2.5">
         <ListFiltersHeader
           search={searchProps}
           filterCount={filterCount}
@@ -453,7 +449,7 @@ export default function FrejunTelephonyPage() {
           <PillTabs tabs={tabs} value={activeTab} onChange={setActiveTab} className="md:max-w-xs" />
           <div className="hidden md:flex flex-wrap items-center justify-end gap-2">
             <Select value={selectedAgent} onValueChange={handleAgentSelect}>
-              <SelectTrigger className="h-10 w-56" aria-label="Calling agent">
+              <SelectTrigger className={`${FIELD} w-56 data-[size=default]:h-10`} aria-label="Calling agent">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end" className="max-h-72">
@@ -479,7 +475,7 @@ export default function FrejunTelephonyPage() {
                 Clear
               </Button>
             )}
-            <Button asChild variant="ghost" size="sm" className="h-8 gap-1 text-muted-foreground">
+            <Button asChild variant="ghost" size="sm" className="h-8 gap-1 rounded-full text-muted-foreground hover:bg-[#F6EEEC] hover:text-primary">
               <a href="https://product.frejun.com" target="_blank" rel="noopener noreferrer">
                 FreJun portal
                 <ExternalLink size={13} aria-hidden="true" />
@@ -490,7 +486,7 @@ export default function FrejunTelephonyPage() {
       </div>
 
       {isStoreUnmapped ? (
-        <EmptyState icon={Headphones} title="FreJun isn't set up for this store." description="Ask the admin team to map this store's FreJun account." />
+        <EmptyState className="app-card rounded-2xl" icon={Headphones} title="FreJun isn't set up for this store." description="Ask the admin team to map this store's FreJun account." />
       ) : activeTab === 'calls' ? (
         <>
           <CallSummaryTiles summary={summary} isLoading={isSummaryLoading} error={summaryError} isAllStores={selectedStoreTag === ALL} />
@@ -501,14 +497,14 @@ export default function FrejunTelephonyPage() {
             </p>
           )}
 
-          <StaggerList className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-1.5">
+          <StaggerList className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {isCallsLoading ? (
               <InlineLoader className="col-span-full" label="Loading calls…" />
             ) : isCallsError ? (
               <ErrorState className="col-span-full" title="Couldn't load calls." description={callsError?.message} onRetry={() => refetchCalls()} />
             ) : displayedCalls.length === 0 ? (
               <EmptyState
-                className="col-span-full"
+                className="app-card col-span-full rounded-2xl"
                 icon={Headphones}
                 title={hasFilters ? 'No calls match your filters.' : 'No calls yet.'}
                 description={hasFilters
@@ -527,20 +523,22 @@ export default function FrejunTelephonyPage() {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="icon"
+                className={`${PEARL_BTN} size-10`}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={!hasPrevious || page <= 1 || isCallsFetching}
                 aria-label="Previous page"
               >
                 <ChevronLeft size={16} aria-hidden="true" />
               </Button>
-              <span className="text-xs text-muted-foreground">
+              <span className="rounded-full bg-[#F6EEEC] px-3 py-1 text-xs font-semibold text-primary">
                 Page {page} of {totalPages}
               </span>
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="icon"
+                className={`${PEARL_BTN} size-10`}
                 onClick={() => setPage((p) => p + 1)}
                 disabled={!hasNext || page >= totalPages || isCallsFetching}
                 aria-label="Next page"
@@ -548,7 +546,7 @@ export default function FrejunTelephonyPage() {
                 <ChevronRight size={16} aria-hidden="true" />
               </Button>
               <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); resetPage(); }}>
-                <SelectTrigger className="h-8 w-auto gap-1 text-xs" aria-label="Calls per page">
+                <SelectTrigger className={`${FIELD} w-auto gap-1 text-xs data-[size=default]:h-10`} aria-label="Calls per page">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -560,7 +558,7 @@ export default function FrejunTelephonyPage() {
         </>
       ) : selectedStoreTag === ALL ? (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-muted-foreground">
+          <p className="rounded-xl bg-[#E8EEF8] px-3 py-2 text-xs font-medium text-[#2F4A7A]">
             All stores: totals per FreJun login. Pick a store in Filters to see each of its agents.
           </p>
           <StaffAnalyticsPanel analytics={analytics} isLoading={isAnalyticsLoading} search={inputVal} onSelectStaff={handleSelectStaff} />
@@ -582,17 +580,8 @@ export default function FrejunTelephonyPage() {
         isOpen={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}
         title="Filters"
-        footerClassName="p-0"
-        footer={(
-          <div className="flex items-stretch">
-            <Button type="button" variant="outline" className="min-h-14 flex-1 rounded-none" onClick={handleClearAll}>
-              Clear All
-            </Button>
-            <Button type="button" className="min-h-14 flex-1 rounded-none" onClick={() => setIsFilterOpen(false)}>
-              Apply Filters
-            </Button>
-          </div>
-        )}
+        footerClassName={FILTERS_SHEET_FOOTER_CLS}
+        footer={<FiltersSheetFooter onClearAll={handleClearAll} onApply={() => setIsFilterOpen(false)} />}
       >
         <div className="flex flex-col gap-5">
           <div className="md:hidden">
@@ -603,13 +592,13 @@ export default function FrejunTelephonyPage() {
             <FilterSelect label="Store" value={selectedStoreTag} onChange={handleStoreSelect} options={storeOptions} />
           ) : (
             <section className="flex flex-col gap-1">
-              <h3 className="text-sm font-medium text-foreground">Store</h3>
+              <h3 className="text-sm font-semibold text-foreground">Store</h3>
               <p className="text-sm text-muted-foreground">{storeOptions[0]?.label ?? 'Not set up for FreJun'}</p>
             </section>
           )}
 
           <section className="flex flex-col gap-2 md:hidden">
-            <h3 className="text-sm font-medium text-foreground">Date</h3>
+            <h3 className="text-sm font-semibold text-foreground">Date</h3>
             <DateRangeControls key={`${fromDate}|${toDate}`} {...dateControlProps} />
           </section>
 

@@ -79,7 +79,7 @@ export default function ZohoBirthdaysPanel() {
   const toolbar = (
     <>
       <Select value={month} onValueChange={setMonth}>
-        <SelectTrigger className="h-10 w-full md:h-9 md:w-40" aria-label="Month"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="h-10 w-full rounded-xl bg-white data-[size=default]:h-10 md:w-40" aria-label="Month"><SelectValue /></SelectTrigger>
         <SelectContent className="max-h-72">
           <SelectItem value={ALL}>All months</SelectItem>
           {MONTHS.map((m, i) => <SelectItem key={m} value={String(i + 1)}>{m}</SelectItem>)}
@@ -87,7 +87,7 @@ export default function ZohoBirthdaysPanel() {
       </Select>
       {isSuperAdmin && (
         <Select value={owner} onValueChange={setOwner}>
-          <SelectTrigger className="h-10 w-full md:h-9 md:w-52" aria-label="Owner"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-10 w-full rounded-xl bg-white data-[size=default]:h-10 md:w-52" aria-label="Owner"><SelectValue /></SelectTrigger>
           <SelectContent className="max-h-72">
             <SelectItem value={ALL}>All owners (store / team)</SelectItem>
             {owner !== ALL && !owners.includes(owner) && <SelectItem value={owner}>{owner}</SelectItem>}
@@ -100,10 +100,10 @@ export default function ZohoBirthdaysPanel() {
 
   const actions = (
     <>
-      <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => query.refetch()} disabled={query.isFetching}>
+      <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white" onClick={() => query.refetch()} disabled={query.isFetching}>
         <RefreshCw size={14} className={query.isFetching ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
       </Button>
-      <Button type="button" size="sm" className="gap-1.5" onClick={print} disabled={!view.rows.length}>
+      <Button type="button" size="sm" className="h-9 gap-1.5 rounded-xl font-semibold shadow-[0_8px_20px_-12px_rgba(90,65,63,0.8)]" onClick={print} disabled={!view.rows.length}>
         <Printer size={14} aria-hidden="true" /> Print
       </Button>
     </>

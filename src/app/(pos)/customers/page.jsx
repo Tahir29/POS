@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Search, X, UserPlus, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { UserPlus, ChevronLeft, ChevronRight, Loader2, SearchX, Users } from 'lucide-react';
+import { SearchField } from '@/components/features/buyers/buyersUi';
+import EmptyState from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
 import BottomSheet from '@/components/shared/BottomSheet';
 import { StaggerList } from '@/components/shared/StaggerList';
@@ -94,40 +95,33 @@ export default function CustomersPage() {
 
   return (
     <div className="flex flex-col gap-4 w-full p-4 md:p-6">
-      <div className='sticky top-0 z-10 -mx-4 -mt-4 flex flex-col gap-2 border-b border-border bg-background px-4 pt-4 pb-3 md:-mx-6 md:-mt-6 md:px-6 md:pt-6'>
-        <div className='flex align-center justify-between gap-4'>
-          <div className="relative w-full">
-            <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              inputMode="search"
-              placeholder="Search by name or mobile number"
-              value={inputVal}
-              onChange={handleChange}
-              className="h-11 pl-9 pr-9"
-              aria-label="Search customers"
-            />
-            {inputVal.length > 0 && (
-              <button
-                type="button"
-                onClick={handleClear}
-                aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center h-7 w-7 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <Button type="button" onClick={() => setIsNewCustomerOpen(true)} className="gap-2 h-11">
-            <UserPlus size={16} aria-hidden="true" />
-            New Customer
-          </Button>
+      {/* Redesign 2026-12-29 (Pearl): title, then the pinned glass search bar used on Catalog, Orders and Invoices. */}
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">Customers</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {isSearchActive ? 'Search results' : totalCount > 0 ? `${totalCount.toLocaleString('en-IN')} customers` : 'Find a customer by name or mobile'}
+          </p>
         </div>
       </div>
+      <div className="glass-strong sticky top-2 z-10 flex items-center gap-2 rounded-2xl p-2.5">
+        <SearchField
+          value={inputVal}
+          onChange={handleChange}
+          onClear={handleClear}
+          placeholder="Search by name or mobile number"
+          label="Search customers"
+          className="flex-1"
+        />
+        <Button type="button" onClick={() => setIsNewCustomerOpen(true)} className="h-11 shrink-0 gap-2 rounded-xl px-3 font-semibold shadow-[0_10px_24px_-14px_rgba(90,65,63,0.8)] sm:px-4" aria-label="New Customer">
+          <UserPlus size={16} aria-hidden="true" />
+          <span className="hidden sm:inline">New Customer</span>
+        </Button>
+      </div>
 
-      <StaggerList className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
+      <StaggerList className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {isBusy ? (
-          <div className="col-span-full flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
+          <div className="col-span-full flex items-center justify-center gap-2 rounded-2xl bg-white/50 py-12 text-sm text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />
             {isNameSearch ? 'Searching customers…' : 'Loading customers…'}
           </div>
@@ -138,16 +132,23 @@ export default function CustomersPage() {
             onRetry={errorRetry}
           />
         ) : isMobileSearch && notFound ? (
-          <div className="col-span-full flex flex-col items-center gap-3 py-10 text-center">
-            <p className="text-sm text-muted-foreground">No customer found with this mobile number.</p>
-            <Button type="button" variant="outline" onClick={() => setIsNewCustomerOpen(true)}>
-              Create New Customer
-            </Button>
-          </div>
+          <EmptyState
+            className="col-span-full"
+            icon={SearchX}
+            title="No customer found with this mobile number."
+            action={(
+              <Button type="button" onClick={() => setIsNewCustomerOpen(true)} className="h-11 gap-2 rounded-xl font-semibold">
+                <UserPlus size={16} aria-hidden="true" />
+                Create New Customer
+              </Button>
+            )}
+          />
         ) : displayList.length === 0 ? (
-          <p className="col-span-full text-sm text-muted-foreground text-center py-10">
-            {isSearchActive ? 'No matching customers found.' : 'No customers found.'}
-          </p>
+          <EmptyState
+            className="col-span-full"
+            icon={isSearchActive ? SearchX : Users}
+            title={isSearchActive ? 'No matching customers found.' : 'No customers found.'}
+          />
         ) : (
           displayList.map((customer) => (
             <CustomerListItem
@@ -159,20 +160,22 @@ export default function CustomersPage() {
         )}
       </StaggerList>
       {!isSearchActive && totalCount > take && (
-        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex items-center justify-between border-t border-border bg-background px-4 pt-3 pb-4 md:-mx-6 md:-mb-6 md:px-6 md:pb-6">
+        <div className="glass-strong sticky bottom-3 z-10 flex items-center justify-between gap-2 rounded-2xl p-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setSkip((s) => Math.max(0, s - take))}
             disabled={skip === 0 || isFetching}
-            className="gap-1"
+            aria-label="Previous page"
+            className="size-10 rounded-xl border-(--pearl-edge) bg-white p-0 shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)]"
           >
             <ChevronLeft size={16} aria-hidden="true" />
 
           </Button>
-          <span className="text-sm text-muted-foreground">
-            Page {currentPage} of {totalPages} · {totalCount} customers
+          <span className="text-center text-sm text-muted-foreground">
+            Page <span className="font-semibold text-foreground">{currentPage}</span> of {totalPages}
+            <span className="hidden sm:inline"> · {totalCount} customers</span>
           </span>
           <Button
             type="button"
@@ -180,7 +183,8 @@ export default function CustomersPage() {
             size="sm"
             onClick={() => setSkip((s) => s + take)}
             disabled={skip + take >= totalCount || isFetching}
-            className="gap-1"
+            aria-label="Next page"
+            className="size-10 rounded-xl border-(--pearl-edge) bg-white p-0 shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)]"
           >
 
             <ChevronRight size={16} aria-hidden="true" />

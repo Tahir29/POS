@@ -2,7 +2,12 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { ArrowLeft, Download, Lock, SlidersHorizontal, X } from 'lucide-react';
+import {
+  ArrowLeftRight, BadgePercent, Boxes, Calculator, Clock, CreditCard, FileSpreadsheet, Footprints, Hourglass,
+  LayoutDashboard, PackageOpen, Repeat, Shapes, UserRound, Wrench, Zap,
+  ArrowLeft, Banknote, ClipboardList, Download, FileText, Gem, Lock, PackageCheck, Receipt, RotateCcw, Scale, SlidersHorizontal, Store, Wallet, X,
+} from 'lucide-react';
+import PearlStat from '@/components/shared/PearlStat';
 
 import PillTabs from '@/components/shared/PillTabs';
 import BottomSheet from '@/components/shared/BottomSheet';
@@ -72,6 +77,15 @@ const BASE_TABS = [
   { key: 'repeat', label: 'Repeat Customers' },
 ];
 const ADHOC_TAB = { key: 'adhoc', label: 'Ad-hoc Reports' };
+// Redesign 2026-12-29 (Pearl): one icon per report, shown on the tabs like the rest of the POS. Keyed by tab key so the
+// tab list itself is untouched.
+const TAB_ICONS = {
+  summary: LayoutDashboard, atv: Calculator, collections: Wallet, orderStatus: ClipboardList, balanceDue: Hourglass,
+  credits: CreditCard, schemeDues: Gem, repairs: Wrench, category: Shapes, salesperson: UserRound,
+  discounts: BadgePercent, velocity: Zap, openOrders: PackageOpen, stock: Boxes, stockAging: Clock,
+  stockMovement: ArrowLeftRight, walkins: Footprints, repeat: Repeat, adhoc: FileSpreadsheet,
+};
+const tabIcon = (t) => TAB_ICONS[t.key];
 
 // OrnaVerse's own DataType strings, confirmed live: 'int', 'number', 'string',
 // 'date', 'enum' (paired with EnumTexts). Shared by the on-screen table and
@@ -129,10 +143,11 @@ function AdhocReportsTab({ reportsList, selectedReportId, selectedReport, onSele
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Search ad-hoc reports"
+          className="h-11 rounded-xl bg-white"
         />
 
         {reportsList.isLoading ? (
-          <div className="rounded-xl border border-border overflow-hidden">
+          <div className="app-card overflow-hidden rounded-2xl">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="px-4 py-3 border-b border-border last:border-0">
                 <Skeleton className="h-4 w-1/3 mb-2" />
@@ -145,21 +160,24 @@ function AdhocReportsTab({ reportsList, selectedReportId, selectedReport, onSele
         ) : filtered.length === 0 ? (
           <EmptyState title="No matching reports." />
         ) : (
-          <div className="rounded-xl border border-border divide-y divide-border overflow-hidden">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-3">
             {filtered.map((r) => (
               <button
                 key={r.AdhocReportId}
                 type="button"
                 onClick={() => onSelectReport(r.AdhocReportId)}
-                className="w-full text-left px-4 py-3 hover:bg-muted/50 transition-colors flex items-center justify-between gap-3"
+                className="app-tile flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left"
               >
-                <div className="min-w-0">
+                <span className="brand-coin flex size-9 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
+                  <FileText size={15} />
+                </span>
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-foreground truncate">{r.Name}</p>
                   {r.Description && (
                     <p className="text-xs text-muted-foreground mt-0.5 truncate">{r.Description}</p>
                   )}
                 </div>
-                <span className="text-[10px] uppercase tracking-wide text-muted-foreground shrink-0">
+                <span className="shrink-0 rounded-full bg-[#F3EFED] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#6B5B58]">
                   {r.ChartType}
                 </span>
               </button>
@@ -181,7 +199,7 @@ function AdhocReportsTab({ reportsList, selectedReportId, selectedReport, onSele
         variant="outline"
         size="sm"
         onClick={() => onSelectReport(null)}
-        className="self-end gap-1.5"
+        className="h-9 gap-1.5 self-start rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white"
       >
         <ArrowLeft size={14} aria-hidden="true" />
         Back to reports
@@ -259,13 +277,26 @@ function billCountTrend(k, billsState) {
   return undefined;
 }
 
-function TotalBillsCard({ bills, isLoading, isError }) {
-  const value = bills ? String(bills.total_bill_count) : isLoading ? '…' : '—';
-  const text = bills
-    ? `MTO ${bills.mto_bill_count} · RTS ${bills.rts_bill_count}`
-    : isLoading ? 'Counting bills…' : isError ? 'Bill count unavailable' : undefined;
-  return <KPICard label="Total Bills" value={value} trend={text ? { type: 'neutral', text } : undefined} />;
-}
+// Redesign 2026-12-29 (Pearl): plain-words hint per figure, shown under its count. Labels stay OrnaVerse's own.
+const KPI_HINTS = {
+  'RTS / MTO': 'All posted bills · excl. GST',
+  'Closed MTO': 'Bills that fulfilled an order · excl. GST',
+  RTS: 'Sold from store stock · excl. GST',
+  'New MTO': 'Orders booked · incl. GST',
+  'Pending MTO': 'All open orders, any date',
+  'Return/Exchange': 'Value taken back',
+  'Total URD': 'Old gold bought in',
+  Schemes: 'New enrolments, booked value',
+};
+const KPI_ICONS = {
+  'RTS / MTO': Receipt, 'Closed MTO': PackageCheck, RTS: Store, 'New MTO': ClipboardList,
+  'Pending MTO': FileText, 'Return/Exchange': RotateCcw, 'Total URD': Scale, Schemes: Gem,
+};
+const KPI_GROUPS = [
+  ['Billed sales', ['RTS / MTO', 'Closed MTO', 'RTS']],
+  ['Customer orders', ['New MTO', 'Pending MTO']],
+  ['Returns, old gold & schemes', ['Return/Exchange', 'Total URD', 'Schemes']],
+];
 
 const STORE_SUMMARY_COLUMNS = [
   { key: 'store_code', label: 'Store', mobile: true },
@@ -289,7 +320,7 @@ const STORE_SUMMARY_COLUMNS = [
 function StoreSummaryTable({ rows, isLoading, isError, onRetry, tableKey }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-semibold text-foreground">Store-wise</p>
+      <h2 className="app-section-title px-1">Store-wise</h2>
       <DataTable
         key={tableKey}
         columns={STORE_SUMMARY_COLUMNS}
@@ -299,7 +330,7 @@ function StoreSummaryTable({ rows, isLoading, isError, onRetry, tableKey }) {
         onRetry={onRetry}
         emptyMessage="No store data for this range."
       />
-      <p className="text-xs text-muted-foreground">
+      <p className="rounded-xl bg-white px-3 py-2 text-xs text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
         Closed MTO and RTS per store can add up slightly differently from the cards above: an order booked at one store and billed at another counts as Closed MTO only when both stores are selected. Schemes for stores other than yours are refreshed from each store&rsquo;s own POS every 15 minutes while it&rsquo;s in use; &ldquo;—&rdquo; means not synced yet.
       </p>
     </div>
@@ -320,39 +351,78 @@ function SalesSummaryTab({ data, isLoading, isError, onRetry, billsState, storeT
 
   const kpis = buildSummaryKpis(data, billsState.data);
   const collections = (data.total_collections ?? []).filter((c) => c.sales);
+  const byLabel = Object.fromEntries(kpis.map((k) => [k.label, k]));
+  const totalSales = byLabel['Total Sales'];
+  const bills = billsState.data;
+  const maxCollection = Math.max(0, ...collections.map((c) => Number(c.sales) || 0));
+  const kpiHint = (k) => {
+    const extra = k.note ? k.note : billCountTrend(k, billsState)?.text;
+    return [extra, KPI_HINTS[k.label]].filter(Boolean).join(' · ');
+  };
 
   return (
     <div className="flex flex-col gap-4">
       <LiveStatus {...liveStatus} />
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-        <TotalBillsCard bills={billsState.data} isLoading={billsState.isLoading} isError={billsState.isError} />
-        {kpis.map((k) => (
-          <KPICard
-            key={k.label}
-            label={k.label}
-            value={k.orDash ? formatAmountOrDash(k.value) : formatAmount(k.value)}
-            trend={k.note ? { type: 'neutral', text: k.note } : billCountTrend(k, billsState)}
-          />
-        ))}
+
+      {/* Hero: the headline figure and how many bills made it, then the parts grouped by what they mean. */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="rates-card flex flex-col gap-3 rounded-2xl p-5 lg:col-span-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6F4A1B]">{totalSales.label}</span>
+            <span className="rates-coin flex size-9 items-center justify-center rounded-full" aria-hidden="true"><Wallet size={16} /></span>
+          </div>
+          <p className="text-4xl font-semibold tracking-tight tabular-nums text-foreground sm:text-5xl">{formatAmount(totalSales.value)}</p>
+          <p className="text-xs text-[#6F4A1B]/80">RTS / MTO + New MTO − Return/Exchange, as OrnaVerse adds it up</p>
+        </div>
+        <PearlStat
+          label="Total Bills"
+          icon={Banknote}
+          value={bills ? String(bills.total_bill_count) : billsState.isLoading ? '…' : '—'}
+          hint={bills
+            ? `MTO ${bills.mto_bill_count} · RTS ${bills.rts_bill_count}`
+            : billsState.isLoading ? 'Counting bills…' : billsState.isError ? 'Bill count unavailable' : undefined}
+        />
       </div>
+
+      {KPI_GROUPS.map(([title, labels]) => (
+        <section key={title} className="flex flex-col gap-2">
+          <h2 className="app-section-title px-1">{title}</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {labels.map((label) => byLabel[label]).filter(Boolean).map((k) => (
+              <PearlStat
+                key={k.label}
+                label={k.label}
+                icon={KPI_ICONS[k.label]}
+                value={k.orDash ? formatAmountOrDash(k.value) : formatAmount(k.value)}
+                hint={kpiHint(k)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
 
       {storeTable && <StoreSummaryTable {...storeTable} />}
 
       <ReportNotes notes={SUMMARY_NOTES} />
 
-      <div className="rounded-xl border border-border p-4">
-        <p className="text-sm font-semibold text-foreground mb-3">Payment Collections</p>
+      <div className="app-card rounded-2xl p-4">
+        <p className="mb-3 text-sm font-semibold text-foreground">Payment Collections</p>
         {collections.length === 0 ? (
           <p className="text-sm text-muted-foreground">No collections in this range.</p>
         ) : (
-          <div className="flex flex-col gap-2">
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
             {collections.map((c) => (
-              <div key={c.mode_type} className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{c.mode_type}</span>
-                <span className="font-medium tabular-nums">{formatAmount(c.sales)}</span>
-              </div>
+              <li key={c.mode_type} className="flex flex-col gap-1.5">
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate text-foreground">{c.mode_type}</span>
+                  <span className="shrink-0 font-semibold tabular-nums">{formatAmount(c.sales)}</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-[#F3EFED]" aria-hidden="true">
+                  <div className="h-full rounded-full bg-primary/75" style={{ width: `${maxCollection > 0 ? Math.max(2, ((Number(c.sales) || 0) / maxCollection) * 100) : 0}%` }} />
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </div>
@@ -405,7 +475,7 @@ function ReportTableTab({ columns, rows, notes, banner, emptyMessage, isLoading,
     <div className="flex flex-col gap-3">
       <LiveStatus {...liveStatus} />
       {banner && (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="rounded-xl bg-[#F8EBD5] px-3 py-2 text-xs font-medium text-[#6F4A1B]">
           {banner}
         </p>
       )}
@@ -635,7 +705,7 @@ function RepeatCustomersTab({ data, columns, rows, isLoading, isError, onRetry, 
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="rounded-xl bg-white px-3 py-2 text-xs text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
         Repeat = bought at any Lucira store on an earlier day. An MTO order and its final invoice count as one purchase,
         same-day purchases at a store count as one, and return/exchange credit is excluded from sales. Amounts include GST.
       </p>
@@ -1036,7 +1106,7 @@ export default function ReportsPage() {
             max={todayDateString()}
             onChange={(e) => setFromDate(e.target.value)}
             aria-label="From date"
-            className="h-11 flex-1 md:h-9 md:w-37.5 md:flex-none"
+            className="h-11 flex-1 rounded-xl bg-white md:h-10 md:w-37.5 md:flex-none"
           />
           <span className="text-muted-foreground text-sm shrink-0">to</span>
         </>
@@ -1047,7 +1117,7 @@ export default function ReportsPage() {
         max={todayDateString()}
         onChange={(e) => setToDate(e.target.value)}
         aria-label="To date"
-        className="h-11 flex-1 md:h-9 md:w-37.5 md:flex-none"
+        className="h-11 flex-1 rounded-xl bg-white md:h-10 md:w-37.5 md:flex-none"
       />
     </div>
   );
@@ -1074,7 +1144,7 @@ export default function ReportsPage() {
   const periodPicker = activeTab === 'repeat' && (
     <div className="flex items-center gap-2 w-full md:w-auto">
       <Select value={pickedYear} onValueChange={(y) => applyPeriod(y, pickedMonth || ALL_MONTHS)}>
-        <SelectTrigger className="h-11 flex-1 md:h-9 md:w-28 md:flex-none" aria-label="Year">
+        <SelectTrigger className="h-11 flex-1 rounded-xl bg-white data-[size=default]:h-11 md:w-28 md:flex-none md:data-[size=default]:h-10" aria-label="Year">
           <SelectValue placeholder="Year" />
         </SelectTrigger>
         <SelectContent>
@@ -1086,7 +1156,7 @@ export default function ReportsPage() {
         value={pickedMonth}
         onValueChange={(m) => applyPeriod(pickedYear || today.slice(0, 4), m)}
       >
-        <SelectTrigger className="h-11 flex-1 md:h-9 md:w-36 md:flex-none" aria-label="Month">
+        <SelectTrigger className="h-11 flex-1 rounded-xl bg-white data-[size=default]:h-11 md:w-36 md:flex-none md:data-[size=default]:h-10" aria-label="Month">
           <SelectValue placeholder="Custom range" />
         </SelectTrigger>
         <SelectContent>
@@ -1100,7 +1170,7 @@ export default function ReportsPage() {
 
   const storeSelect = isSuperAdmin && activeTab !== 'adhoc' && (
     <Select value={storeFilter} onValueChange={setStoreFilter}>
-      <SelectTrigger className="h-11 w-full md:h-9 md:w-56" aria-label="Store">
+      <SelectTrigger className="h-11 w-full rounded-xl bg-white data-[size=default]:h-11 md:w-56 md:data-[size=default]:h-10" aria-label="Store">
         <SelectValue placeholder="Select store" />
       </SelectTrigger>
       <SelectContent>
@@ -1116,7 +1186,7 @@ export default function ReportsPage() {
 
   const rangeButtons = activeTab !== 'adhoc' && !isCurrentPosition && (
     <>
-      <Button type="button" variant="outline" size="sm" onClick={handleToday} className="flex-1 md:flex-none">
+      <Button type="button" variant="outline" size="sm" onClick={handleToday} className="h-10 flex-1 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)] md:flex-none">
         Today
       </Button>
       {hasCustomRange && (
@@ -1125,7 +1195,7 @@ export default function ReportsPage() {
           variant="outline"
           size="sm"
           onClick={handleResetRange}
-          className="flex-1 gap-1.5 md:flex-none"
+          className="h-10 flex-1 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)] md:flex-none"
           aria-label="Reset date range"
         >
           <X size={14} aria-hidden="true" />
@@ -1142,7 +1212,7 @@ export default function ReportsPage() {
       size="sm"
       onClick={handleExport}
       disabled={!canExport}
-      className={`gap-1.5 ${className}`}
+      className={`h-10 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)] ${className}`}
     >
       <Download size={14} aria-hidden="true" />
       Export Excel
@@ -1163,15 +1233,19 @@ export default function ReportsPage() {
 
   return (
     <div className="flex flex-col gap-4 w-full p-4 pb-28 md:p-6 md:pb-6">
-      <div className="sticky top-0 z-10 -mx-4 -mt-4 flex flex-col gap-2 border-b border-border bg-background px-4 pt-4 pb-3 md:-mx-6 md:-mt-6 md:px-6 md:pt-6">
+      {/* Redesign 2026-12-29 (Pearl): title + scope line, then the report chips in the pinned glass bar. */}
+      <div className="flex flex-col gap-0.5">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">Reports</h1>
         <p className="text-sm text-muted-foreground">
           {selectedStoreName ? `For ${selectedStoreName}` : 'For the active store'}
         </p>
+      </div>
+      <div className="glass-strong sticky top-2 z-10 flex flex-col gap-2 rounded-2xl p-2.5 empty:hidden md:p-1.5">
 
         {companyId && (
           <>
             <div className="md:hidden flex flex-col gap-2">
-              <p className="text-sm">
+              <p className="px-1 text-sm">
                 <span className="font-semibold text-foreground">{activeTabLabel}</span>
                 <span className="text-muted-foreground"> · {rangeSummary}</span>
               </p>
@@ -1179,7 +1253,7 @@ export default function ReportsPage() {
             </div>
 
             <div className="hidden md:block">
-              <PillTabs tabs={TABS} value={activeTab} onChange={setActiveTab} scrollable variant="chip" />
+              <PillTabs tabs={TABS} value={activeTab} onChange={setActiveTab} getIcon={tabIcon} scrollable />
             </div>
           </>
         )}
@@ -1190,7 +1264,7 @@ export default function ReportsPage() {
           <button
             type="button"
             onClick={() => setIsMobileFilterOpen(true)}
-            className="pointer-events-auto flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-background shadow-xl active:bg-primary/90"
+            className="sidebar-glass pointer-events-auto flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-background shadow-[0_14px_32px_-12px_rgba(40,30,28,0.55)]"
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
             {activeTabLabel} · Filters
@@ -1202,36 +1276,39 @@ export default function ReportsPage() {
         isOpen={isMobileFilterOpen}
         onClose={() => setIsMobileFilterOpen(false)}
         title="Report & Filters"
-        footerClassName="p-0"
         footer={
-          <Button type="button" className="min-h-14 w-full rounded-none" onClick={() => setIsMobileFilterOpen(false)}>
+          <Button type="button" className="h-12 w-full rounded-xl text-[15px] font-semibold shadow-[0_10px_24px_-12px_rgba(90,65,63,0.7)]" onClick={() => setIsMobileFilterOpen(false)}>
             Show Report
           </Button>
         }
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Report</span>
+            <span className="text-sm font-semibold text-foreground">Report</span>
             <div className="grid grid-cols-2 gap-2">
-              {TABS.map((tab) => (
+              {TABS.map((tab) => {
+                const TabIcon = tabIcon(tab);
+                return (
                 <button
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
                   aria-pressed={activeTab === tab.key}
-                  className={`min-h-11 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${activeTab === tab.key
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted/40 text-muted-foreground hover:bg-muted/70'
+                  className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm font-medium leading-tight transition-colors ${activeTab === tab.key
+                      ? 'border-primary bg-[#F6EEEC] font-semibold text-primary'
+                      : 'border-(--pearl-edge) bg-white text-foreground hover:bg-[#FBF8F6]'
                     }`}
                 >
+                  {TabIcon && <TabIcon size={15} className="shrink-0 opacity-70" aria-hidden="true" />}
                   {tab.label}
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-sm font-semibold text-foreground">
               {activeTab === 'stock' ? 'Date' : 'Date range'}
             </span>
             {dateInputs}
@@ -1241,7 +1318,7 @@ export default function ReportsPage() {
 
           {storeSelect && (
             <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium text-muted-foreground">Store</span>
+              <span className="text-sm font-semibold text-foreground">Store</span>
               {storeSelect}
             </div>
           )}
@@ -1249,14 +1326,14 @@ export default function ReportsPage() {
       </BottomSheet>
 
       {!companyId ? (
-        <div className="rounded-xl border border-border p-6 text-center">
+        <div className="app-card rounded-2xl p-6 text-center">
           <p className="text-sm text-muted-foreground">No store selected. Please switch to a store to view reports.</p>
         </div>
       ) : (
         <>
           {activeTab === 'summary' && (
             <>
-              <div className="hidden md:flex flex-wrap items-center gap-2">
+              <div className="hidden md:flex flex-wrap items-center gap-2 rounded-2xl bg-white/60 p-2 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                 {tabFilters}
                 <div className="ml-auto flex">{tabExport}</div>
               </div>
@@ -1332,7 +1409,7 @@ export default function ReportsPage() {
           {activeTab === 'salesperson' && (
             <>
               {!salesPersonReport.countsAvailable && !salesPersonReport.isLoading && (
-                <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                <p className="rounded-xl bg-[#F8EBD5] px-3 py-2 text-xs font-medium text-[#6F4A1B]">
                   Invoice, MTO, category and customer counts couldn&apos;t be loaded from the POS database right now — those columns show 0. Sales values from OrnaVerse are unaffected. Try again shortly.
                 </p>
               )}
