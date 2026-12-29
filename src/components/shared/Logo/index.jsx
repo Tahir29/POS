@@ -24,6 +24,14 @@ const LOGOS = {
   },
 };
 
+// Each SVG's own height / width. Tailwind's preflight gives every <img> height:auto, so a logo has always been
+// drawn at width x its own proportions, whatever height was passed. The height below is set to that same value,
+// so the size on screen is unchanged and Next stops warning that only one of width/height was changed.
+const RATIOS = {
+  icon: 996 / 528,
+  full: 73 / 180,
+};
+
 const DEFAULTS = {
   icon: { width: 40,  height: 40 },
   full: { width: 120, height: 40 },
@@ -39,7 +47,10 @@ export default function Logo({
 }) {
   const src            = LOGOS[variant]?.[color] ?? LOGOS.full.brown;
   const resolvedWidth  = width  ?? DEFAULTS[variant]?.width  ?? 120;
-  const resolvedHeight = height ?? DEFAULTS[variant]?.height ?? 40;
+  const ratio          = RATIOS[variant];
+  const resolvedHeight = ratio
+    ? Math.round(resolvedWidth * ratio)
+    : height ?? DEFAULTS[variant]?.height ?? 40;
 
   return (
     <div className={className}>
@@ -50,6 +61,7 @@ export default function Logo({
         height={resolvedHeight}
         priority={priority}
         className="object-contain"
+        style={{ width: resolvedWidth, height: resolvedHeight }}
         unoptimized
       />
     </div>

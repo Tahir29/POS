@@ -243,7 +243,7 @@ export default function StoreSelectionGrid() {
                       </p>
                     )}
                   </div>
-                  <span className="rates-coin !size-9" aria-hidden="true"><CheckCircle2 size={18} /></span>
+                  <span className="brand-coin !size-9" aria-hidden="true"><CheckCircle2 size={18} /></span>
                 </div>
               )}
 

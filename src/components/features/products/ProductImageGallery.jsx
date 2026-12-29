@@ -118,7 +118,7 @@ export default function ProductImageGallery({
   
   const renderThumb = (slide, i) => (
     <button
-      key={slide.src}
+      key={`${i}-${slide.src}`}
       role="tab"
       aria-selected={i === safeIndex}
       aria-label={slide.type === 'video' ? 'Product video' : `Image ${i + 1}`}
@@ -154,7 +154,9 @@ export default function ProductImageGallery({
           fill
           sizes="56px"
           className="object-cover"
-          loading="lazy"
+          // The shown photo's thumbnail shares its URL with the main image; a lazy entry would override
+          // the main image's priority in Next's LCP check, so that one thumbnail loads eagerly.
+          loading={slide.src === current?.src ? 'eager' : 'lazy'}
           fetchPriority="low"
           onError={() => handleImgError(i)}
           loader={isShopifyImageUrl(slide.src) ? shopifyImageLoader : undefined}
