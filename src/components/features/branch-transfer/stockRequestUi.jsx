@@ -33,27 +33,27 @@ export function Thumb({ src, alt = '' }) {
   const resolved = resolveImageSrc(src);
   if (!resolved || failed) {
     return (
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground" aria-hidden="true">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-(--pearl-edge) bg-[#FBF8F6] text-muted-foreground" aria-hidden="true">
         <Boxes className="h-4 w-4" />
       </span>
     );
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- small fixed thumbnail
-    <img src={resolved} alt={alt} loading="lazy" onError={() => setFailed(true)} className="h-12 w-12 shrink-0 rounded-md border border-border bg-muted object-cover" />
+    <img src={resolved} alt={alt} loading="lazy" onError={() => setFailed(true)} className="h-12 w-12 shrink-0 rounded-xl border border-(--pearl-edge) bg-[#FBF8F6] object-cover" />
   );
 }
 
 const TONES = {
-  muted: 'bg-muted text-muted-foreground',
-  amber: 'bg-status-made-order/15 text-status-made-order',
-  green: 'bg-status-in-stock/15 text-status-in-stock',
-  red: 'bg-destructive/15 text-destructive',
-  blue: 'bg-primary/10 text-primary',
+  muted: 'bg-[#F6EEEC] text-[#5A413F]',
+  amber: 'bg-[#FBF1DC] text-[#7A5524]',
+  green: 'bg-[#E2F3E8] text-[#145C37]',
+  red: 'bg-[#FAE6E3] text-[#86352E]',
+  blue: 'bg-white text-primary shadow-[inset_0_0_0_1px_var(--pearl-edge)]',
 };
 
 export function Chip({ tone = 'muted', children }) {
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${TONES[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONES[tone]}`}>{children}</span>;
 }
 
 export const REQUEST_STATUS_UI = {

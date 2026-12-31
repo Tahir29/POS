@@ -48,7 +48,7 @@ function OfferTicket({ promo, isApplied, isSelected, isExpanded, onToggleSelect,
           ? 'border-status-in-stock/30 bg-status-in-stock/10'
           : isSelected
             ? 'border-accent bg-accent/5 shadow-sm'
-            : 'border-border bg-card hover:border-accent/40',
+            : 'border-(--pearl-edge) bg-card hover:border-accent/40',
       )}
     >
       <button
@@ -95,7 +95,7 @@ function OfferTicket({ promo, isApplied, isSelected, isExpanded, onToggleSelect,
           <span
             className={cn(
               'flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-              isSelected ? 'border-accent bg-accent' : 'border-border',
+              isSelected ? 'border-accent bg-accent' : 'border-(--pearl-edge)',
             )}
           >
             {isSelected && <span className="size-2 rounded-full bg-accent-foreground" />}
@@ -118,7 +118,7 @@ function OfferTicket({ promo, isApplied, isSelected, isExpanded, onToggleSelect,
       </button>
 
       {isExpanded && (
-        <div className="flex flex-col gap-1 border-t border-border px-4 py-3 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-1 border-t border-(--pearl-edge) px-4 py-3 text-xs text-muted-foreground">
           <div className="flex justify-between gap-3">
             <span>Code</span>
             <span className="font-mono font-semibold text-foreground/80">{promo.promotion_code}</span>

@@ -321,7 +321,7 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
                 return (
                   <div
                     key={key}
-                    className={`flex items-baseline justify-between gap-3 ${emphasis ? 'mt-1 border-t border-border pt-2' : ''
+                    className={`flex items-baseline justify-between gap-3 ${emphasis ? 'mt-1 border-t border-(--pearl-edge) pt-2' : ''
                       }`}
                   >
                     <dt className={emphasis
@@ -342,7 +342,7 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
           )}
 
           {installments.length > 0 && (
-            <p className="border-t border-border pt-2 text-xs text-muted-foreground">
+            <p className="border-t border-(--pearl-edge) pt-2 text-xs text-muted-foreground">
               Calculated across {installments.length} instalment
               {installments.length === 1 ? '' : 's'}
               {delayedCount > 0
@@ -352,7 +352,7 @@ function ClosureTab({ enrollmentId, enrollmentStatus }) {
           )}
 
           {payoutAmount != null && (
-            <div className="border-t border-border pt-2 flex flex-col gap-1.5">
+            <div className="border-t border-(--pearl-edge) pt-2 flex flex-col gap-1.5">
               <button
                 type="button"
                 onClick={handleRecord}

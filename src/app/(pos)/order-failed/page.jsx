@@ -84,8 +84,8 @@ function OrderFailedScreen() {
         </p>
       )}
       {check.state === 'found' && (
-        <div className="flex w-full items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-3 text-left text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100" role="alert">
-          <FileCheck2 size={18} className="shrink-0 mt-0.5 text-amber-600" aria-hidden="true" />
+        <div className="flex w-full items-start gap-2 rounded-xl border border-[#E9D3A6] bg-[#FBF1DC] px-3 py-3 text-left text-sm text-[#7A5524]   " role="alert">
+          <FileCheck2 size={18} className="shrink-0 mt-0.5 text-[#7A5524]" aria-hidden="true" />
           <span>
             OrnaVerse has an {docLabel} for this customer and amount
             {check.documentNo ? <> — <strong>{check.documentNo}</strong></> : null}. It was most likely saved.
@@ -94,8 +94,8 @@ function OrderFailedScreen() {
         </div>
       )}
       {check.state === 'unknown' && (
-        <p className="flex items-start gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-left text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100" role="alert">
-          <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" aria-hidden="true" />
+        <p className="flex items-start gap-1.5 rounded-xl border border-[#E9D3A6] bg-[#FBF1DC] px-3 py-2 text-left text-sm text-[#7A5524]   " role="alert">
+          <AlertTriangle size={16} className="shrink-0 mt-0.5 text-[#7A5524]" aria-hidden="true" />
           Couldn’t confirm whether this {docLabel} was saved. Check {docLabel === 'order' ? 'Orders' : 'Invoices'} for this customer before trying again.
         </p>
       )}
@@ -104,7 +104,7 @@ function OrderFailedScreen() {
       )}
 
       {!isDeclined && check.state !== 'found' && (
-        <p className="flex items-start gap-1.5 rounded-lg border border-status-error/30 bg-status-error/5 px-3 py-2 text-left text-xs text-status-error">
+        <p className="flex items-start gap-1.5 rounded-xl border border-status-error/30 bg-status-error/5 px-3 py-2 text-left text-xs text-status-error">
           <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
           If the customer’s card was already charged on the terminal, check with your manager before trying again — do not charge them a second time.
         </p>

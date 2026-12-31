@@ -79,7 +79,7 @@ export default function PanDocumentUpload({
         aria-label="PAN card or document"
       />
       {justSaved || savedPath ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-(--pearl-edge) bg-secondary/40 px-3 py-2">
           <span className="flex items-center gap-1.5 text-sm text-status-in-stock truncate">
             <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
             Document on file
@@ -125,10 +125,10 @@ export default function PanDocumentUpload({
               <DialogTitle>PAN document</DialogTitle>
             </DialogHeader>
             {isPdf ? (
-              <iframe src={viewUrl} title="PAN document" className="h-[70vh] w-full rounded-lg border border-border" />
+              <iframe src={viewUrl} title="PAN document" className="h-[70vh] w-full rounded-xl border border-(--pearl-edge)" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded file, not a next/image-optimizable asset
-              <img src={viewUrl} alt="PAN document" className="max-h-[70vh] w-full rounded-lg border border-border object-contain" />
+              <img src={viewUrl} alt="PAN document" className="max-h-[70vh] w-full rounded-xl border border-(--pearl-edge) object-contain" />
             )}
           </DialogContent>
         </Dialog>

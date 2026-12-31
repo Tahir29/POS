@@ -56,14 +56,14 @@ function EstimationScreen() {
       <p className="text-sm text-muted-foreground">Price quotes before a purchase</p>
 
       {!storeId && (
-        <div className="rounded-xl border border-border p-6 text-center">
+        <div className="rounded-xl border border-(--pearl-edge) p-6 text-center">
           <p className="text-sm text-muted-foreground">No store selected. Please switch to a store to view quotations.</p>
         </div>
       )}
 
       {storeId && ticketNumber && isTicketLoading && <InlineLoader label={`Loading ticket ${ticketNumber}…`} />}
       {storeId && ticketNumber && !isTicketLoading && (isTicketError || !isTicketReady) && (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+        <div className="rounded-xl border border-[#EBC3BE] bg-[#FAE6E3] p-4 text-sm text-destructive">
           Ticket {ticketNumber} has no final details ready for an estimate.
         </div>
       )}

@@ -17,11 +17,11 @@ const stepText = (step) => step?.replace(/G2D estimate/g, 'Estimate').replace(/G
 const HOLD_REASONS = ['Customer not responding', 'Customer asked to wait', 'Customer unavailable / travelling'];
 
 const TONES = {
-  within: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
-  delayed: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200',
-  on_hold: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-  done: 'bg-muted text-muted-foreground',
-  done_late: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+  within: 'bg-[#E2F3E8] text-[#145C37]',
+  delayed: 'bg-[#FAE6E3] text-[#86352E]',
+  on_hold: 'bg-[#FBF1DC] text-[#7A5524]',
+  done: 'bg-[#F6EEEC] text-muted-foreground',
+  done_late: 'bg-[#FAE6E3]/70 text-[#86352E]',
 };
 
 const fmtTime = (value) => (value
@@ -58,7 +58,7 @@ export function timingText(timing) {
 export function ResponseBadge({ timing, label }) {
   if (!timing) return null;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${TONES[timing.state]}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${TONES[timing.state]}`}>
       <Timer size={12} aria-hidden="true" />
       {label ? `${label}: ` : ''}{timingText(timing)}
     </span>
@@ -109,7 +109,7 @@ export function HoldButton({ ticket, run, isPending }) {
   const hold = activeHold(ticket.holds);
   if (hold) {
     return (
-      <Button type="button" className="h-11 gap-1.5 bg-amber-500 text-white hover:bg-amber-600 hover:text-white" disabled={isPending} onClick={() => run({ action: 'resume' }, 'Ticket resumed — the response timer is running again.')}>
+      <Button type="button" className="h-11 gap-1.5 rounded-xl bg-[#B8862F] text-white hover:bg-[#9E7226] hover:text-white" disabled={isPending} onClick={() => run({ action: 'resume' }, 'Ticket resumed — the response timer is running again.')}>
         <PlayCircle size={16} aria-hidden="true" /> Resume ticket
       </Button>
     );
@@ -117,7 +117,7 @@ export function HoldButton({ ticket, run, isPending }) {
   if (!(ticket.response_steps ?? []).some((s) => !s.ended_at)) return null;
   return (
     <>
-      <Button type="button" variant="outline" className="h-11 gap-1.5 border-amber-400 text-amber-800 hover:bg-amber-50 dark:text-amber-200 dark:hover:bg-amber-950/40" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" className="h-11 gap-1.5 rounded-xl border-[#E9D3A6] bg-white text-[#7A5524] hover:bg-[#FDF6EA] hover:text-[#7A5524]" onClick={() => setOpen(true)}>
         <PauseCircle size={16} aria-hidden="true" /> Put on hold
       </Button>
       <HoldDialog
@@ -131,13 +131,14 @@ export function HoldButton({ ticket, run, isPending }) {
 }
 
 /** Banner while the ticket is on hold, plus the live timer of each step waiting on the store. */
-export function ResponseStatusBar({ ticket }) {
+/** Hold notice and the open steps' timers. onlyWhenMore: skip it when the page header already shows the one open timer. */
+export function ResponseStatusBar({ ticket, onlyWhenMore = false }) {
   const now = useNow(30 * 1000, ticket.updated_at);
   const hold = activeHold(ticket.holds);
   const open = (ticket.response_steps ?? []).filter((s) => !s.ended_at);
-  if (!hold && !open.length) return null;
+  if (!hold && (!open.length || (onlyWhenMore && open.length < 2))) return null;
   return (
-    <div className={`flex flex-col gap-2 rounded-xl border p-4 text-sm ${hold ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100' : 'border-border bg-card'}`}>
+    <div className={`flex flex-col gap-2 rounded-3xl p-4 text-sm ${hold ? 'bg-[#FDF6EA] text-[#6F4A1B] shadow-[inset_0_0_0_1px_rgba(201,162,107,0.35)]' : 'app-card'}`}>
       {hold && (
         <p>
           <strong>On hold</strong> since {fmtTime(hold.held_at)} by {hold.held_by}{hold.store_code ? ` (${hold.store_code})` : ''} · at {stepText(hold.step)}
@@ -181,7 +182,7 @@ export function ResponseTimesCard({ ticket, Card }) {
         })}
       </ul>
       {holds.length > 0 && (
-        <div className="flex flex-col gap-1 border-t border-border pt-2 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-1 border-t border-(--pearl-edge) pt-2 text-xs text-muted-foreground">
           <p className="font-medium text-foreground">Holds</p>
           {holds.map((h) => (
             <p key={h.id}>
@@ -210,7 +211,7 @@ export function ResponseHistoryDetail({ entry }) {
         <p className="text-xs text-muted-foreground">
           {c.step} · received {fmtDateTime(c.received_at)} · responded {fmtDateTime(entry.at)} by {entry.user}
         </p>
-        <p className={`text-xs ${c.delayed_minutes ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground'}`}>
+        <p className={`text-xs ${c.delayed_minutes ? 'text-[#86352E]' : 'text-muted-foreground'}`}>
           Response time {formatMinutes(c.working_minutes ?? 0)}{c.delayed_minutes ? ` (${formatMinutes(c.delayed_minutes)} late)` : ' (on time)'}
           {c.hold_minutes ? ` · ${formatMinutes(c.hold_minutes)} on hold` : ''}
         </p>

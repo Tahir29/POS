@@ -29,7 +29,7 @@ export default function ItemSearchPicker({
 
   if (!multiple && selectedItem) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-input bg-muted/30 px-3 py-2.5">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-input bg-[#FBF8F6] px-3 py-2.5">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-foreground">{selectedItem.item_name || selectedItem.item_code}</p>
           <p className="truncate text-xs text-muted-foreground">
@@ -84,7 +84,7 @@ export default function ItemSearchPicker({
       </div>
 
       {showResults && (
-        <div className="max-h-48 overflow-y-auto rounded-lg border border-border">
+        <div className="max-h-48 overflow-y-auto rounded-xl border border-(--pearl-edge)">
           {!isLoading && results.length === 0 && (
             <p className="px-3 py-2.5 text-xs text-muted-foreground">
               {query.trim() ? <>No items found for &ldquo;{query}&rdquo;.</> : 'No items in this category.'}
@@ -93,7 +93,7 @@ export default function ItemSearchPicker({
           {results.map((item) => multiple ? (
             <label
               key={item.item_id}
-              className="flex items-center gap-2 border-b border-border px-3 py-2 last:border-0 hover:bg-muted/50 cursor-pointer"
+              className="flex items-center gap-2 border-b border-(--pearl-edge) px-3 py-2 last:border-0 hover:bg-(--pearl-hover) cursor-pointer"
             >
               <input type="checkbox" checked={!!selected[item.item_id]} onChange={() => toggleSelected(item)} />
               <div className="min-w-0">
@@ -108,7 +108,7 @@ export default function ItemSearchPicker({
               key={item.item_id}
               type="button"
               onClick={() => { onSelect(item); setQuery(''); }}
-              className="flex w-full flex-col gap-0.5 border-b border-border px-3 py-2 text-left last:border-0 hover:bg-muted/50"
+              className="flex w-full flex-col gap-0.5 border-b border-(--pearl-edge) px-3 py-2 text-left last:border-0 hover:bg-(--pearl-hover)"
             >
               <span className="text-sm font-medium text-foreground">{item.item_name || item.item_code}</span>
               <span className="text-xs text-muted-foreground">

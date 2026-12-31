@@ -102,7 +102,7 @@ function Field({ label, children, className = '' }) {
 
 function Section({ title, discount, onDiscount, children, action }) {
   return (
-    <section className="flex flex-col gap-2 rounded-lg border border-border p-3">
+    <section className="flex flex-col gap-2 rounded-xl border border-(--pearl-edge) p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-foreground">{title}</p>
         <div className="flex items-center gap-2">
@@ -188,13 +188,13 @@ function QuoteDialog({ product, ticket, productId, isOpen, onOpenChange }) {
           </DialogDescription>
         </DialogHeader>
 
-        <p className={`rounded-lg p-2.5 text-xs ${q.source === 'final' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200' : 'bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200'}`}>
+        <p className={`rounded-xl p-2.5 text-xs ${q.source === 'final' ? 'bg-[#E2F3E8] text-[#145C37]' : 'bg-[#FBF1DC] text-[#7A5524]'}`}>
           {q.source === 'final'
             ? 'Figures are the workflow team’s final details for this product — weights, rates, stones and making as they quoted.'
             : estimateNote(q)}
         </p>
         {q.rejectedRound != null && (
-          <p className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+          <p className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
             The customer sent estimate round {q.rejectedRound} back for changes, and the CAD team has not shared a new one yet.
             These figures come from that round and may change.
           </p>
@@ -225,7 +225,7 @@ function QuoteDialog({ product, ticket, productId, isOpen, onOpenChange }) {
                 <button
                   type="button"
                   onClick={() => setImageKey(null)}
-                  className={`flex size-16 items-center justify-center rounded-md border-2 text-[11px] text-muted-foreground ${imageKey == null ? 'border-primary' : 'border-dashed border-border'}`}
+                  className={`flex size-16 items-center justify-center rounded-md border-2 text-[11px] text-muted-foreground ${imageKey == null ? 'border-primary' : 'border-dashed border-(--pearl-edge)'}`}
                 >
                   No image
                 </button>
@@ -301,7 +301,7 @@ function QuoteDialog({ product, ticket, productId, isOpen, onOpenChange }) {
             </div>
           </Section>
 
-          <dl className="grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-1 rounded-lg bg-muted/40 p-3 text-sm">
+          <dl className="grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-1 rounded-xl bg-[#FBF8F6] p-3 text-sm">
             <span />
             <span className="text-right text-xs text-muted-foreground">Price</span>
             <span className="text-right text-xs text-muted-foreground">After offer</span>

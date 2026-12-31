@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useSelector } from 'react-redux';
 import {
   ArrowLeftRight, BadgePercent, Boxes, Calculator, Clock, CreditCard, FileSpreadsheet, Footprints, Hourglass,
   LayoutDashboard, PackageOpen, Repeat, Shapes, UserRound, Wrench, Zap,
-  ArrowLeft, Banknote, ClipboardList, Download, FileText, Gem, Lock, PackageCheck, Receipt, RotateCcw, Scale, SlidersHorizontal, Store, Wallet, X,
+  ArrowLeft, Banknote, ClipboardList, Download, FileText, Gem, Info, Lock, PackageCheck, Receipt, RotateCcw, Scale, SlidersHorizontal, Store, Wallet, X,
 } from 'lucide-react';
 import PearlStat from '@/components/shared/PearlStat';
 
@@ -59,6 +59,7 @@ const storeTab = (key) => ({ key, label: STORE_REPORTS[key].label });
 const BASE_TABS = [
   { key: 'summary', label: 'Sales Summary' },
   { key: 'atv', label: 'ATV' },
+  storeTab('netSales'),
   storeTab('collections'),
   storeTab('orderStatus'),
   storeTab('balanceDue'),
@@ -80,12 +81,91 @@ const ADHOC_TAB = { key: 'adhoc', label: 'Ad-hoc Reports' };
 // Redesign 2026-12-29 (Pearl): one icon per report, shown on the tabs like the rest of the POS. Keyed by tab key so the
 // tab list itself is untouched.
 const TAB_ICONS = {
-  summary: LayoutDashboard, atv: Calculator, collections: Wallet, orderStatus: ClipboardList, balanceDue: Hourglass,
+  summary: LayoutDashboard, netSales: Receipt, atv: Calculator, collections: Wallet, orderStatus: ClipboardList, balanceDue: Hourglass,
   credits: CreditCard, schemeDues: Gem, repairs: Wrench, category: Shapes, salesperson: UserRound,
   discounts: BadgePercent, velocity: Zap, openOrders: PackageOpen, stock: Boxes, stockAging: Clock,
   stockMovement: ArrowLeftRight, walkins: Footprints, repeat: Repeat, adhoc: FileSpreadsheet,
 };
 const tabIcon = (t) => TAB_ICONS[t.key];
+
+// Reports are grouped so staff pick a group first, then one of its few reports (2026-12-31).
+const REPORT_GROUPS = [
+  { key: 'sales', label: 'Sales', icon: LayoutDashboard, tabs: ['summary', 'netSales', 'atv', 'category', 'salesperson', 'discounts'] },
+  { key: 'money', label: 'Payments & dues', icon: Wallet, tabs: ['collections', 'balanceDue', 'credits', 'schemeDues'] },
+  { key: 'orders', label: 'Orders & service', icon: ClipboardList, tabs: ['orderStatus', 'openOrders', 'repairs'] },
+  { key: 'stock', label: 'Stock', icon: Boxes, tabs: ['stock', 'stockAging', 'stockMovement', 'velocity'] },
+  { key: 'customers', label: 'Customers', icon: Footprints, tabs: ['walkins', 'repeat'] },
+  { key: 'more', label: 'More', icon: FileSpreadsheet, tabs: ['adhoc'] },
+];
+// One line under the tabs: what the open report answers.
+const REPORT_NOTES = {
+  summary: 'Sales, orders, returns, URD and schemes for the period at a glance.',
+  netSales: 'Every bill with its payment modes, and sales net of GST, returns and unpaid balance.',
+  atv: 'Average bill value — overall, ready-to-ship, made-to-order and new orders.',
+  category: 'What sold by jewellery category: pieces, weight and value.',
+  salesperson: 'Sales by Jewelry Consultant — tap a consultant for their bills.',
+  discounts: 'Discounts given on each bill line in the period.',
+  collections: 'Money collected in the period, split by payment mode.',
+  balanceDue: 'Open orders that still have a balance to collect from the customer.',
+  credits: 'Customers holding credit with the store right now.',
+  schemeDues: 'Scheme instalments that are due or overdue.',
+  orderStatus: 'Orders booked in the period and where each one stands.',
+  openOrders: 'POS orders not yet billed or closed.',
+  repairs: 'Repair jobs and where each one stands.',
+  stock: 'Stock held on the chosen date, by store.',
+  stockAging: 'How long each piece has been in the store.',
+  stockMovement: 'Pieces that came in and went out of the store.',
+  velocity: 'How fast each design sells, across every store.',
+  walkins: 'Walk-in visits logged in the period and how they ended.',
+  repeat: 'Customers who bought more than once.',
+  adhoc: "OrnaVerse's own saved reports.",
+};
+const REPORT_KEY = 'reports:last';
+const REPORT_EVENT = 'reports-tab-change';
+const subscribeReport = (cb) => {
+  window.addEventListener('storage', cb);
+  window.addEventListener(REPORT_EVENT, cb);
+  return () => { window.removeEventListener('storage', cb); window.removeEventListener(REPORT_EVENT, cb); };
+};
+const readReport = () => window.localStorage.getItem(REPORT_KEY) || 'summary';
+
+/** Group chips, then the chosen group's reports, then a line on what the open report shows. */
+function ReportPicker({ tabs, value, onChange }) {
+  const available = new Set(tabs.map((t) => t.key));
+  const groups = REPORT_GROUPS
+    .map((g) => ({ ...g, tabs: g.tabs.filter((k) => available.has(k)).map((k) => tabs.find((t) => t.key === k)) }))
+    .filter((g) => g.tabs.length);
+  const current = groups.find((g) => g.tabs.some((t) => t.key === value)) ?? groups[0];
+  return (
+    <div className="flex flex-col gap-2">
+      <div role="tablist" aria-label="Report group" className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {groups.map((g) => {
+          const on = g.key === current?.key;
+          const Icon = g.icon;
+          return (
+            <button
+              key={g.key}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => !on && onChange(g.tabs[0].key)}
+              className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors ${on
+                ? 'bg-primary text-primary-foreground shadow-[0_8px_18px_-10px_rgba(90,65,63,0.8)]'
+                : 'bg-white text-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)] hover:bg-(--pearl-hover)'}`}
+            >
+              <Icon size={15} aria-hidden="true" />
+              {g.label}
+              <span className={`rounded-full px-1.5 text-[10px] tabular-nums ${on ? 'bg-white/20' : 'bg-[#F6EEEC] text-primary'}`}>{g.tabs.length}</span>
+            </button>
+          );
+        })}
+      </div>
+      {current && current.tabs.length > 1 && (
+        <PillTabs tabs={current.tabs} value={value} onChange={onChange} getIcon={tabIcon} scrollable />
+      )}
+    </div>
+  );
+}
 
 // OrnaVerse's own DataType strings, confirmed live: 'int', 'number', 'string',
 // 'date', 'enum' (paired with EnumTexts). Shared by the on-screen table and
@@ -470,10 +550,17 @@ const ATV_NOTES = [
   ['Values', 'Use Columns to show the value behind each ATV. Store logins see only their own store; super admins can pick any store or all stores.'],
 ];
 
-function ReportTableTab({ columns, rows, notes, banner, emptyMessage, isLoading, isError, onRetry, onViewChange, toolbar, actions, tableKey, liveStatus }) {
+function ReportTableTab({ columns, rows, notes, banner, summary, emptyMessage, isLoading, isError, onRetry, onViewChange, toolbar, actions, tableKey, liveStatus }) {
   return (
     <div className="flex flex-col gap-3">
       <LiveStatus {...liveStatus} />
+      {summary && !isError && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {summary.map((k) => (isLoading
+            ? <KPICard key={k.label} isLoading />
+            : <KPICard key={k.label} label={k.label} value={k.isCount ? k.value.toLocaleString('en-IN') : formatAmount(k.value)} />))}
+        </div>
+      )}
       {banner && (
         <p className="rounded-xl bg-[#F8EBD5] px-3 py-2 text-xs font-medium text-[#6F4A1B]">
           {banner}
@@ -751,7 +838,13 @@ export default function ReportsPage() {
   const availableStores = useSelector(selectAvailableStores);
   const isSuperAdmin = useSelector(selectIsSuperAdmin);
 
-  const [activeTab, setActiveTab] = useState('summary');
+  // The last report opened is remembered on this device (Sales Summary until the page has loaded).
+  const storedTab = useSyncExternalStore(subscribeReport, readReport, () => 'summary');
+  const activeTab = REPORT_NOTES[storedTab] && (isSuperAdmin || !STORE_REPORTS[storedTab]?.adminOnly) ? storedTab : 'summary';
+  const setActiveTab = useCallback((key) => {
+    window.localStorage.setItem(REPORT_KEY, key);
+    window.dispatchEvent(new Event(REPORT_EVENT));
+  }, []);
   // Super admin only: 'all' (default) or a company_id string. Store logins are always pinned to their active store.
   const [chosenStore, setStoreFilter] = useState(null);
   const storeFilter = isSuperAdmin ? chosenStore ?? 'all' : null;
@@ -793,7 +886,9 @@ export default function ReportsPage() {
   const storeRange = isCurrentPosition
     ? { companyIds: range.companyIds, fromDate: ALL_HISTORY_FROM, toDate: todayDateString() }
     : range;
-  const storeReport = useStoreReport(storeReportDef ? activeTab : null, { ...storeRange, enabled: !!storeReportDef });
+  const storeReport = useStoreReport(storeReportDef ? activeTab : null, {
+    ...storeRange, enabled: !!storeReportDef, refreshMs: storeReportDef?.liveRefreshMs, refetchOnFocus: !!storeReportDef?.liveRefreshMs,
+  });
   const isLiveRange = isCurrentPosition || toDate >= todayDateString();
   const categoryReport = useCategoryWiseSalesReport({ ...range, enabled: activeTab === 'category' });
   const salesPersonReport = useSalesPersonWiseSalesReport({ ...range, enabled: activeTab === 'salesperson' });
@@ -814,7 +909,9 @@ export default function ReportsPage() {
   // confirmed live 2026-10-16: OrnaVerse's own AdhocReport/List 400s with
   // Error.Code "AccessDenied" for an account with no Reporting:AdhocReports:
   // View permission, surfaced here via isPermissionError.
-  const TABS = adhocReportsList.isPermissionError ? BASE_TABS : [...BASE_TABS, ADHOC_TAB];
+  // Admin-only reports (e.g. Net Sales) are not offered to store logins at all.
+  const visibleBaseTabs = isSuperAdmin ? BASE_TABS : BASE_TABS.filter((t) => !STORE_REPORTS[t.key]?.adminOnly);
+  const TABS = adhocReportsList.isPermissionError ? visibleBaseTabs : [...visibleBaseTabs, ADHOC_TAB];
 
   // Memoized so a parent re-render doesn't hand the table new arrays (which would reset its page).
   const storeReportRows = storeReport.rows;
@@ -823,8 +920,8 @@ export default function ReportsPage() {
     const scoped = scopeRowsToStores(storeReportRows, availableStores, companyKey ? companyKey.split(',').map(Number) : []);
     const view = storeReportDef.pivot
       ? storeReportDef.pivot(scoped)
-      : { rows: scoped, columns: isAllStores ? [...STORE_COLUMNS, ...storeReportDef.columns] : storeReportDef.columns };
-    return { ...view, filenamePrefix: storeReportDef.filenamePrefix, notes: storeReportDef.notes };
+      : { rows: scoped, columns: isAllStores && !storeReportDef.includesStore ? [...STORE_COLUMNS, ...storeReportDef.columns] : storeReportDef.columns };
+    return { ...view, filenamePrefix: storeReportDef.filenamePrefix, notes: storeReportDef.notes, summary: storeReportDef.summary };
   }, [storeReportDef, storeReportRows, availableStores, companyKey, isAllStores]);
 
   const BASE_REPORTS = useMemo(() => {
@@ -872,7 +969,7 @@ export default function ReportsPage() {
         ? adhocReportRun.rows.length > 0
         : (TAB_REPORTS[activeTab]?.rows.length ?? 0) > 0;
 
-  const handleExport = () => {
+  const handleExport = (storeWise = false) => {
     if (activeTab === 'summary') {
       if (!summaryReport.data) return;
       downloadXlsx(`sales-summary_${fromDate}_to_${toDate}.xlsx`, [
@@ -1064,13 +1161,23 @@ export default function ReportsPage() {
     const view = exportViewRef.current;
     if (!view?.rows.length) return;
     const { filenamePrefix, notes } = TAB_REPORTS[activeTab];
+    // Some reports export every column (e.g. one per payment mode), not only the ones ticked on screen.
+    const columns = storeReportDef?.exportAllColumns ? TAB_REPORTS[activeTab].columns : view.columns;
     const filename = activeTab === 'stock'
       ? `${filenamePrefix}_as_of_${toDate}.xlsx`
       : isCurrentPosition
         ? `${filenamePrefix}_as_of_${todayDateString()}.xlsx`
-        : `${filenamePrefix}_${fromDate}_to_${toDate}.xlsx`;
+        : `${filenamePrefix}${storeWise ? '_store-wise' : ''}_${fromDate}_to_${toDate}.xlsx`;
+    // Store-wise: one sheet per store (in the order shown), named by its code — sheet names must be unique, ≤ 31 chars.
+    const reportSheets = storeWise
+      ? [...view.rows.reduce((m, r) => m.set(r.store_code ?? 'Store', [...(m.get(r.store_code ?? 'Store') ?? []), r]), new Map())].map(([code, rows]) => ({
+        name: `${code} ${rows[0]?.store_name ?? ''}`.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31).trim(),
+        columns,
+        rows,
+      }))
+      : [{ name: 'Report', columns, rows: view.rows }];
     downloadXlsx(filename, [
-      { name: 'Report', columns: view.columns, rows: view.rows },
+      ...reportSheets,
       ...(notes ? [{
         name: 'How it is calculated',
         columns: [{ key: 'term', label: 'Term' }, { key: 'text', label: 'Meaning' }],
@@ -1205,18 +1312,35 @@ export default function ReportsPage() {
     </>
   );
 
+  // Store-wise export (one sheet per store) where the report offers it and more than one store is shown.
+  const canExportStoreWise = !!storeReportDef?.storeWiseExport && selectedCompanyIds.length > 1;
   const exportButton = (className) => (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      onClick={handleExport}
-      disabled={!canExport}
-      className={`h-10 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)] ${className}`}
-    >
-      <Download size={14} aria-hidden="true" />
-      Export Excel
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => handleExport(false)}
+        disabled={!canExport}
+        className={`h-10 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)] ${className}`}
+      >
+        <Download size={14} aria-hidden="true" />
+        Export Excel
+      </Button>
+      {canExportStoreWise && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => handleExport(true)}
+          disabled={!canExport}
+          className={`h-10 gap-1.5 rounded-xl border-(--pearl-edge) bg-white shadow-[var(--pearl-shadow)] hover:bg-white hover:shadow-[var(--pearl-shadow-hover)] ${className}`}
+        >
+          <Download size={14} aria-hidden="true" />
+          Export store-wise
+        </Button>
+      )}
+    </>
   );
 
   // Desktop: each tab's own filters sit in its table's toolbar row (mobile keeps them in the bottom sheet).
@@ -1253,11 +1377,17 @@ export default function ReportsPage() {
             </div>
 
             <div className="hidden md:block">
-              <PillTabs tabs={TABS} value={activeTab} onChange={setActiveTab} getIcon={tabIcon} scrollable />
+              <ReportPicker tabs={TABS} value={activeTab} onChange={setActiveTab} />
             </div>
           </>
         )}
       </div>
+      {companyId && REPORT_NOTES[activeTab] && (
+        <p className="-mt-1 flex items-start gap-2 px-1 text-xs text-muted-foreground">
+          <Info size={14} className="mt-px shrink-0 text-[#C9A26B]" aria-hidden="true" />
+          <span><span className="font-semibold text-foreground">{activeTabLabel}:</span> {REPORT_NOTES[activeTab]}</span>
+        </p>
+      )}
 
       {companyId && (
         <div className="md:hidden fixed inset-x-0 bottom-4 z-30 flex justify-center pointer-events-none">
@@ -1285,8 +1415,11 @@ export default function ReportsPage() {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-foreground">Report</span>
+            {REPORT_GROUPS.map((g) => ({ ...g, list: g.tabs.map((k) => TABS.find((t) => t.key === k)).filter(Boolean) })).filter((g) => g.list.length).map((g) => (
+            <div key={g.key} className="flex flex-col gap-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#7A5524]">{g.label}</span>
             <div className="grid grid-cols-2 gap-2">
-              {TABS.map((tab) => {
+              {g.list.map((tab) => {
                 const TabIcon = tabIcon(tab);
                 return (
                 <button
@@ -1305,6 +1438,8 @@ export default function ReportsPage() {
                 );
               })}
             </div>
+            </div>
+            ))}
           </div>
 
           <div className="flex flex-col gap-2">
@@ -1376,11 +1511,12 @@ export default function ReportsPage() {
               columns={TAB_REPORTS[activeTab].columns}
               rows={TAB_REPORTS[activeTab].rows}
               notes={storeReportDef.notes}
+              summary={storeReportDef.summary ? storeReportDef.summary(TAB_REPORTS[activeTab].rows) : null}
               banner={storeReportDef.sessionStore && showStoreSummary
                 ? `OrnaVerse gives ${storeReportDef.label} only for the store you are logged into (${companyName ?? 'active store'}), so only that store is shown. Switch store in the top bar to see another.`
                 : storeReportDef.sessionStore && companyKey !== String(companyId)
                   ? `OrnaVerse gives ${storeReportDef.label} only for the store you are logged into. Switch to this store in the top bar to see it.`
-                  : null}
+                  : storeReport.notice}
               emptyMessage={storeReportDef.emptyMessage}
               isLoading={storeReport.isLoading}
               isError={storeReport.isError}
@@ -1388,7 +1524,7 @@ export default function ReportsPage() {
               onViewChange={handleViewChange}
               {...filterBar}
               tableKey={tableKey}
-              liveStatus={{ updatedAt: storeReport.updatedAt, isRefreshing: storeReport.isRefreshing, isLive: isLiveRange }}
+              liveStatus={{ updatedAt: storeReport.updatedAt, isRefreshing: storeReport.isRefreshing, isLive: isLiveRange, refreshMs: storeReportDef?.liveRefreshMs }}
             />
           )}
 

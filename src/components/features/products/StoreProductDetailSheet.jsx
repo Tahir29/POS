@@ -97,20 +97,20 @@ function FullSpecs({ rows }) {
   return (
     <div className="flex flex-col gap-3">
       {groups.map((g) => (
-        <section key={g.title} className="rounded-xl border border-border">
-          <h3 className="border-b border-border bg-muted/40 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</h3>
+        <section key={g.title} className="rounded-xl border border-(--pearl-edge)">
+          <h3 className="border-b border-(--pearl-edge) bg-[#FBF8F6] px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</h3>
           {multi ? (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-border">
+                  <tr className="border-b border-(--pearl-edge)">
                     <th className="sticky left-0 w-36 min-w-36 bg-background px-3 py-1.5 text-left font-medium text-muted-foreground" scope="col">&nbsp;</th>
                     {rows.map((r, i) => <th key={i} scope="col" className="min-w-32 px-3 py-1.5 text-left font-medium text-foreground">{r.sku ?? `Piece ${i + 1}`}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {g.keys.map((k) => (
-                    <tr key={k} className="border-b border-border last:border-0">
+                    <tr key={k} className="border-b border-(--pearl-edge) last:border-0">
                       <th scope="row" className="sticky left-0 bg-background px-3 py-1.5 text-left font-medium text-muted-foreground">{LABEL_BY_KEY[k] ?? k}</th>
                       {rows.map((r, i) => <td key={i} className="px-3 py-1.5 text-foreground">{r[k] ?? '—'}</td>)}
                     </tr>
@@ -142,6 +142,15 @@ const grams = (v) => (num(v) != null && num(v) > 0 ? `${num(v).toFixed(3)} g` : 
 const carats = (v) => (num(v) != null && num(v) > 0 ? `${num(v).toFixed(3)} ct` : null);
 const joined = (...parts) => parts.filter(Boolean).join(' · ') || null;
 
+const clean = (v) => (v != null && String(v).trim() && String(v).trim() !== 'NA' ? String(v).trim() : null);
+/** The stock-row facts OrnaVerse's Stock tab shows for a piece. */
+const pieceInfo = (r) => ({
+  sku: clean(r.sku) ?? r.sku,
+  location_name: clean(r.location_name),
+  huid: clean(r.huid),
+  certificate_no: clean(r.certificate_no),
+});
+
 const COMPARE_ROWS = [
   { key: 'total', label: 'Total price', strong: true, value: (p) => (num(p.net_amount) > 0 ? formatPrice(p.net_amount) : null), diff: (p) => num(p.net_amount), unit: 'amount' },
   { key: 'netWt', label: 'Net weight', value: (p) => grams(p.net_weight), diff: (p) => num(p.net_weight), unit: 'g' },
@@ -162,6 +171,9 @@ const COMPARE_ROWS = [
   { key: 'stoneAmt', label: 'Gemstone amount', value: (p) => (num(p.color_stone_amount) + num(p.stone_amount) > 0 ? formatAmountOrNull((num(p.color_stone_amount) ?? 0) + (num(p.stone_amount) ?? 0)) : null), diff: (p) => (num(p.color_stone_amount) ?? 0) + (num(p.stone_amount) ?? 0), unit: 'amount' },
   { key: 'making', label: 'Making charges', value: (p) => (num(p.item_labour) > 0 ? formatAmountOrNull(p.item_labour) : null), diff: (p) => num(p.item_labour), unit: 'amount' },
   { key: 'gst', label: 'GST', value: (p) => formatAmountOrNull(p.tax_amount), diff: (p) => num(p.tax_amount), unit: 'amount' },
+  { key: 'location', label: 'Location', ownOnly: true, value: (p) => p.location_name ?? null },
+  { key: 'huid', label: 'HUID', ownOnly: true, value: (p) => p.huid ?? null },
+  { key: 'cert', label: 'Certificate', ownOnly: true, value: (p) => p.certificate_no ?? null },
   {
     key: 'age', label: 'In stock for', ownOnly: true,
     value: (p) => (p.stock_age_days != null ? formatDays(p.stock_age_days) : null),
@@ -178,7 +190,7 @@ function DiffTag({ delta, unit }) {
     ? `${up ? '+' : '−'}${formatPrice(Math.abs(delta))}`
     : `${up ? '+' : '−'}${Math.abs(delta).toFixed(3)} ${unit}`;
   return (
-    <span className={`text-[11px] font-medium ${up ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}`}>
+    <span className={`text-[11px] font-medium ${up ? 'text-[#86352E] ' : 'text-[#145C37] '}`}>
       {text} {up ? 'more' : 'less'}
     </span>
   );
@@ -198,11 +210,11 @@ function CompareTable({ product, reference, referenceLabel, pieces, storeName })
   const rows = COMPARE_ROWS.filter((r) => cols.some((c) => r.value(c.priced, c.spec) != null));
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border">
+    <div className="overflow-x-auto rounded-xl border border-(--pearl-edge)">
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="border-b border-border bg-muted/40">
-            <th className="sticky left-0 z-10 w-36 min-w-36 bg-muted/40 px-3 py-2 text-left text-xs font-medium text-muted-foreground" scope="col">Compare</th>
+          <tr className="border-b border-(--pearl-edge) bg-[#FBF8F6]">
+            <th className="sticky left-0 z-10 w-36 min-w-36 bg-[#FBF8F6] px-3 py-2 text-left text-xs font-medium text-muted-foreground" scope="col">Compare</th>
             {cols.map((c) => (
               <th key={c.id} scope="col" className={`min-w-44 px-3 py-2 text-left align-top ${c.isRef ? 'bg-accent/10' : ''}`}>
                 <span className="block truncate font-semibold text-foreground">{c.title}</span>
@@ -213,7 +225,7 @@ function CompareTable({ product, reference, referenceLabel, pieces, storeName })
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key} className="border-b border-border last:border-0">
+            <tr key={r.key} className="border-b border-(--pearl-edge) last:border-0">
               <th scope="row" className="sticky left-0 z-10 bg-background px-3 py-2 text-left text-xs font-medium text-muted-foreground">{r.label}</th>
               {cols.map((c) => {
                 const value = r.value(c.priced, c.spec);
@@ -223,12 +235,12 @@ function CompareTable({ product, reference, referenceLabel, pieces, storeName })
                 return (
                   <td key={c.id} className={`px-3 py-2 align-top ${c.isRef ? 'bg-accent/5' : ''}`}>
                     {r.render && value != null ? r.render(c.priced) : (
-                      <span className={`block ${r.strong ? 'text-base font-semibold' : ''} ${textDiffers ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-foreground'}`}>
+                      <span className={`block ${r.strong ? 'text-base font-semibold' : ''} ${textDiffers ? 'font-medium text-[#7A5524] ' : 'text-foreground'}`}>
                         {value ?? '—'}
                       </span>
                     )}
                     {!c.isRef && reference && r.diff && value != null && <DiffTag delta={delta} unit={r.unit} />}
-                    {textDiffers && <span className="text-[11px] text-amber-700 dark:text-amber-300">Different</span>}
+                    {textDiffers && <span className="text-[11px] text-[#7A5524] ">Different</span>}
                   </td>
                 );
               })}
@@ -237,6 +249,28 @@ function CompareTable({ product, reference, referenceLabel, pieces, storeName })
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** Pieces at this store held for an order: listed so the count matches OrnaVerse, but not offered for sale. */
+function ReservedPieces({ pieces }) {
+  return (
+    <section className="mx-4 mb-4 overflow-hidden rounded-xl bg-[#FCF6EC] shadow-[inset_0_0_0_1px_#EEDCBC]">
+      <h3 className="px-3 pt-2.5 text-xs font-semibold uppercase tracking-wide text-[#6F4A1B]">
+        Reserved for orders · {pieces.length}
+      </h3>
+      <p className="px-3 pb-2 text-[11px] text-[#6F4A1B]/80">Held against a customer order, so they can&apos;t be sold or transferred.</p>
+      <ul className="divide-y divide-[#EEDCBC]">
+        {pieces.map((p, i) => (
+          <li key={`${p.sku}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-2 text-xs">
+            <span className="font-semibold text-foreground">{p.sku ?? `Piece ${i + 1}`}</span>
+            {p.location_name && <span className="text-muted-foreground">{p.location_name}</span>}
+            {p.huid && <span className="text-muted-foreground">HUID {p.huid}</span>}
+            {p.certificate_no && <span className="text-muted-foreground">Cert {p.certificate_no}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -261,28 +295,37 @@ export default function StoreProductDetailSheet({
   const { data: product, isLoading: productLoading } = useProductDetail(itemId);
   const [showAllSpecs, setShowAllSpecs] = useState(false);
 
-  const { data: pieces, isLoading: piecesLoading, isError } = useQuery({
-    queryKey: QUERY_KEYS.ITEMS.STORE_PIECES(itemId, companyId),
+  const { data: stock, isLoading: piecesLoading, isError } = useQuery({
+    queryKey: [...QUERY_KEYS.ITEMS.STORE_PIECES(itemId, companyId), 'with-reserved'],
     queryFn: async () => {
       const response = await getStockPieces({ itemId, companyId, take: 50 });
-      const rows = (response?.data?.Entities ?? []).filter((r) => !r.is_allocated);
-      if (!rows.length) return [];
+      const all = response?.data?.Entities ?? [];
+      // Pieces held for an order (is_allocated) can't be sold here, but OrnaVerse's Stock tab still lists them —
+      // they're shown apart, unpriced, so the store's count adds up.
+      const reserved = all.filter((r) => r.is_allocated).map(pieceInfo);
+      const rows = all.filter((r) => !r.is_allocated);
+      if (!rows.length) return { pieces: [], reserved };
       const priced = await priceStockPiecesForSale(rows, APP_CONFIG.DOCUMENT_TYPES.POS_INVOICE);
-      // Pricing hands back OrnaVerse's own rows, so each piece's days in stock is taken from the stock row and
-      // carried across (by stock journal id, then SKU, then position when the counts line up).
-      const byId = new Map(rows.map((r) => [r.stock_journal_id, stockAgeDays(r)]));
-      const bySku = new Map(rows.map((r) => [r.sku, stockAgeDays(r)]));
-      return (priced ?? []).map((p, i) => ({
-        ...p,
-        stock_age_days: byId.get(p.stock_journal_id) ?? bySku.get(p.sku)
-          ?? (priced.length === rows.length ? stockAgeDays(rows[i]) : null),
-      }));
+      // Pricing hands back OrnaVerse's own rows, so each piece's stock details (days in stock, location, HUID,
+      // certificate) are taken from the stock row and carried across (by stock journal id, then SKU, then
+      // position when the counts line up).
+      const byId = new Map(rows.map((r) => [r.stock_journal_id, r]));
+      const bySku = new Map(rows.map((r) => [r.sku, r]));
+      const pieces = (priced ?? []).map((p, i) => {
+        const src = byId.get(p.stock_journal_id) ?? bySku.get(p.sku)
+          ?? (priced.length === rows.length ? rows[i] : null);
+        const info = src ? pieceInfo(src) : {};
+        return { ...p, ...info, stock_age_days: src ? stockAgeDays(src) : null };
+      });
+      return { pieces, reserved };
     },
     enabled:   !!itemId && !!companyId,
     staleTime: APP_CONFIG.STALE_TIME.STOCK,
   });
 
   const isLoading = productLoading || piecesLoading;
+  const pieces = stock?.pieces;
+  const reserved = stock?.reserved ?? [];
 
   const rows = (product && pieces)
     ? pieces.map((piece) => ({
@@ -310,7 +353,10 @@ export default function StoreProductDetailSheet({
         <SheetHeader>
           <SheetTitle>{companyName}</SheetTitle>
           <SheetDescription>
-            {!isLoading && !isError && `${rows.length} piece${rows.length === 1 ? '' : 's'} available`}
+            {!isLoading && !isError && [
+              `${rows.length} piece${rows.length === 1 ? '' : 's'} available`,
+              reserved.length ? `${reserved.length} reserved for order${reserved.length === 1 ? '' : 's'}` : null,
+            ].filter(Boolean).join(' · ')}
           </SheetDescription>
         </SheetHeader>
 
@@ -339,8 +385,8 @@ export default function StoreProductDetailSheet({
             <CompareTable product={product} reference={reference} referenceLabel={referenceLabel} pieces={pieces} storeName={companyName} />
             {reference && (
               <p className="text-xs text-muted-foreground">
-                Differences are each piece against the price shown on this page — <span className="text-red-700 dark:text-red-300">more</span> /
-                {' '}<span className="text-emerald-700 dark:text-emerald-300">less</span>.
+                Differences are each piece against the price shown on this page — <span className="text-[#86352E] ">more</span> /
+                {' '}<span className="text-[#145C37] ">less</span>.
               </p>
             )}
             <button
@@ -359,6 +405,10 @@ export default function StoreProductDetailSheet({
           <div className="px-4 pb-4">
             <FullSpecs rows={rows} />
           </div>
+        )}
+
+        {!isLoading && !isError && reserved.length > 0 && (
+          <ReservedPieces pieces={reserved} />
         )}
       </SheetContent>
     </Sheet>

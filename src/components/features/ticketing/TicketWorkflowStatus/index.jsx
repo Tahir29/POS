@@ -8,7 +8,7 @@ import { formatDateTime } from '@/lib/dateUtils';
 /** Where the ticket's order currently is in the workflow panel (stage, status, last update) and its special instructions. */
 export default function TicketWorkflowStatus({ workflow }) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3">
+    <div className="flex flex-col gap-2 rounded-xl border border-(--pearl-edge) bg-[#FBF8F6] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Order status</span>
         {workflow?.updated_at && (
@@ -27,7 +27,7 @@ export default function TicketWorkflowStatus({ workflow }) {
               <span className="text-xs text-muted-foreground">Special instructions</span>
               <ul className="flex flex-col gap-1.5">
                 {workflow.special_instructions.map((entry) => (
-                  <li key={`${entry.item_code}|${entry.text}`} className="rounded-lg bg-background p-3 text-sm ring-1 ring-border">
+                  <li key={`${entry.item_code}|${entry.text}`} className="rounded-xl bg-background p-3 text-sm ring-1 ring-border">
                     {(entry.item_id || entry.item_code) && (
                       <span className="block text-xs text-muted-foreground">
                         {[entry.item_id, entry.item_code].filter(Boolean).join(' · ')}

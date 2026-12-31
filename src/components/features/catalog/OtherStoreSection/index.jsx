@@ -74,7 +74,7 @@ export default function OtherStoreSection({ store, showOutOfStock, categoryId, s
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 border-t border-border pt-4 text-sm font-bold text-foreground">
+      <div className="flex items-center gap-2 border-t border-(--pearl-edge) pt-4 text-sm font-bold text-foreground">
         <Store size={15} className="text-muted-foreground shrink-0" aria-hidden="true" />
         {store.mailing_name}
         {store.company_code && (

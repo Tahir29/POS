@@ -167,7 +167,9 @@ const latestApprovalAt = (item) => g2dOldestFirst(item).filter((e) => e.customer
 
 function multiTicketSteps(ticket) {
   const items = ticket.items ?? [];
-  const steps = items.flatMap((item) => unitSteps(item, { itemId: item.item_id, closedAt: item.cancelled_at ?? ticket.cancelled_at ?? null }));
+  // A step still open when the order is placed (e.g. an estimate round the customer never answered because the
+  // design moved on) ends there: nothing is left for the store to do on it.
+  const steps = items.flatMap((item) => unitSteps(item, { itemId: item.item_id, closedAt: item.cancelled_at ?? ticket.cancelled_at ?? ticket.pos_order?.placed_at ?? null }));
   const active = items.filter((i) => i.status !== TICKET_STATUS.CANCELLED);
 
   const groups = new Map();
@@ -217,7 +219,7 @@ function multiTicketSteps(ticket) {
 export function responseSteps(ticket) {
   const steps = ticket.items
     ? multiTicketSteps(ticket)
-    : [...unitSteps(ticket, { closedAt: ticket.cancelled_at ?? null }), ...legacyFinalSteps(ticket)];
+    : [...unitSteps(ticket, { closedAt: ticket.cancelled_at ?? ticket.pos_order?.placed_at ?? null }), ...legacyFinalSteps(ticket)];
   return steps
     .map((s) => ({ ...s, started_at: new Date(s.started_at).toISOString(), ended_at: s.ended_at ? new Date(s.ended_at).toISOString() : null }))
     .sort((a, b) => ms(a.started_at) - ms(b.started_at));

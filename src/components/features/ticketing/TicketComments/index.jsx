@@ -59,7 +59,7 @@ export default function TicketComments({ ticket, partyId, itemId = null, items =
             return (
               <li
                 key={c.id ?? i}
-                className={`flex flex-col gap-0.5 rounded-lg p-2.5 text-sm ${mine ? 'ml-6 bg-primary/10' : 'mr-6 bg-muted/60'}`}
+                className={`flex flex-col gap-0.5 rounded-xl p-2.5 text-sm ${mine ? 'ml-6 bg-primary/10' : 'mr-6 bg-muted/60'}`}
               >
                 <span className="text-xs text-muted-foreground">
                   <strong className="font-medium text-foreground">{c.author}</strong>

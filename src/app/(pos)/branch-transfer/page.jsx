@@ -3,10 +3,11 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
 import { toast } from 'sonner';
 import {
   Truck, PackageCheck, Boxes, Plus, X, ChevronRight, RefreshCw, Trash2, Check, Search, ShieldCheck, ClipboardCheck,
-  PackageSearch, Inbox,
+  PackageSearch, Inbox, Info,
 } from 'lucide-react';
 import FindStockTab from '@/components/features/branch-transfer/FindStockTab';
 import StockRequestsTab, { useStockRequests, pendingActionCount } from '@/components/features/branch-transfer/StockRequestsTab';
@@ -31,6 +32,7 @@ import {
   priceAllocatedStock, allocationTotals, createStockAllocation,
 } from '@/services/stockAllocationService';
 import APP_CONFIG from '@/constants/appConfig';
+import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 import { formatDatePadded } from '@/lib/dateUtils';
 import { formatAmountOrDash } from '@/lib/priceUtils';
 import { resolveImageSrc } from '@/lib/resolveImageSrc';
@@ -60,16 +62,17 @@ const daysInStore = (r) => {
   return Number.isFinite(t) ? Math.max(0, Math.floor((Date.now() - t) / DAY_MS)) : null;
 };
 const AGE_TONE = (days) => (days > 180
-  ? 'bg-destructive/15 text-destructive'
-  : days > 90 ? 'bg-status-made-order/15 text-status-made-order' : 'bg-status-in-stock/15 text-status-in-stock');
+  ? 'bg-[#FAE6E3] text-[#86352E]'
+  : days > 90 ? 'bg-[#FBF1DC] text-[#7A5524]' : 'bg-[#E2F3E8] text-[#145C37]');
 
 const TABS = [
-  { key: 'send', label: 'Send', icon: Truck },
-  { key: 'receive', label: 'Receive', icon: PackageCheck },
-  { key: 'allocation', label: 'Stock Allocation', icon: Boxes },
-  { key: 'find', label: 'Find stock', icon: PackageSearch },
-  { key: 'requests', label: 'Requests', icon: Inbox },
+  { key: 'send', label: 'Send', icon: Truck, hint: 'Stock this store sends to other branches — create a transfer, then track it until the other store receives it.' },
+  { key: 'receive', label: 'Receive', icon: PackageCheck, hint: 'Transfers other branches have sent to this store — authorise each one once the pieces arrive.' },
+  { key: 'allocation', label: 'Stock Allocation', icon: Boxes, hint: 'Reserve stock pieces against customer orders so they are not sold to someone else.' },
+  { key: 'find', label: 'Find stock', icon: PackageSearch, hint: 'Look up which store holds a piece before asking for it.' },
+  { key: 'requests', label: 'Requests', icon: Inbox, hint: 'Stock requests between stores — raise one, or act on the ones sent to you.' },
 ];
+const APPROVALS_HINT = 'Transfers waiting for HO approval — sending is posted in OrnaVerse when you approve.';
 
 const STOCK_CATEGORIES = [
   { id: 11, label: 'Jewellery' },
@@ -91,12 +94,12 @@ const stockKey = (r) => `${r.sku ?? ''}#${r.item_line_no ?? ''}#${r.item_id ?? '
 
 function Chip({ tone = 'muted', children }) {
   const cls = {
-    muted: 'bg-muted text-muted-foreground',
-    amber: 'bg-status-made-order/15 text-status-made-order',
-    green: 'bg-status-in-stock/15 text-status-in-stock',
-    red: 'bg-destructive/15 text-destructive',
+    muted: 'bg-[#F6EEEC] text-[#5A413F]',
+    amber: 'bg-[#FBF1DC] text-[#7A5524]',
+    green: 'bg-[#E2F3E8] text-[#145C37]',
+    red: 'bg-[#FAE6E3] text-[#86352E]',
   }[tone];
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${cls}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}>{children}</span>;
 }
 
 function DocStatusChip({ status }) {
@@ -105,24 +108,40 @@ function DocStatusChip({ status }) {
   return <Chip>Draft</Chip>;
 }
 
-function DocRow({ title, subtitle, meta, amount, chips, onSelect }) {
+function DocRow({ title, subtitle, meta, amount, chips, onSelect, icon: Icon, size }) {
   return (
-    <button type="button" onClick={onSelect} className="w-full flex items-center justify-between gap-3 px-4 py-3.5 border-b border-border last:border-0 hover:bg-muted/30 active:bg-muted/50 transition-colors text-left">
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm font-medium text-foreground truncate">{title}</p>
-          {chips}
+    <button type="button" onClick={onSelect} className="flex w-full items-center justify-between gap-3 border-b border-(--pearl-edge) px-4 py-3.5 text-left transition-colors last:border-0 hover:bg-(--pearl-hover) active:bg-(--pearl-press)">
+      <div className="flex min-w-0 items-start gap-3">
+        {Icon && (
+          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[#F6EEEC] text-primary" aria-hidden="true">
+            <Icon className="h-4 w-4" />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="truncate text-sm font-semibold text-foreground">{title}</p>
+            {chips}
+          </div>
+          {subtitle && <p className="truncate text-sm text-foreground/85">{subtitle}</p>}
+          {meta && <p className="text-xs text-muted-foreground">{meta}</p>}
         </div>
-        {subtitle && <p className="text-xs text-muted-foreground truncate">{subtitle}</p>}
-        {meta && <p className="text-xs text-muted-foreground">{meta}</p>}
       </div>
-      <div className="flex items-center gap-2 shrink-0">
-        {amount != null && <p className="text-sm font-semibold text-foreground tabular-nums">{formatINR(amount)}</p>}
-        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-col items-end gap-0.5">
+          {amount != null && <p className="text-sm font-semibold text-foreground tabular-nums">{formatINR(amount)}</p>}
+          {size && <p className="text-[11px] text-muted-foreground tabular-nums">{size}</p>}
+        </div>
+        <ChevronRight className="h-4 w-4 text-muted-foreground" />
       </div>
     </button>
   );
 }
+/** "N18|Divinecarat Lifestyles Private Limited (Noida)" → "N18 · Noida" for list rows (the sheet keeps the full name). */
+const shortParty = (name) => {
+  const m = /^([^|]+)\|.*\(([^)]+)\)\s*$/.exec(name ?? '');
+  return m ? `${m[1].trim()} · ${m[2].trim()}` : (name ?? '—');
+};
+const sizeText = (r) => `${r.pieces ?? 0} pc · ${Number(r.weight ?? 0).toFixed(3)} g`;
 
 function ListShell({ isLoading, isError, isFetching, refetch, rows, emptyIcon, emptyTitle, emptyHint, children }) {
   if (isLoading) return <ListRowsSkeleton rows={5} lines={3} />;
@@ -131,7 +150,7 @@ function ListShell({ isLoading, isError, isFetching, refetch, rows, emptyIcon, e
   return (
     <>
       {isFetching && <div className="flex justify-center py-1"><RefreshCw className="w-3.5 h-3.5 text-muted-foreground animate-spin" /></div>}
-      <div className="rounded-xl border border-border overflow-hidden">{children}</div>
+      <div className="app-card overflow-hidden rounded-3xl p-0">{children}</div>
     </>
   );
 }
@@ -141,7 +160,7 @@ function ProductThumb({ src, alt = '', showFallback = false }) {
   if (!src || failed) {
     if (!showFallback) return null;
     return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground" aria-hidden="true">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-(--pearl-edge) bg-muted text-muted-foreground" aria-hidden="true">
         <Boxes className="h-4 w-4" />
       </span>
     );
@@ -152,14 +171,14 @@ function ProductThumb({ src, alt = '', showFallback = false }) {
       src={src}
       alt={alt}
       onError={() => setFailed(true)}
-      className="h-10 w-10 shrink-0 rounded-md border border-border object-cover bg-muted"
+      className="h-10 w-10 shrink-0 rounded-md border border-(--pearl-edge) object-cover bg-muted"
     />
   );
 }
 
 function LinesTable({ lines, onRemove }) {
   return (
-    <div className="rounded-xl border border-border divide-y divide-border">
+    <div className="rounded-xl border border-(--pearl-edge) divide-y divide-(--pearl-edge)">
       {lines.map((l, i) => {
         const imageSrc = resolveImageSrc(l.image ?? l.image_url);
         return (
@@ -233,15 +252,15 @@ function Timeline({ steps, events = [] }) {
     const at = items.findIndex((it, i) => i > 0 && (it.pending || (it.time && it.time > entry.time)));
     items.splice(at === -1 ? items.length : at, 0, entry);
   }
-  const dot = { green: 'bg-status-in-stock', amber: 'bg-status-made-order', red: 'bg-destructive', muted: 'bg-primary' };
+  const dot = { green: 'bg-[#2FA265]', amber: 'bg-[#C9A26B]', red: 'bg-[#C2615A]', muted: 'bg-primary' };
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Activity</p>
-      <ol className="flex flex-col gap-3 border-l border-border pl-4">
+      <p className="app-section-title">Activity</p>
+      <ol className="flex flex-col gap-3 border-l-2 border-(--pearl-edge) pl-4">
         {items.map((it, i) => (
           <li key={`${it.label}-${i}`} className="relative text-sm">
-            <span className={`absolute -left-5.25 top-1.5 size-2 rounded-full ${dot[it.tone ?? 'muted']}`} aria-hidden="true" />
-            <p className={`font-medium ${it.pending ? 'text-status-made-order' : 'text-foreground'}`}>{it.label}</p>
+            <span className={`absolute -left-5.5 top-1 size-2.5 rounded-full ring-2 ring-white ${dot[it.tone ?? 'muted']}`} aria-hidden="true" />
+            <p className={`font-medium ${it.pending ? 'text-[#7A5524]' : 'text-foreground'}`}>{it.label}</p>
             <p className="text-xs text-muted-foreground">
               {it.time ? (it.dateOnly ? formatDate(it.time) : formatDateTime(it.time)) : it.pending ? 'Waiting' : '—'}{it.by ? ` · ${it.by}` : ''}
             </p>
@@ -278,11 +297,12 @@ function ApprovalNote({ approval }) {
       : approval.status === 'closed'
         ? `${CLOSED_LABELS[approval.closed_reason] ?? 'Completed in OrnaVerse'} without HO approval in the POS${approval.decided_by ? ` (by ${approval.decided_by})` : ''} · ${when}`
         : `Rejected by ${approval.decided_by} · ${when}${approval.reason ? ` — ${approval.reason}` : ''}`;
-  const tone = approval.status === 'rejected' ? 'border-destructive/40 bg-destructive/5 text-destructive'
-    : approval.status === 'approved' ? 'border-status-in-stock/40 bg-status-in-stock/5 text-foreground'
-      : 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100';
+  const tone = approval.status === 'rejected' ? 'bg-[#FAE6E3] text-[#86352E]'
+    : approval.status === 'approved' ? 'bg-[#E2F3E8] text-[#145C37]'
+      : approval.status === 'closed' ? 'bg-[#FBF8F6] text-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]'
+        : 'bg-[#FBF1DC] text-[#7A5524]';
   return (
-    <div className={`rounded-lg border p-3 text-sm ${tone}`}>
+    <div className={`rounded-2xl p-3 text-sm ${tone}`}>
       <p>{text}</p>
       {approval.note && <p className="mt-1 text-xs opacity-80">Store note: {approval.note}</p>}
     </div>
@@ -356,14 +376,19 @@ function ListToolbar({ filters, value, onChange, search, onSearch, counts }) {
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter by status">
         {filters.map((f) => (
           <button key={f.key} type="button" role="tab" aria-selected={value === f.key} onClick={() => onChange(f.key)}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium ${value === f.key ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'}`}>
-            {f.label}{counts?.[f.key] != null ? ` (${counts[f.key]})` : ''}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${value === f.key
+              ? 'bg-primary text-primary-foreground shadow-[0_8px_18px_-10px_rgba(90,65,63,0.8)]'
+              : 'bg-white text-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)] hover:bg-(--pearl-hover)'}`}>
+            {f.label}
+            {counts?.[f.key] != null && (
+              <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${value === f.key ? 'bg-white/20' : counts[f.key] ? 'bg-[#F6EEEC] text-primary' : 'text-muted-foreground/60'}`}>{counts[f.key]}</span>
+            )}
           </button>
         ))}
       </div>
-      <div className="relative sm:w-64">
+      <div className="relative sm:w-72">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input value={search} onChange={(e) => onSearch(e.target.value)} placeholder="Search document no. / branch" className="h-10 pl-9" aria-label="Search" />
+        <Input value={search} onChange={(e) => onSearch(e.target.value)} placeholder="Search document no. / branch" className="h-11 rounded-xl bg-white pl-9" aria-label="Search" />
       </div>
     </div>
   );
@@ -412,7 +437,7 @@ function StockPicker({ salePartyId, excludeKeys, onAdd, isAdding }) {
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Stock category">
         {STOCK_CATEGORIES.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={category === c.id} onClick={() => { setCategory(c.id); setPicked([]); }}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium ${category === c.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'}`}>
+            className={`h-9 rounded-full px-3.5 text-xs font-semibold transition-colors ${category === c.id ? 'bg-primary text-primary-foreground' : 'bg-white text-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)] hover:bg-(--pearl-hover)'}`}>
             {c.label}
           </button>
         ))}
@@ -434,13 +459,13 @@ function StockPicker({ salePartyId, excludeKeys, onAdd, isAdding }) {
       ) : rows.length === 0 ? (
         <p className="py-4 text-center text-sm text-muted-foreground">No stock found.</p>
       ) : (
-        <div className="flex max-h-[28rem] flex-col divide-y divide-border overflow-y-auto rounded-lg border border-border">
+        <div className="flex max-h-[28rem] flex-col divide-y divide-(--pearl-edge) overflow-y-auto rounded-xl border border-(--pearl-edge)">
           {rows.map((r) => {
             const on = picked.some((x) => stockKey(x) === stockKey(r));
             const imageSrc = resolveImageSrc(r.image ?? r.image_url);
             return (
               <button key={stockKey(r)} type="button" onClick={() => toggle(r)} aria-pressed={on}
-                className={`flex items-center justify-between gap-3 px-3 py-2 text-left ${on ? 'bg-primary/5' : 'hover:bg-muted/40'}`}>
+                className={`flex items-center justify-between gap-3 px-3 py-2 text-left ${on ? 'bg-primary/5' : 'hover:bg-(--pearl-hover)'}`}>
                 <span className="flex min-w-0 items-center gap-3">
                   <ProductThumb src={imageSrc} alt={r.item_name ?? r.item_code ?? ''} showFallback />
                   <span className="min-w-0">
@@ -600,7 +625,7 @@ function NewBranchOutForm({ onDone, prefill = null }) {
   return (
     <div className="flex flex-col gap-4">
       {prefill && (
-        <p className="rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">
+        <p className="rounded-2xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] px-3 py-2.5 text-sm text-[#7A5524]">
           Sending for stock request <span className="font-semibold">{prefill.request_no}</span> to {prefill.from_company_code} — HO has already approved it.
           {prefillState !== 'done' && ' Loading the requested pieces…'}
         </p>
@@ -658,6 +683,8 @@ function BranchOutDetail({ id, onClose }) {
   const receipt = linked.data;
   const postDoc = usePostBranchOut();
   const cancelDoc = useCancelBranchOut();
+  // Cancelling is for the super admin login only (the proxy refuses it for store logins too).
+  const isSuperAdmin = useSelector(selectIsSuperAdmin);
   const [confirm, setConfirm] = useState(null);
   const outEvents = useTransferEvents('branch_out', [id]);
   const inEvents = useTransferEvents('branch_in', [receipt?.transaction_id]);
@@ -731,7 +758,7 @@ function BranchOutDetail({ id, onClose }) {
                     {requestApproval.isPending ? 'Sending…' : approval?.status === 'rejected' ? 'Send to HO for approval again' : 'Send to HO for approval'}
                   </Button>
                 )}
-                {entity.document_status !== 2 && !receipt?.authorize && !linked.isLoading && (
+                {isSuperAdmin && entity.document_status !== 2 && !receipt?.authorize && !linked.isLoading && (
                   <Button variant="outline" disabled={cancelDoc.isPending} onClick={() => setConfirm(true)}>Cancel transfer</Button>
                 )}
               </div>
@@ -797,9 +824,9 @@ function SendTab({ prefill = null, onPrefillDone }) {
             {rows.map((r) => {
               const receipt = receipts.get(r.transaction_id);
               return (
-                <DocRow key={r.transaction_id} title={r.document_no} subtitle={`To ${r.party_display_name ?? r.party_name}${receipt ? ` · ${receipt.document_no}` : ''}`}
-                  meta={`${r.posting_date && r.document_status === 1 ? `Posted ${formatDateTime(r.posting_date)}` : formatDate(r.document_date)} · ${r.pieces ?? 0} pc · ${Number(r.weight ?? 0).toFixed(3)} g${r.username ? ` · ${r.username}` : ''}`}
-                  amount={r.net_amount}
+                <DocRow key={r.transaction_id} icon={Truck} title={r.document_no} subtitle={`To ${shortParty(r.party_display_name ?? r.party_name)}${receipt ? ` · ${receipt.document_no}` : ''}`}
+                  meta={`${r.posting_date && r.document_status === 1 ? `Posted ${formatDateTime(r.posting_date)}` : formatDate(r.document_date)}${r.username ? ` · ${r.username}` : ''}`}
+                  amount={r.net_amount} size={sizeText(r)}
                   chips={<SendStatusChips row={r} receipt={receipt} approval={approvals[r.transaction_id]} />}
                   onSelect={() => setSelectedId(r.transaction_id)} />
               );
@@ -955,9 +982,9 @@ function ReceiveTab({ initialId = null }) {
       <ListShell {...list} rows={rows} emptyIcon={PackageCheck} emptyTitle={list.rows.length ? 'Nothing matches this filter.' : 'No receipts yet.'}
         emptyHint="Transfers other branches send to this store appear here once they are posted.">
         {rows.map((r) => (
-          <DocRow key={r.transaction_id} title={r.document_no} subtitle={`From ${r.party_display_name ?? r.party_name}`}
-            meta={`${r.authorize ? `Received ${formatDateTime(authorisedAt(r))}${r.authorized_by_name ? ` by ${r.authorized_by_name}` : ''}` : `Sent ${formatDateTime(r.posting_date ?? r.creation_date)}`} · ${r.pieces ?? 0} pc · ${Number(r.weight ?? 0).toFixed(3)} g`}
-            amount={r.net_amount}
+          <DocRow key={r.transaction_id} icon={PackageCheck} title={r.document_no} subtitle={`From ${shortParty(r.party_display_name ?? r.party_name)}`}
+            meta={r.authorize ? `Received ${formatDateTime(authorisedAt(r))}${r.authorized_by_name ? ` by ${r.authorized_by_name}` : ''}` : `Sent ${formatDateTime(r.posting_date ?? r.creation_date)}`}
+            amount={r.net_amount} size={sizeText(r)}
             chips={r.authorize ? <Chip tone="green">Received</Chip> : r.document_status === 2 ? <Chip tone="red">Cancelled</Chip>
               : approvals[r.transaction_id] ? <ApprovalChip approval={approvals[r.transaction_id]} /> : <Chip tone="amber">Awaiting authorisation</Chip>}
             onSelect={() => setSelectedId(r.transaction_id)} />
@@ -1037,12 +1064,12 @@ function OrderLinePicker({ source, excludeKeys, onAdd, onClose }) {
       {orders.isLoading ? <InlineLoader className="py-4" label="Loading orders…" /> : orders.isError ? (
         <ErrorState className="py-4" title="Couldn't load orders." onRetry={orders.refetch} />
       ) : rows.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">{allRows.length ? 'No order lines match.' : 'No open order lines.'}</p> : (
-        <div className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto rounded-lg border border-border">
+        <div className="flex max-h-80 flex-col divide-y divide-(--pearl-edge) overflow-y-auto rounded-xl border border-(--pearl-edge)">
           {rows.map((r) => {
             const on = picked.some((x) => orderLineKey(x) === orderLineKey(r));
             return (
               <button key={orderLineKey(r)} type="button" onClick={() => toggle(r)} aria-pressed={on}
-                className={`flex items-center justify-between gap-3 px-3 py-2 text-left ${on ? 'bg-primary/5' : 'hover:bg-muted/40'}`}>
+                className={`flex items-center justify-between gap-3 px-3 py-2 text-left ${on ? 'bg-primary/5' : 'hover:bg-(--pearl-hover)'}`}>
                 <span className="min-w-0">
                   <span className="block truncate text-sm">{r.item_name ? `${r.item_name} · ` : ''}{r.item_code}</span>
                   <span className="block truncate text-xs text-muted-foreground">{r.document_no} · {r.party_name ?? '—'} · {formatDate(r.document_date)}</span>
@@ -1087,9 +1114,9 @@ function AllotStockPicker({ line, excludeKeys, onPick, onClose }) {
       {stock.isLoading || isAdding ? <InlineLoader className="py-4" label={isAdding ? 'Adding…' : 'Loading stock…'} /> : stock.isError ? (
         <ErrorState className="py-4" title="Couldn't load stock." onRetry={stock.refetch} />
       ) : rows.length === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">No unallocated stock of this item.</p> : (
-        <div className="flex max-h-72 flex-col divide-y divide-border overflow-y-auto rounded-lg border border-border">
+        <div className="flex max-h-72 flex-col divide-y divide-(--pearl-edge) overflow-y-auto rounded-xl border border-(--pearl-edge)">
           {rows.map((r) => (
-            <button key={stockKey(r)} type="button" onClick={() => pick(r)} className="flex flex-col px-3 py-2 text-left hover:bg-muted/40">
+            <button key={stockKey(r)} type="button" onClick={() => pick(r)} className="flex flex-col px-3 py-2 text-left hover:bg-(--pearl-hover)">
               <span className="text-sm">{r.sku || r.item_code}</span>
               <span className="text-xs text-muted-foreground">{r.location_name} · {r.pieces} pc · {Number(r.weight ?? 0).toFixed(3)} g{r.certificate_no ? ` · ${r.certificate_no}` : ''}</span>
             </button>
@@ -1108,7 +1135,7 @@ function AllocationLines({ lines, selectedIdx, onSelect, onRemoveLine, onRemoveA
         const st = allocationStatus(l);
         const active = i === selectedIdx;
         return (
-          <div key={`${orderLineKey(l)}-${i}`} className={`rounded-xl border ${active ? 'border-primary bg-primary/5' : 'border-border'} p-3`}>
+          <div key={`${orderLineKey(l)}-${i}`} className={`rounded-xl border ${active ? 'border-primary bg-[#F6EEEC]' : 'border-(--pearl-edge)'} p-3`}>
             <div className="flex items-start justify-between gap-3">
               <button type="button" className="min-w-0 text-left" onClick={() => onSelect?.(i)}>
                 <span className="flex flex-wrap items-center gap-2"><span className="truncate text-sm font-medium">{l.item_code}</span><Chip tone={st.tone}>{st.label}</Chip></span>
@@ -1121,7 +1148,7 @@ function AllocationLines({ lines, selectedIdx, onSelect, onRemoveLine, onRemoveA
               )}
             </div>
             {(l.allocated_items ?? []).length > 0 && (
-              <div className="mt-2 flex flex-col gap-1 border-t border-border pt-2">
+              <div className="mt-2 flex flex-col gap-1 border-t border-(--pearl-edge) pt-2">
                 {l.allocated_items.map((a, j) => (
                   <div key={`${stockKey(a)}-${j}`} className="flex items-center justify-between gap-2 text-xs">
                     <span className="truncate">{a.sku || a.item_code} · {a.pieces} pc · {Number(a.weight ?? 0).toFixed(3)} g</span>
@@ -1231,7 +1258,7 @@ function NewAllocationForm({ onDone, prefillOrderItemId = null }) {
       )}
 
       {isPrefilling ? <InlineLoader className="py-4" label="Loading order line…" /> : lines.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">Add order lines, then select stock for each one.</p>
+        <p className="rounded-xl border border-dashed border-(--pearl-edge) px-3 py-6 text-center text-sm text-muted-foreground">Add order lines, then select stock for each one.</p>
       ) : (
         <>
           <AllocationLines lines={lines} selectedIdx={selectedIdx} onSelect={(i) => { setSelectedIdx(i); setAllotOpen(false); }}
@@ -1291,7 +1318,7 @@ function AllocationEditor({ entity, onSaved, onCancel }) {
   const allocatedKeys = new Set(lines.flatMap((l) => (l.allocated_items ?? []).map(stockKey)));
   return (
     <div className="flex flex-col gap-3">
-      <p className="rounded-lg bg-primary/5 p-2 text-xs text-foreground">Pick an order line, then select the stock piece to reserve for it. Removing a piece frees it.</p>
+      <p className="rounded-xl bg-primary/5 p-2 text-xs text-foreground">Pick an order line, then select the stock piece to reserve for it. Removing a piece frees it.</p>
       <AllocationLines lines={lines} selectedIdx={selectedIdx} onSelect={(i) => { setSelectedIdx(i); setAllotOpen(false); }} onRemoveAllocated={removeAllocated} />
       {selected && !allotOpen && (selected.allocated_pieces ?? 0) < (selected.pieces ?? 0) && (
         <Button type="button" variant="outline" onClick={() => setAllotOpen(true)}><Search className="h-4 w-4" /> Select stock for {selected.item_code}</Button>
@@ -1312,6 +1339,8 @@ function AllocationDetail({ id, onClose }) {
   const { canEdit, canPost } = useAllocationPermissions();
   const postDoc = usePostAllocation();
   const cancelDoc = useCancelAllocation();
+  // Cancelling is for the super admin login only (the proxy refuses it for store logins too).
+  const isSuperAdmin = useSelector(selectIsSuperAdmin);
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const events = useTransferEvents('allocation', [id]);
@@ -1352,7 +1381,7 @@ function AllocationDetail({ id, onClose }) {
                     {postDoc.isPending ? 'Posting…' : 'Post allocation'}
                   </Button>
                 )}
-                {(status === 0 || status === 1) && canPost && (
+                {(status === 0 || status === 1) && canPost && isSuperAdmin && (
                   <Button variant="outline" className="text-destructive hover:text-destructive" disabled={cancelDoc.isPending} onClick={() => setConfirm(true)}>Cancel allocation</Button>
                 )}
               </div>
@@ -1403,9 +1432,9 @@ function AllocationTab({ prefillOrderItemId = null }) {
             cancelled.length === 0 ? (
               <EmptyState icon={Boxes} title="No cancelled allocations." description="Allocations cancelled from the POS at this store are listed here (OrnaVerse removes them on cancel)." />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-border">
+              <div className="overflow-hidden rounded-xl border border-(--pearl-edge)">
                 {cancelled.map((e) => (
-                  <div key={`${e.transaction_id}-${e.at}`} className="flex flex-col gap-0.5 border-b border-border px-4 py-3.5 last:border-0">
+                  <div key={`${e.transaction_id}-${e.at}`} className="flex flex-col gap-0.5 border-b border-(--pearl-edge) px-4 py-3.5 last:border-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-medium text-foreground">{e.document_no ?? `Allocation #${e.transaction_id}`}</p>
                       <Chip tone="red">Cancelled</Chip>
@@ -1444,7 +1473,7 @@ function ApprovalsTab() {
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">{pending.length} waiting · sending is posted in OrnaVerse when you approve; receiving unlocks the store&apos;s own authorisation.</p>
+      <p className="text-xs text-muted-foreground">{pending.length} waiting · receiving unlocks the store&apos;s own authorisation.</p>
       {pending.map((a) => (
         <div key={a.id} className="flex flex-col gap-3 app-card p-4">
           <button type="button" className="flex items-start justify-between gap-3 text-left" onClick={() => setOpen(a)}>
@@ -1498,9 +1527,19 @@ function BranchTransferBody({ initialTab, receiveId, orderItemId }) {
     return <div className="p-4"><EmptyState icon={Truck} title="No store selected." description="Switch to a store to manage branch transfers." /></div>;
   }
   return (
-    <div className="flex flex-col gap-4 p-4 pb-8 md:px-6">
-      <p className="text-sm text-muted-foreground">Send stock to other branches, receive incoming transfers and reserve stock against orders.</p>
+    <div className="flex flex-col gap-4 p-4 pb-8 md:p-6">
+      <div className="flex items-center gap-3">
+        <span className="app-icon-badge size-10 shrink-0"><Truck size={16} aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <h1 className="app-section-title">Branch transfer</h1>
+          <p className="text-xs text-muted-foreground">Send stock to other branches, receive incoming transfers and reserve stock against orders</p>
+        </div>
+      </div>
       <PillTabs tabs={tabs} value={tab} onChange={setTab} getKey={(t) => t.key} getLabel={(t) => t.label} getIcon={(t) => t.icon} variant="pill" scrollable />
+      <p className="-mt-1 flex items-start gap-2 text-xs text-muted-foreground">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C9A26B]" aria-hidden="true" />
+        {tab === 'approvals' ? APPROVALS_HINT : TABS.find((t) => t.key === tab)?.hint}
+      </p>
       {tab === 'approvals' && approvalOn && isApprover && <ApprovalsTab />}
       {tab === 'send' && <SendTab key={sendPrefill?.id ?? 'send'} prefill={sendPrefill} onPrefillDone={() => setSendPrefill(null)} />}
       {tab === 'receive' && <ReceiveTab initialId={receiveId} />}

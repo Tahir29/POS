@@ -19,8 +19,8 @@ function CallOption({ call, selected, onSelect }) {
       disabled={call.logged}
       onClick={onSelect}
       className={cn(
-        'flex w-full items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors',
-        selected ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50',
+        'flex w-full items-start gap-3 rounded-xl border p-3 text-left text-sm transition-colors',
+        selected ? 'border-primary bg-[#F6EEEC]' : 'border-(--pearl-edge) hover:bg-(--pearl-hover)',
         call.logged && 'cursor-not-allowed opacity-60',
       )}
     >
@@ -96,8 +96,8 @@ function SheetBody({ companyId, customerId, onDone }) {
               type="button"
               onClick={() => setPicked(NO_CALL)}
               className={cn(
-                'rounded-lg border p-3 text-left text-sm transition-colors',
-                selectedId === NO_CALL ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50',
+                'rounded-xl border p-3 text-left text-sm transition-colors',
+                selectedId === NO_CALL ? 'border-primary bg-[#F6EEEC]' : 'border-(--pearl-edge) hover:bg-(--pearl-hover)',
               )}
             >
               Not on FreJun (called another way)

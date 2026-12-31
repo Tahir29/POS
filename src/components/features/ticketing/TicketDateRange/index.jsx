@@ -22,7 +22,9 @@ const PRESETS = {
 const CUSTOM = 'custom';
 
 /** Created-date range for the ticket list: a quick period plus From/To dates. */
-export default function TicketDateRange({ value, onChange }) {
+export default function TicketDateRange({ value, onChange, stacked = false }) {
+  // stacked: always the two-row phone layout (used inside the Filters sheet).
+  const md = (cls) => (stacked ? '' : cls);
   const today = todayDateString();
   const period = Object.entries(PRESETS).find(([, p]) => {
     const r = p.range();
@@ -30,9 +32,9 @@ export default function TicketDateRange({ value, onChange }) {
   })?.[0] ?? CUSTOM;
 
   return (
-    <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto md:items-center">
+    <div className={`grid w-full grid-cols-2 gap-2 ${md('md:flex md:w-auto md:items-center')}`}>
       <Select value={period} onValueChange={(v) => v !== CUSTOM && onChange(PRESETS[v].range())}>
-        <SelectTrigger className="col-span-2 h-10 w-full md:h-9 md:w-36" aria-label="Created period">
+        <SelectTrigger className={`col-span-2 h-11 w-full rounded-xl bg-white ${md('md:h-9 md:w-36')}`} aria-label="Created period">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -46,7 +48,7 @@ export default function TicketDateRange({ value, onChange }) {
         max={value.to || today}
         onChange={(e) => onChange({ ...value, from: e.target.value })}
         aria-label="Created from"
-        className="h-10 min-w-0 md:h-9 md:w-37.5"
+        className={`h-11 min-w-0 rounded-xl bg-white ${md('md:h-9 md:w-37.5')}`}
       />
       <Input
         type="date"
@@ -55,7 +57,7 @@ export default function TicketDateRange({ value, onChange }) {
         max={today}
         onChange={(e) => onChange({ ...value, to: e.target.value })}
         aria-label="Created to"
-        className="h-10 min-w-0 md:h-9 md:w-37.5"
+        className={`h-11 min-w-0 rounded-xl bg-white ${md('md:h-9 md:w-37.5')}`}
       />
     </div>
   );

@@ -3,11 +3,10 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
-import { Plus } from 'lucide-react';
+import { Plus, Sparkles } from 'lucide-react';
 
 import TicketList from '@/components/features/ticketing/TicketList';
 import TicketSummary from '@/components/features/ticketing/TicketSummary';
-import TicketDateRange from '@/components/features/ticketing/TicketDateRange';
 import { Button } from '@/components/ui/button';
 import { useTickets } from '@/hooks/ticketing/useTickets';
 import { selectActiveStoreId } from '@/store/slices/storeSlice';
@@ -24,11 +23,17 @@ export default function TicketingPage() {
   return (
     <div className="p-4 pb-8 flex flex-col gap-4 md:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">
-          Custom design requests sent to the CAD team{isSuperAdmin ? ' · all stores' : ''}
-        </p>
+        <div className="flex items-center gap-3">
+          <span className="app-icon-badge size-10 shrink-0"><Sparkles size={16} aria-hidden="true" /></span>
+          <div className="min-w-0">
+            <h1 className="app-section-title">Custom order tickets</h1>
+            <p className="text-xs text-muted-foreground">
+              Design requests sent to the CAD team, from estimate to order{isSuperAdmin ? ' · all stores' : ''}
+            </p>
+          </div>
+        </div>
         {storeId && (
-          <Button asChild className="h-11 gap-1.5">
+          <Button asChild className="h-11 gap-1.5 rounded-xl shadow-[0_10px_22px_-12px_rgba(90,65,63,0.85)]">
             <Link href="/ticketing/new">
               <Plus size={16} aria-hidden="true" /> Create new ticket
             </Link>
@@ -42,13 +47,12 @@ export default function TicketingPage() {
           <TicketList
             sideTabs
             range={range}
-            toolbar={<TicketDateRange value={range} onChange={setRange} />}
+            onRangeChange={setRange}
             onViewChange={onViewChange}
-            onClearRange={() => setRange({ from: '', to: '' })}
           />
         </>
       ) : (
-        <div className="rounded-xl border border-border p-6 text-center">
+        <div className="app-card rounded-3xl p-6 text-center">
           <p className="text-sm text-muted-foreground">No store selected. Please switch to a store to view tickets.</p>
         </div>
       )}

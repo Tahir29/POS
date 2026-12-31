@@ -28,9 +28,9 @@ const STATUS = {
   behind: { text: 'Behind',          tone: 'bad' },
 };
 const TONE = {
-  ok:   { chip: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300', bar: 'bg-emerald-500' },
-  warn: { chip: 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200', bar: 'bg-amber-500' },
-  bad:  { chip: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300', bar: 'bg-red-500' },
+  ok:   { chip: 'bg-[#E2F3E8] text-[#145C37]  ', bar: 'bg-[#E2F3E8]0' },
+  warn: { chip: 'bg-[#FBF1DC] text-[#7A5524]  ', bar: 'bg-[#FBF1DC]0' },
+  bad:  { chip: 'bg-[#FAE6E3] text-[#86352E]  ', bar: 'bg-[#FAE6E3]0' },
 };
 
 function statusOf(share, expected) {

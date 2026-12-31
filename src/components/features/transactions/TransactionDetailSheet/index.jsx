@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Calendar, User, UserCheck, Ban } from 'lucide-react';
 
 import {
@@ -13,6 +14,7 @@ import PaymentStatusBadge from '@/components/shared/PaymentStatusBadge';
 import InvoiceReportButton from '@/components/features/checkout/InvoiceReportButton';
 import { Button } from '@/components/ui/button';
 import APP_CONFIG from '@/constants/appConfig';
+import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 import { formatDatePadded } from '@/lib/dateUtils';
 import { formatAmountOrDash } from '@/lib/priceUtils';
 
@@ -21,7 +23,7 @@ const formatDate = formatDatePadded;
 
 const CANCEL_LABEL_BY_TYPE = {
   returns:          'Cancel Return',
-  refunds:          'Delete Refund',
+  refunds:          'Cancel Refund',
   'credit-notes':   'Cancel Credit Note',
   'advance-receipt':'Cancel Advance Receipt',
   exchange:         'Cancel Exchange',
@@ -47,6 +49,8 @@ const PRINT_CONFIG_BY_TYPE = {
 
 export default function TransactionDetailSheet({ transaction, type, onClose, allowCancel = true }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Cancelling (and deleting a refund) is for the super admin login only (the proxy refuses it for store logins too).
+  const isSuperAdmin = useSelector(selectIsSuperAdmin);
   const cancelReturn     = useCancelReturn({ onSuccess: onClose });
   const deleteRefund     = useDeleteRefund({ onSuccess: onClose });
   const cancelCreditNote = useCancelCreditNote({ onSuccess: onClose });
@@ -64,7 +68,7 @@ export default function TransactionDetailSheet({ transaction, type, onClose, all
   if (!transaction) return null;
   const raw = transaction.raw ?? {};
 
-  const cancelLabel = allowCancel && transaction.status !== 'cancelled' ? CANCEL_LABEL_BY_TYPE[type] : null;
+  const cancelLabel = allowCancel && isSuperAdmin && transaction.status !== 'cancelled' ? CANCEL_LABEL_BY_TYPE[type] : null;
   const cancelMutation = mutationByType[type];
 
   const docNo = transaction.documentNo ?? `#${transaction.transactionId}`;

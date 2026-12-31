@@ -78,7 +78,7 @@ function History({ id }) {
     else groups.push([row]);
   }
   return (
-    <ol className="flex flex-col gap-3 border-l border-border pl-4">
+    <ol className="flex flex-col gap-3 border-l border-(--pearl-edge) pl-4">
       {groups.map((g) => (
         <li key={g[0].fulfilment_item_history_id} className="relative">
           <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
@@ -178,10 +178,10 @@ function RouteDialog({ line, onClose, onAlternate }) {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <div role="radiogroup" className="flex max-h-64 flex-col divide-y divide-border overflow-y-auto rounded-lg border border-border">
+            <div role="radiogroup" className="flex max-h-64 flex-col divide-y divide-(--pearl-edge) overflow-y-auto rounded-xl border border-(--pearl-edge)">
               {rows.map((s) => (
                 <button key={s.company_id} type="button" role="radio" aria-checked={target === s.company_id} onClick={() => setTarget(s.company_id)}
-                  className={`flex items-center justify-between gap-3 px-3 py-2.5 text-left text-sm ${target === s.company_id ? 'bg-primary/5' : 'hover:bg-muted/40'}`}>
+                  className={`flex items-center justify-between gap-3 px-3 py-2.5 text-left text-sm ${target === s.company_id ? 'bg-primary/5' : 'hover:bg-(--pearl-hover)'}`}>
                   <span className="font-medium">{s.company_name}</span>
                   <span className="text-xs text-muted-foreground">{s.available_pieces} pcs · {Number(s.available_weight).toFixed(3)} g</span>
                 </button>
@@ -303,12 +303,12 @@ function PurchaseOrderDialog({ line, onClose }) {
         ) : rows.length === 0 ? (
           <p className="py-4 text-center text-sm text-muted-foreground">No supplier is set up for this item in OrnaVerse.</p>
         ) : (
-          <div role="radiogroup" className="flex max-h-64 flex-col divide-y divide-border overflow-y-auto rounded-lg border border-border">
+          <div role="radiogroup" className="flex max-h-64 flex-col divide-y divide-(--pearl-edge) overflow-y-auto rounded-xl border border-(--pearl-edge)">
             {rows.map((s) => (
               <button key={`${s.party_id}-${s.price_list_id}`} type="button" role="radio" aria-checked={supplierId === s.party_id} onClick={() => setSupplierId(s.party_id)}
-                className={`flex items-center justify-between gap-3 px-3 py-2.5 text-left text-sm ${supplierId === s.party_id ? 'bg-primary/5' : 'hover:bg-muted/40'}`}>
+                className={`flex items-center justify-between gap-3 px-3 py-2.5 text-left text-sm ${supplierId === s.party_id ? 'bg-primary/5' : 'hover:bg-(--pearl-hover)'}`}>
                 <span className="font-medium">{s.party_name ?? s.supplier_name ?? `Supplier ${s.party_id}`}</span>
-                {s.is_preferred && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">Preferred</span>}
+                {s.is_preferred && <span className="rounded-full bg-[#E2F3E8] px-2 py-0.5 text-xs text-[#145C37]">Preferred</span>}
               </button>
             ))}
           </div>
@@ -352,7 +352,7 @@ function LineBody({ line, companyId }) {
       <div className="flex gap-3">
         {line.image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={resolveImageSrc(line.image)} alt="" className="h-20 w-20 shrink-0 rounded-lg border border-border object-cover" />
+          <img src={resolveImageSrc(line.image)} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-(--pearl-edge) object-cover" />
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-foreground">{line.item_name ?? line.item_code}</p>
@@ -363,8 +363,8 @@ function LineBody({ line, companyId }) {
           </div>
         </div>
       </div>
-      {routed && <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground"><Store className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />{routed}</p>}
-      {line.current_comment && <p className="rounded-lg border border-border px-3 py-2 text-sm">{line.current_comment}</p>}
+      {routed && <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground"><Store className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />{routed}</p>}
+      {line.current_comment && <p className="rounded-xl border border-(--pearl-edge) px-3 py-2 text-sm">{line.current_comment}</p>}
 
       <div className="grid grid-cols-2 gap-2">
         {actions.map((a) => (

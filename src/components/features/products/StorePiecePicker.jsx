@@ -34,14 +34,14 @@ export default function StorePiecePicker({ pieces, selectedId, onSelect, storeNa
                 disabled={held}
                 onClick={() => onSelect(p.stock_journal_id)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors',
-                  selected ? 'border-primary bg-primary/5' : 'border-border',
-                  held ? 'cursor-not-allowed bg-muted/40 opacity-70' : 'hover:bg-muted/50',
+                  'flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm transition-colors',
+                  selected ? 'border-primary bg-[#F6EEEC]' : 'border-(--pearl-edge)',
+                  held ? 'cursor-not-allowed bg-[#FBF8F6] opacity-70' : 'hover:bg-(--pearl-hover)',
                 )}
               >
                 <span className={cn(
                   'flex size-5 shrink-0 items-center justify-center rounded-full border',
-                  selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+                  selected ? 'border-primary bg-primary text-primary-foreground' : 'border-(--pearl-edge)',
                 )}
                 >
                   {held ? <Lock size={11} aria-hidden="true" /> : selected && <Check size={12} aria-hidden="true" />}

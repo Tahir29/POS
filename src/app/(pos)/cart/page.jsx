@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader2 } from 'lucide-react';
 import { useMemo } from 'react';
 import CartItemRow from '@/components/features/cart/CartItemRow';
 import CartEmptyState from '@/components/features/cart/CartEmptyState';
@@ -79,11 +80,20 @@ export default function CartPage() {
             </p>
           )}
 
-          <section className="app-card rounded-3xl px-4 md:px-5">
+          {/* While an offer/quantity change re-prices, the last prices stay on screen, dimmed (useCheckoutPricing). */}
+          <section
+            aria-busy={isPricing}
+            className={`app-card rounded-3xl px-4 transition-opacity duration-200 md:px-5 ${isPricing && (invoice || order) ? 'opacity-60' : ''}`}
+          >
             <div className="flex items-center justify-between border-b border-(--pearl-edge) py-3.5">
               <h2 className="text-sm font-semibold text-foreground">Items in cart</h2>
               <span className="app-chip">{itemCount} {itemCount === 1 ? 'piece' : 'pieces'}</span>
             </div>
+            {isPricing && (invoice || order) && (
+              <p className="flex items-center gap-1.5 pt-3 text-xs font-medium text-muted-foreground" role="status">
+                <Loader2 size={12} className="animate-spin" aria-hidden="true" /> Updating prices…
+              </p>
+            )}
             {displayRows.map((row) => (
               <CartItemRow
                 key={row.key}

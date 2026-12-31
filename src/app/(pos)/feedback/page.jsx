@@ -4,13 +4,13 @@
 // screenshots. Stores see and add their own; head office (super admin) sees every store and replies / sets status.
 // Redesign 2026-12-29 (Pearl): UI only — the form is split into three numbered steps with tap tiles for Type and
 // Priority, and each card reads as "now / should be / suggested". Data, validation and API calls are unchanged.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
-  Bug, ChevronDown, Database, Gauge, ImagePlus, Lightbulb, Loader2, MessageSquarePlus, PencilRuler, Plus, RefreshCw,
-  Sparkles, X,
+  Ban, Bug, CheckCircle2, ChevronDown, CircleDot, Clock, Database, Gauge, ImagePlus, Images, Inbox, Lightbulb, Loader2,
+  MessageSquare, MessageSquarePlus, PencilRuler, Plus, RefreshCw, Sparkles, Timer, X,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -19,8 +19,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import PillTabs from '@/components/shared/PillTabs';
 import EmptyState from '@/components/shared/EmptyState';
+import { DocumentSearchInput } from '@/components/shared/DocumentListFilters';
+import { useNow } from '@/components/features/ticketing/ResponseTimer';
 import { selectActiveStoreId, selectActiveStoreName } from '@/store/slices/storeSlice';
 import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 import {
@@ -37,6 +38,71 @@ async function request(path, options) {
 const jsonBody = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 const when = (v) => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(v));
+
+const DAY = 24 * 60 * 60 * 1000;
+/** "today", "1 day", "12 days" since a date. */
+const ageText = (v, now) => {
+  const days = Math.floor((now - new Date(v).getTime()) / DAY);
+  return days <= 0 ? 'today' : `${days} day${days === 1 ? '' : 's'}`;
+};
+const isClosed = (status) => status === 'done' || status === 'not_planned';
+const PRIORITY_STRIPE = { urgent: 'before:bg-[#C4574C]', high: 'before:bg-[#C9A26B]', medium: 'before:bg-[#5C7BB0]', low: 'before:bg-[#D8CCC8]' };
+const STATUS_TILES = [
+  { key: 'all', label: 'All feedback', icon: Inbox },
+  { key: 'open', label: 'Open', icon: CircleDot, tone: 'gold' },
+  { key: 'in_progress', label: 'In progress', icon: Timer, tone: 'blue' },
+  { key: 'done', label: 'Done', icon: CheckCircle2, tone: 'green' },
+  { key: 'not_planned', label: 'Not planned', icon: Ban },
+];
+const TILE_TONE = {
+  gold: 'bg-[#FBF1DC] text-[#7A5524]', blue: 'bg-[#E8EEF8] text-[#2F4A7A]', green: 'bg-[#E2F3E8] text-[#145C37]',
+};
+const ANY = '__any__';
+
+/** One tile per status with its count — tap to filter (same look as Ticketing). */
+function StatusTiles({ counts, value, onChange }) {
+  return (
+    <div role="tablist" aria-label="Filter by status" className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-5 md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+      {STATUS_TILES.map((t) => {
+        const on = value === t.key;
+        const Icon = t.icon;
+        const n = counts[t.key] ?? 0;
+        return (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(t.key)}
+            className={`flex min-h-[76px] w-[8.5rem] shrink-0 snap-start flex-col justify-between gap-1.5 rounded-2xl p-3 text-left transition-all active:scale-[0.97] md:w-auto ${on
+              ? 'bg-primary text-primary-foreground shadow-[0_10px_22px_-12px_rgba(90,65,63,0.85)]'
+              : 'bg-white text-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge),0_4px_12px_-10px_rgba(40,30,28,0.3)] hover:-translate-y-0.5'}`}
+          >
+            <span className="flex items-center justify-between gap-2">
+              <span className={`flex size-6 items-center justify-center rounded-full ${on ? 'bg-white/20 text-white' : TILE_TONE[t.tone] ?? 'bg-[#F6EEEC] text-primary'}`}>
+                <Icon size={12} aria-hidden="true" />
+              </span>
+              <span className={`text-lg font-semibold leading-none tabular-nums ${!on && !n ? 'text-muted-foreground/50' : ''}`}>{n}</span>
+            </span>
+            <span className={`text-[11px] font-semibold leading-tight ${on ? 'text-white/90' : 'text-muted-foreground'}`}>{t.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function QuickSelect({ label, value, onChange, options, allLabel }) {
+  return (
+    <Select value={value || ANY} onValueChange={(v) => onChange(v === ANY ? '' : v)}>
+      <SelectTrigger className="h-11 w-full rounded-xl bg-white md:w-48" aria-label={label}><SelectValue /></SelectTrigger>
+      <SelectContent className="max-h-72">
+        <SelectItem value={ANY}>{allLabel}</SelectItem>
+        {options.map(([v, l, n]) => <SelectItem key={v} value={v}>{l}{n != null ? ` · ${n}` : ''}</SelectItem>)}
+      </SelectContent>
+    </Select>
+  );
+}
 
 const STATUS_TONE = {
   open: 'bg-[#F8EBD5] text-[#6F4A1B]',
@@ -357,12 +423,14 @@ function Story({ label, value, tone }) {
   );
 }
 
-function FeedbackCard({ item, showStore, isSuperAdmin, onSaved }) {
+function FeedbackCard({ item, showStore, isSuperAdmin, onSaved, now }) {
   const [open, setOpen] = useState(false);
   const TypeIcon = TYPE_ICON[item.type] ?? Lightbulb;
+  const replyCount = item.replies?.length ?? 0;
+  const lastReply = replyCount ? [...item.replies].sort((a, b) => new Date(b.at) - new Date(a.at))[0] : null;
   return (
-    <div className={`app-card overflow-hidden rounded-2xl transition-shadow ${open ? 'shadow-[var(--pearl-shadow-hover)]' : ''}`}>
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-3 p-4 text-left" aria-expanded={open}>
+    <div className={`app-card relative overflow-hidden rounded-2xl transition-shadow before:absolute before:inset-y-0 before:left-0 before:w-1 ${PRIORITY_STRIPE[item.priority] ?? ''} ${open ? 'shadow-[var(--pearl-shadow-hover)]' : ''}`}>
+      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-3 p-4 pl-5 text-left" aria-expanded={open}>
         <span className="brand-coin mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
           <TypeIcon size={17} />
         </span>
@@ -377,10 +445,26 @@ function FeedbackCard({ item, showStore, isSuperAdmin, onSaved }) {
             <Chip className="bg-[#F6EEEC] text-primary">{item.module}</Chip>
             <span className="text-xs text-muted-foreground">{FEEDBACK_TYPES[item.type]}</span>
           </div>
+          {!open && item.expected && (
+            <p className="mt-1.5 line-clamp-1 text-sm text-foreground/75"><span className="font-medium text-[#145C37]">Should: </span>{item.expected}</p>
+          )}
           <p className="mt-1.5 text-xs text-muted-foreground">
             {showStore && item.store?.name ? <><span className="font-medium text-foreground">{item.store.name}</span> · </> : ''}
             {item.submitted_by} · {when(item.submitted_at)}
           </p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            <span className={`inline-flex items-center gap-1 ${!isClosed(item.status) && (now - new Date(item.submitted_at).getTime()) > 7 * DAY ? 'font-semibold text-[#86352E]' : ''}`}>
+              <Clock size={12} aria-hidden="true" />
+              {isClosed(item.status) ? `Raised ${ageText(item.submitted_at, now)} ago` : `Open for ${ageText(item.submitted_at, now)}`}
+            </span>
+            <span className={`inline-flex items-center gap-1 ${lastReply ? '' : 'font-semibold text-[#7A5524]'}`}>
+              <MessageSquare size={12} aria-hidden="true" />
+              {lastReply ? `${replyCount} repl${replyCount === 1 ? 'y' : 'ies'} · last ${ageText(lastReply.at, now) === 'today' ? 'today' : `${ageText(lastReply.at, now)} ago`}` : 'No reply from head office yet'}
+            </span>
+            {item.screenshots.length > 0 && (
+              <span className="inline-flex items-center gap-1"><Images size={12} aria-hidden="true" />{item.screenshots.length} screenshot{item.screenshots.length === 1 ? '' : 's'}</span>
+            )}
+          </div>
         </div>
         <span className={`mt-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-[#F3EFED] text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true">
           <ChevronDown size={16} />
@@ -436,6 +520,11 @@ export default function FeedbackPage() {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState('');
   const [creating, setCreating] = useState(false);
+  const [search, setSearch] = useState('');
+  const [moduleFilter, setModuleFilter] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('');
+  const [storeFilter, setStoreFilter] = useState('');
+  const now = useNow(60 * 1000);
 
   const enabled = isSuperAdmin || !!activeStoreId;
   const query = useQuery({
@@ -446,6 +535,22 @@ export default function FeedbackPage() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['store-feedback'] });
   const counts = query.data?.counts ?? {};
   const all = Object.values(counts).reduce((a, b) => a + b, 0);
+  const loaded = useMemo(() => query.data?.rows ?? [], [query.data]);
+  // Quick filters work on the feedback loaded for the chosen status; each option shows how many it would leave.
+  const tally = (pick) => Object.entries(loaded.reduce((acc, it) => { const k = pick(it); if (k) acc[k] = (acc[k] ?? 0) + 1; return acc; }, {}));
+  const moduleOptions = tally((it) => it.module).sort((a, b) => b[1] - a[1]).map(([m, n]) => [m, m, n]);
+  const priorityOptions = Object.entries(FEEDBACK_PRIORITIES).map(([k, l]) => [k, l.split(':')[0], loaded.filter((it) => it.priority === k).length]).filter((o) => o[2]);
+  const storeOptions = tally((it) => it.store?.name).sort((a, b) => a[0].localeCompare(b[0])).map(([n, c]) => [n, n, c]);
+  const q = search.trim().toLowerCase();
+  const rows = loaded.filter((it) => (!moduleFilter || it.module === moduleFilter)
+    && (!priorityFilter || it.priority === priorityFilter)
+    && (!storeFilter || it.store?.name === storeFilter)
+    && (!q || [it.title, it.reference, it.current, it.expected, it.solution, it.module, it.submitted_by, it.store?.name]
+      .some((v) => String(v ?? '').toLowerCase().includes(q))));
+  const narrowed = !!(q || moduleFilter || priorityFilter || storeFilter);
+  const clearQuick = () => { setSearch(''); setModuleFilter(''); setPriorityFilter(''); setStoreFilter(''); };
+  const urgentOpen = loaded.filter((it) => it.priority === 'urgent' && !isClosed(it.status)).length;
+  const awaitingReply = loaded.filter((it) => !isClosed(it.status) && !(it.replies?.length)).length;
 
   if (!enabled) {
     return (
@@ -455,27 +560,16 @@ export default function FeedbackPage() {
     );
   }
 
-  // The status filter as the POS's segmented tabs; 'all' stands in for the empty status the query uses.
-  const statusTabs = [['all', 'All', all], ...Object.entries(FEEDBACK_STATUSES).map(([k, l]) => [k, l, counts[k] ?? 0])].map(([key, label, n]) => ({
-    key,
-    label: (
-      <>
-        {label}
-        <span className="rounded-full bg-[#F3EFED] px-1.5 text-[10px] font-semibold tabular-nums text-[#6B5B58]">{n}</span>
-      </>
-    ),
-  }));
-
   return (
     <div className="flex flex-col gap-4 p-4 pb-8 md:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="brand-coin hidden size-11 shrink-0 items-center justify-center rounded-full sm:flex" aria-hidden="true">
-            <MessageSquarePlus size={19} />
+          <span className="app-icon-badge size-10 shrink-0" aria-hidden="true">
+            <MessageSquarePlus size={16} />
           </span>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">Feedback</h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <h1 className="app-section-title">Feedback</h1>
+            <p className="text-xs text-muted-foreground">
               Changes the stores need in the POS · {isSuperAdmin ? 'all stores' : activeStoreName}
             </p>
           </div>
@@ -492,8 +586,45 @@ export default function FeedbackPage() {
         </div>
       </div>
 
-      <div className="glass-strong rounded-2xl p-1.5 sm:w-fit" aria-label="Filter by status">
-        <PillTabs tabs={statusTabs} value={status || 'all'} onChange={(k) => setStatus(k === 'all' ? '' : k)} scrollable />
+      <StatusTiles counts={{ ...counts, all }} value={status || 'all'} onChange={(k) => setStatus(k === 'all' ? '' : k)} />
+
+      {(urgentOpen > 0 || awaitingReply > 0) && (
+        <div className="flex flex-wrap gap-2 text-xs">
+          {urgentOpen > 0 && (
+            <button type="button" onClick={() => setPriorityFilter('urgent')} className="inline-flex items-center gap-1.5 rounded-full bg-[#FAE6E3] px-3 py-1.5 font-semibold text-[#86352E]">
+              <span className="size-1.5 rounded-full bg-[#C4574C]" aria-hidden="true" /> {urgentOpen} urgent still open
+            </button>
+          )}
+          {awaitingReply > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF1DC] px-3 py-1.5 font-semibold text-[#7A5524]">
+              <MessageSquare size={12} aria-hidden="true" /> {awaitingReply} waiting for a head office reply
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-2 md:flex-row md:items-center">
+        <DocumentSearchInput
+          className="md:max-w-sm md:flex-1"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onClear={() => setSearch('')}
+          placeholder="Search title, page, store, person…"
+          label="Search feedback"
+        />
+        <div className="grid grid-cols-2 gap-2 md:flex">
+          <QuickSelect label="Module" value={moduleFilter} onChange={setModuleFilter} options={moduleOptions} allLabel="All modules" />
+          <QuickSelect label="Priority" value={priorityFilter} onChange={setPriorityFilter} options={priorityOptions} allLabel="All priorities" />
+          {isSuperAdmin && storeOptions.length > 1 && (
+            <QuickSelect label="Store" value={storeFilter} onChange={setStoreFilter} options={storeOptions} allLabel="All stores" />
+          )}
+        </div>
+        <div className="flex items-center gap-2 md:ml-auto">
+          {narrowed && (
+            <button type="button" onClick={clearQuick} className="h-9 rounded-full px-3 text-xs font-medium text-muted-foreground hover:bg-white/70 hover:text-foreground">Clear</button>
+          )}
+          <span className="text-xs text-muted-foreground tabular-nums">{rows.length}{narrowed ? ` of ${loaded.length}` : ''} shown</span>
+        </div>
       </div>
 
       {query.isLoading && (
@@ -510,16 +641,16 @@ export default function FeedbackPage() {
         </div>
       )}
       {query.isError && <div className="rounded-xl bg-[#FAE6E3] px-3.5 py-3 text-sm text-[#86352E]">{query.error.message}</div>}
-      {!query.isLoading && !query.isError && (query.data?.rows ?? []).length === 0 && (
+      {!query.isLoading && !query.isError && rows.length === 0 && (
         <EmptyState
           icon={MessageSquarePlus}
-          title="No feedback here yet."
-          description={activeStoreId ? 'Spotted something to fix in the POS? Send it to head office with New feedback.' : undefined}
+          title={narrowed ? 'No feedback matches these filters.' : 'No feedback here yet.'}
+          description={!narrowed && activeStoreId ? 'Spotted something to fix in the POS? Send it to head office with New feedback.' : undefined}
         />
       )}
       <div className="flex flex-col gap-3">
-        {(query.data?.rows ?? []).map((item) => (
-          <FeedbackCard key={item.id} item={item} showStore={isSuperAdmin} isSuperAdmin={isSuperAdmin} onSaved={refresh} />
+        {rows.map((item) => (
+          <FeedbackCard key={item.id} item={item} showStore={isSuperAdmin} isSuperAdmin={isSuperAdmin} onSaved={refresh} now={now} />
         ))}
       </div>
 

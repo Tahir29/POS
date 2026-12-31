@@ -42,7 +42,7 @@ function Body({ companyId, item, onDone }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted/50 p-3 text-sm">
+      <div className="rounded-xl bg-[#FBF8F6] p-3 text-sm">
         <p className="text-foreground">{item.reasonText}</p>
         {item.listNote && <p className="mt-2 whitespace-pre-wrap text-muted-foreground"><span className="font-medium text-foreground">Head office: </span>{item.listNote}</p>}
       </div>
@@ -62,8 +62,8 @@ function Body({ companyId, item, onDone }) {
                 type="button"
                 disabled={call.logged}
                 onClick={() => setPicked(call.callId)}
-                className={cn('flex w-full items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors',
-                  selectedId === call.callId ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50',
+                className={cn('flex w-full items-start gap-3 rounded-xl border p-3 text-left text-sm transition-colors',
+                  selectedId === call.callId ? 'border-primary bg-[#F6EEEC]' : 'border-(--pearl-edge) hover:bg-(--pearl-hover)',
                   call.logged && 'cursor-not-allowed opacity-60')}
               >
                 <PhoneCall size={16} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -80,7 +80,7 @@ function Body({ companyId, item, onDone }) {
             <button
               type="button"
               onClick={() => setPicked(NO_CALL)}
-              className={cn('rounded-lg border p-3 text-left text-sm transition-colors', selectedId === NO_CALL ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50')}
+              className={cn('rounded-xl border p-3 text-left text-sm transition-colors', selectedId === NO_CALL ? 'border-primary bg-[#F6EEEC]' : 'border-(--pearl-edge) hover:bg-(--pearl-hover)')}
             >
               Not on FreJun (called another way)
             </button>

@@ -55,7 +55,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`hold-${t.hold_id}`}
           href={ticketHref(t.ticket_number)}
           icon={PauseCircle}
-          tone="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+          tone="border-[#E9D3A6] bg-[#FBF1DC] text-[#7A5524]   "
         >
           <strong>{t.ticket_number}</strong>{storeText(t)}{t.customer_name ? ` · ${t.customer_name}` : ''} was put on hold by {t.held_by} at {t.step}. Reason: {t.reason}
         </NoticeRow>
@@ -66,7 +66,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`resumed-${t.hold_id}`}
           href={ticketHref(t.ticket_number)}
           icon={PlayCircle}
-          tone="border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
+          tone="border-[#BFE3CC] bg-[#E2F3E8] text-[#145C37]   "
         >
           <strong>{t.ticket_number}</strong>{storeText(t)}{t.customer_name ? ` · ${t.customer_name}` : ''} was resumed by {t.resumed_by}.
         </NoticeRow>
@@ -77,7 +77,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`delayed-${t.ticket_number}-${t.step_key}`}
           href={ticketHref(t.ticket_number)}
           icon={Timer}
-          tone="border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100"
+          tone="border-[#EBC3BE] bg-[#FAE6E3] text-[#86352E]   "
         >
           <strong>{t.ticket_number}</strong>{storeText(t)}{t.customer_name ? ` · ${t.customer_name}` : ''}: store response delayed by{' '}
           {formatMinutes(t.delayed_minutes)} at {t.step}{t.on_hold ? ' (now on hold)' : ''}.
@@ -89,7 +89,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`${t.not_possible?.kind ?? 'notpossible'}-${t.item_id ?? t.ticket_number}`}
           href={noticeHref(t)}
           icon={Ban}
-          tone="border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100"
+          tone="border-[#EBC3BE] bg-[#FAE6E3] text-[#86352E]   "
         >
           {t.not_possible?.kind === 'returned' ? (
             <>
@@ -112,7 +112,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`g2d-${t.item_id ?? t.ticket_number}`}
           href={noticeHref(t)}
           icon={ClipboardList}
-          tone="border-violet-300 bg-violet-50 text-violet-900 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-100"
+          tone="border-(--pearl-edge) bg-[#F6EEEC] text-[#5A413F]   "
         >
           The CAD team has shared the estimate for <strong>{t.ticket_number}</strong>{productText(t)}
           {t.customer_name ? ` · ${t.customer_name}` : ''}, kindly confirm with the customer.
@@ -124,7 +124,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`design-${t.item_id ?? t.ticket_number}`}
           href={noticeHref(t)}
           icon={PenTool}
-          tone="border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100"
+          tone="border-(--pearl-edge) bg-[#F6EEEC] text-[#5A413F]   "
         >
           The CAD team has shared design {t.latest_design_label} for <strong>{t.ticket_number}</strong>{productText(t)}
           {t.customer_name ? ` · ${t.customer_name}` : ''}, kindly view.
@@ -136,7 +136,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={t.ticket_number}
           href={ticketHref(t.ticket_number)}
           icon={ClipboardCheck}
-          tone="border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
+          tone="border-[#BFE3CC] bg-[#E2F3E8] text-[#145C37]   "
         >
           Final details for <strong>{t.ticket_number}</strong>
           {t.customer_name ? ` · ${t.customer_name}` : ''} have been received, kindly review and place the order.
@@ -148,7 +148,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`confirm-${t.ticket_number}`}
           href={ticketHref(t.ticket_number)}
           icon={Wallet}
-          tone="border-violet-300 bg-violet-50 text-violet-900 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-100"
+          tone="border-(--pearl-edge) bg-[#F6EEEC] text-[#5A413F]   "
         >
           Every product on <strong>{t.ticket_number}</strong>
           {t.customer_name ? ` · ${t.customer_name}` : ''} is approved, kindly confirm the order and collect the advance.
@@ -160,7 +160,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`comment-${t.ticket_number}`}
           href={noticeHref(t)}
           icon={MessageSquare}
-          tone="border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100"
+          tone="border-(--pearl-edge) bg-[#F6EEEC] text-[#5A413F]   "
         >
           New comment from the CAD team on <strong>{t.ticket_number}</strong>{productText(t)}
           {t.customer_name ? ` · ${t.customer_name}` : ''}.
@@ -172,7 +172,7 @@ export default function TicketNotificationsList({ data, onNavigate }) {
           key={`overdue-${t.item_id ?? t.ticket_number}`}
           href={noticeHref(t)}
           icon={Clock}
-          tone="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+          tone="border-[#E9D3A6] bg-[#FBF1DC] text-[#7A5524]   "
         >
           <strong>{t.ticket_number}</strong>{productText(t)}{t.customer_name ? ` · ${t.customer_name}` : ''} has been waiting{' '}
           {t.days_waiting} days for the CAD team and requires attention.

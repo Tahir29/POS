@@ -87,8 +87,8 @@ export default function SaleHappenedDialog({ open, customerName, storeId, purcha
 
             <div
               className={cn(
-                'flex flex-col gap-1.5 rounded-lg border p-3 transition-colors',
-                jcMissing && !jcName ? 'border-status-error ring-2 ring-status-error/25' : 'border-border',
+                'flex flex-col gap-1.5 rounded-xl border p-3 transition-colors',
+                jcMissing && !jcName ? 'border-status-error ring-2 ring-status-error/25' : 'border-(--pearl-edge)',
               )}
             >
               <span className="text-sm font-medium text-foreground">Jewellery consultant</span>
@@ -114,7 +114,7 @@ export default function SaleHappenedDialog({ open, customerName, storeId, purcha
                   : `OrnaVerse shows a bill or order for ${customerName} at this store today, but you answered that the sale did not happen.`}
               </DialogDescription>
             </DialogHeader>
-            <p className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">
+            <p className="rounded-xl bg-muted px-3 py-2 text-center text-xs text-muted-foreground">
               Your answer is recorded together with what OrnaVerse shows.
             </p>
             <DialogFooter className="gap-2 sm:flex-col">

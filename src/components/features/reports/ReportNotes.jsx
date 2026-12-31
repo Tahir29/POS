@@ -19,14 +19,14 @@ export function ReportNotes({ notes, title = 'How these numbers are calculated' 
   );
 }
 
-export function LiveStatus({ updatedAt, isRefreshing, isLive }) {
+export function LiveStatus({ updatedAt, isRefreshing, isLive, refreshMs = LIVE_REPORT_REFRESH_MS }) {
   if (!updatedAt) return null;
   const time = new Date(updatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   return (
     <p className="flex w-fit items-center gap-1.5 rounded-xl bg-white px-3 py-1 text-xs text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]" aria-live="polite">
       <span className={`size-1.5 rounded-full ${isLive ? 'bg-[#2F8A57] motion-safe:animate-pulse' : 'bg-[#C9B9B5]'}`} aria-hidden="true" />
       {isRefreshing ? 'Refreshing…' : `Updated ${time}`}
-      {isLive && ` · refreshes every ${LIVE_REPORT_REFRESH_MS / 60000} minutes while open`}
+      {isLive && ` · refreshes every ${refreshMs / 60000} minutes while open`}
     </p>
   );
 }

@@ -89,7 +89,7 @@ function TransferNotices({ transfers, onNavigate }) {
             key={t.transaction_id}
             href={`/branch-transfer?tab=receive&in=${t.transaction_id}`}
             onClick={onNavigate}
-            className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 transition-colors hover:shadow-sm dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+            className="flex items-start gap-3 rounded-xl border border-[#E9D3A6] bg-[#FBF1DC] p-3 text-sm text-[#7A5524] transition-colors hover:shadow-sm   "
           >
             <Truck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1">
@@ -124,8 +124,8 @@ function ApprovalNotices({ approvals, isApprover, onNavigate }) {
             href={href(a)}
             onClick={onNavigate}
             className={`flex items-start gap-3 rounded-xl border p-3 text-sm transition-colors hover:shadow-sm ${a.status === 'rejected'
-              ? 'border-destructive/40 bg-destructive/5 text-destructive'
-              : 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100'}`}
+              ? 'border-[#EBC3BE] bg-[#FAE6E3] text-destructive'
+              : 'border-[#E9D3A6] bg-[#FBF1DC] text-[#7A5524]   '}`}
           >
             <ClipboardCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1">{line(a)}</span>
@@ -174,7 +174,7 @@ function EventSection({ title, events, onSelect }) {
   return (
     <section className="mt-5 first:mt-0">
       <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
-      <div className="divide-y divide-border">
+      <div className="divide-y divide-(--pearl-edge)">
         {events.map((event) => (
           <EventRow key={`${event.type}-${event.partyId}`} event={event} onSelect={() => onSelect(event)} />
         ))}

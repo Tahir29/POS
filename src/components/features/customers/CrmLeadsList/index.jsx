@@ -11,7 +11,7 @@ import PhoneLink from '@/components/shared/PhoneLink';
 
 function LeadRow({ lead }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3">
+    <div className="flex flex-col gap-1 rounded-xl border border-(--pearl-edge) bg-card px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-foreground truncate">{lead.name ?? 'Unknown'}</p>
         <p className="text-xs text-muted-foreground shrink-0">

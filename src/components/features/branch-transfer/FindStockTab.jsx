@@ -272,14 +272,14 @@ export default function FindStockTab() {
             {rows.length} piece{rows.length === 1 ? '' : 's'}{rows.length !== pieces.length ? ` of ${pieces.length}` : ''}
             {storeFilter === ALL ? ` across ${new Set(rows.map((r) => r.company_id)).size} branches` : ''}
           </p>
-          <div className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border">
+          <div className="flex flex-col divide-y divide-(--pearl-edge) overflow-hidden rounded-xl border border-(--pearl-edge)">
             {visible.map((p) => {
               const on = picked.some((x) => x.sku === p.sku);
               const price = priceOf(p);
               const locked = !!p.requested_in;
               return (
                 <button key={`${p.company_id}:${p.sku}`} type="button" onClick={() => !locked && toggle(p)} aria-pressed={on} disabled={locked}
-                  className={`flex items-center justify-between gap-3 px-3 py-2.5 text-left ${on ? 'bg-primary/5' : locked ? 'opacity-60' : 'hover:bg-muted/40'}`}>
+                  className={`flex items-center justify-between gap-3 px-3 py-2.5 text-left ${on ? 'bg-primary/5' : locked ? 'opacity-60' : 'hover:bg-(--pearl-hover)'}`}>
                   <span className="flex min-w-0 items-center gap-3">
                     <Thumb src={p.image} alt={p.item_name ?? ''} />
                     <span className="min-w-0">
@@ -317,7 +317,7 @@ export default function FindStockTab() {
       )}
 
       {picked.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:left-auto md:right-6 md:bottom-6 md:rounded-xl md:border md:shadow-lg">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-(--pearl-edge) bg-background/95 px-4 py-3 backdrop-blur md:left-auto md:right-6 md:bottom-6 md:rounded-xl md:border md:shadow-lg">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm"><span className="font-semibold">{picked.length}</span> selected · {[...pickedStores].join(', ')}</p>
             <div className="flex gap-2">

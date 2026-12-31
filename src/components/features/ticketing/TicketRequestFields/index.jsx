@@ -43,8 +43,10 @@ function Field({ label, required, htmlFor, children, className = '' }) {
 
 function Group({ title, children }) {
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
+    <div className="flex flex-col gap-3 border-t border-(--pearl-edge) pt-3 first:border-t-0 first:pt-0">
+      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#7A5524]">
+        <span className="h-3 w-1 rounded-full bg-[#C9A26B]" aria-hidden="true" />{title}
+      </p>
       {children}
     </div>
   );
@@ -54,7 +56,7 @@ export function NameSelect({ id, value, onChange, options, placeholder, disabled
   return (
     <Select value={value || ''} onValueChange={onChange} disabled={disabled}>
       {/* data-[size=default] overrides a plain h-11, so the height is set the same way: as tall as the text boxes. */}
-      <SelectTrigger id={id} className="w-full rounded-lg data-[size=default]:h-11">
+      <SelectTrigger id={id} className="w-full rounded-xl data-[size=default]:h-11">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent className="max-h-64 overflow-y-auto">
@@ -120,7 +122,7 @@ function StoneRows({ rows: savedRows, emptyRow, onChange, onCentreStone, noun, i
           </Button>
         </div>
       ))}
-      <Button type="button" variant="outline" size="sm" className="h-9 w-fit gap-1.5" onClick={() => onChange([...rows, emptyRow])} disabled={rows.length >= 20}>
+      <Button type="button" className="h-10 w-fit gap-1.5 rounded-xl px-4 font-semibold shadow-[0_8px_18px_-10px_rgba(90,65,63,0.75)]" onClick={() => onChange([...rows, emptyRow])} disabled={rows.length >= 20}>
         <Plus size={14} aria-hidden="true" /> Add {noun}
       </Button>
     </div>

@@ -73,16 +73,16 @@ const ACTION_STYLE = {
 
 const TONE_CLASSES = {
   store: 'bg-primary/10 text-primary ring-primary/20',
-  cad: 'bg-violet-100 text-violet-700 ring-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:ring-violet-900',
-  success: 'bg-emerald-100 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-900',
-  warning: 'bg-amber-100 text-amber-700 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-900',
-  danger: 'bg-red-100 text-red-700 ring-red-200 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-900',
+  cad: 'bg-[#F6EEEC] text-[#5A413F] ring-(--pearl-edge)',
+  success: 'bg-[#E2F3E8] text-[#145C37] ring-[#BFE3CC]',
+  warning: 'bg-[#FBF1DC] text-[#7A5524] ring-[#E9D3A6]',
+  danger: 'bg-[#FAE6E3] text-[#86352E] ring-[#EBC3BE]',
   system: 'bg-muted text-muted-foreground ring-border',
 };
 
 const TEAM_BADGE = {
   store: 'bg-primary/10 text-primary',
-  cad: 'bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300',
+  cad: 'bg-[#F6EEEC] text-[#5A413F]',
   system: 'bg-muted text-muted-foreground',
 };
 
@@ -258,14 +258,14 @@ function OrderSummary({ summary }) {
     ['Net total', summary.net_total], ['Advance received', summary.advance_received], ['Balance payable', summary.balance_payable],
   ].filter(([, v]) => num(v) != null);
   return (
-    <details className="group/summary rounded-lg border border-border text-xs">
+    <details className="group/summary rounded-xl border border-(--pearl-edge) text-xs">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 font-medium text-foreground">
         View order breakdown{items.length ? ` (${items.length} product${items.length === 1 ? '' : 's'})` : ''}
         <ChevronDown size={14} className="shrink-0 transition-transform group-open/summary:rotate-180" aria-hidden="true" />
       </summary>
-      <div className="flex flex-col gap-2 border-t border-border p-2.5">
+      <div className="flex flex-col gap-2 border-t border-(--pearl-edge) p-2.5">
         {items.map((item, i) => (
-          <div key={item.item_id ?? i} className="flex flex-col gap-0.5 rounded-md bg-muted/40 p-2">
+          <div key={item.item_id ?? i} className="flex flex-col gap-0.5 rounded-md bg-[#FBF8F6] p-2">
             <p className="font-medium text-foreground">
               {[item.item_id, item.category, item.size && `size ${item.size}`].filter(Boolean).join(' · ')}
             </p>
@@ -348,14 +348,14 @@ function RequestSummary({ request, showItemId }) {
     ...DESIGN_SPEC_LABELS.map(([key, label]) => [label, designSpecText(key, sp[key])?.replace(/\n/g, '; ')]),
   ].filter(([, v]) => !isBlank(v));
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-muted/30 p-2.5 text-xs">
+    <div className="flex flex-col gap-1.5 rounded-xl border border-(--pearl-edge) bg-[#FBF8F6] p-2.5 text-xs">
       <p className="font-medium text-foreground">
         {showItemId && request.item_id ? `${request.item_id} · ` : ''}Request raised
       </p>
       {facts.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {facts.map(([label, value]) => (
-            <span key={label} className="rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px]">
+            <span key={label} className="rounded-md border border-(--pearl-edge) bg-card px-1.5 py-0.5 text-[11px]">
               <span className="text-muted-foreground">{label}: </span><span className="font-medium text-foreground">{value}</span>
             </span>
           ))}
@@ -393,11 +393,11 @@ function ClampedText({ text }) {
 
 function ChangeTable({ rows }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
+    <div className="overflow-hidden rounded-xl border border-(--pearl-edge)">
       {rows.map((row, i) => {
         const long = (row.from?.length ?? 0) + (row.to?.length ?? 0) > 70;
         return (
-          <div key={`${row.field}-${i}`} className="grid grid-cols-[minmax(0,9rem)_1fr] gap-2 border-t border-border px-2.5 py-1.5 text-xs first:border-0">
+          <div key={`${row.field}-${i}`} className="grid grid-cols-[minmax(0,9rem)_1fr] gap-2 border-t border-(--pearl-edge) px-2.5 py-1.5 text-xs first:border-0">
             <span className="text-muted-foreground">{row.field}</span>
             {long ? (
               <div className="flex min-w-0 flex-col gap-1">
@@ -468,7 +468,7 @@ function HistoryEntry({ entry, labels, showItemIds, requirementTexts, raised = [
         {facts.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {facts.map(([label, value]) => (
-              <span key={`${label}-${value}`} className="rounded-md border border-border bg-muted/40 px-1.5 py-0.5 text-[11px]">
+              <span key={`${label}-${value}`} className="rounded-md border border-(--pearl-edge) bg-[#FBF8F6] px-1.5 py-0.5 text-[11px]">
                 <span className="text-muted-foreground">{label}: </span><span className="font-medium text-foreground">{value}</span>
               </span>
             ))}
@@ -486,7 +486,7 @@ function HistoryEntry({ entry, labels, showItemIds, requirementTexts, raised = [
         )}
 
         {mismatches.length > 0 && (
-          <ul className="flex flex-col gap-0.5 rounded-lg bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          <ul className="flex flex-col gap-0.5 rounded-xl bg-[#FBF1DC] p-2 text-xs text-[#7A5524]">
             {mismatches.map((m) => (
               <li key={m.label}>
                 {m.label}
@@ -502,7 +502,7 @@ function HistoryEntry({ entry, labels, showItemIds, requirementTexts, raised = [
             <ClampedText text={q.text} />
           </p>
         ) : (
-          <div key={q.label} className="rounded-lg border border-amber-200/70 bg-amber-50/60 px-2.5 py-1.5 text-xs text-foreground dark:border-amber-900/60 dark:bg-amber-950/20">
+          <div key={q.label} className="rounded-xl border border-[#E9D3A6]/70 bg-[#FBF1DC]/60 px-2.5 py-1.5 text-xs text-foreground">
             <span className="mb-0.5 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{q.label}</span>
             <ClampedText text={q.text} />
           </div>
@@ -517,9 +517,9 @@ function TimingEntry({ entry, showItemIds }) {
   return (
     <li className="relative flex gap-3 pb-3 last:pb-0">
       <span className="flex size-8 shrink-0 items-center justify-center">
-        <Timer size={13} className={late ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'} aria-hidden="true" />
+        <Timer size={13} className={late ? 'text-[#86352E]' : 'text-muted-foreground'} aria-hidden="true" />
       </span>
-      <p className={`min-w-0 flex-1 pt-1.5 text-xs ${late ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground'}`}>
+      <p className={`min-w-0 flex-1 pt-1.5 text-xs ${late ? 'text-[#86352E]' : 'text-muted-foreground'}`}>
         {timingSummary(entry)}
         {showItemIds && entry.item_id ? ` · ${entry.item_id}` : ''}
         <span className="ml-1.5 tabular-nums text-muted-foreground">{timeOf(entry.at)}</span>
@@ -610,7 +610,7 @@ export default function TicketHistory({ history = [], labels, Card, showItemIds 
             <button
               type="button"
               onClick={() => setVisible((v) => v + PAGE_SIZE * 2)}
-              className="flex items-center justify-center gap-1 rounded-lg border border-border py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
+              className="flex items-center justify-center gap-1 rounded-xl border border-(--pearl-edge) py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
             >
               <ChevronDown size={14} aria-hidden="true" /> Show {entries.length - visible} older update{entries.length - visible === 1 ? '' : 's'}
             </button>

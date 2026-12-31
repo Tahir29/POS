@@ -124,14 +124,14 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
                 description="No specific product categories were recorded under this consultant in the selected period."
               />
             ) : (
-              <div className="flex flex-col divide-y divide-border app-card overflow-hidden">
+              <div className="flex flex-col divide-y divide-(--pearl-edge) app-card overflow-hidden">
                 {categories.map((cat) => {
                   const pct = Math.min(100, Math.round(((cat.total_value || 0) / totalSales) * 100));
                   return (
-                    <div key={cat.category} className="flex flex-col gap-1.5 p-3.5 hover:bg-[#FBF8F6] transition-colors">
+                    <div key={cat.category} className="flex flex-col gap-1.5 p-3.5 hover:bg-(--pearl-hover) transition-colors">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-bold">
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary text-xs font-bold">
                             {cat.category[0]}
                           </span>
                           <span className="font-semibold text-sm text-foreground truncate">{cat.category}</span>
@@ -198,7 +198,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-dashed border-border text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-dashed border-(--pearl-edge) text-xs text-muted-foreground">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <Badge variant={c.document_type === 'order' ? 'secondary' : 'default'} className="text-[10px] uppercase">
                         {c.document_type === 'order' ? 'MTO Order' : 'Invoice'}
@@ -263,7 +263,7 @@ export default function JewelryConsultantDetailSheet({ consultant, isOpen, onClo
                   </div>
 
                   {(w.source || w.notes) && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-dashed border-border text-xs">
+                    <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-dashed border-(--pearl-edge) text-xs">
                       {w.source && (
                         <Badge variant="outline" className="text-[10px]">
                           {w.source}

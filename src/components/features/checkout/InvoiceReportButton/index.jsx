@@ -168,7 +168,7 @@ export default function InvoiceReportButton({
       </Button>
 
       {resolveError && (
-        <p className="rounded-lg border border-status-error/30 bg-status-error/10 px-3 py-2 text-xs text-status-error">
+        <p className="rounded-xl border border-status-error/30 bg-status-error/10 px-3 py-2 text-xs text-status-error">
           {resolveError}
         </p>
       )}
@@ -181,7 +181,7 @@ export default function InvoiceReportButton({
               key={report.report_id}
               type="button"
               onClick={() => openReport(report)}
-              className="rounded-lg px-3 py-2 text-left text-sm text-foreground hover:bg-muted"
+              className="rounded-xl px-3 py-2 text-left text-sm text-foreground hover:bg-muted"
             >
               {report.report_name}
             </button>
@@ -190,7 +190,7 @@ export default function InvoiceReportButton({
       )}
 
       {renderError && (
-        <p className="rounded-lg border border-status-error/30 bg-status-error/10 px-3 py-2 text-xs text-status-error">
+        <p className="rounded-xl border border-status-error/30 bg-status-error/10 px-3 py-2 text-xs text-status-error">
           {renderError}
         </p>
       )}

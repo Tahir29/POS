@@ -17,7 +17,7 @@ import TicketRequestFields, { EMPTY_SPECS, NameSelect } from '@/components/featu
 import { productProblem } from '@/components/features/ticketing/TicketMultiForm';
 import { CheckoutLoadingOverlay, OrderLineReview, useOrderLookups, useTicketCartHandoff } from '@/components/features/ticketing/TicketOrderPanel';
 import {
-  TicketStatusBadge, Card, InfoGrid, TextBlock, ReasonDialog, DecisionTag, FormField, FormSection, FinalDetails,
+  TicketStatusBadge, TicketHero, Card, InfoGrid, TextBlock, ReasonDialog, DecisionTag, FormField, FormSection, FinalDetails,
   ReopenFinalDialog, PreviousFinalDetails, EditRequestDialog, NotPossibleNotice, sentBackInfo, sendBackNote, FindingsPanel, ACTION_LABELS, SPEC_LABELS, designSpecRows,
   formatDateTime, formatProfileDate, formatSpec, designFiles, versionText, todayIso,
 } from '@/components/features/ticketing/TicketDetail';
@@ -80,6 +80,16 @@ const sumOrNull = (values) => {
   return nums.length ? nums.reduce((t, v) => t + v, 0) : null;
 };
 
+/** "2 × Bracelets, Ring" — each category once, with its count. */
+const productMix = (list) => {
+  const counts = new Map();
+  for (const i of list) {
+    const key = i.requested_specs?.category ?? 'Product';
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts].map(([name, n]) => (n > 1 ? `${n} × ${name}` : name)).join(', ') || '—';
+};
+
 function ItemProgress({ item }) {
   const { status } = item;
   const current = STEP_BY_STATUS[status] ?? 0;
@@ -93,12 +103,12 @@ function ItemProgress({ item }) {
         const backNow = i === 0 && active && sentBack.now;
         return (
           <li key={label} className="flex flex-1 flex-col items-center gap-1" title={i === 0 && sentBack.past ? `${label} · ${sentBack.past}` : label}>
-            <span className={`h-1.5 w-full rounded-full ${done ? 'bg-primary' : backNow ? 'bg-red-500' : active ? 'bg-primary/40' : 'bg-border'}`} />
-            <span className={`hidden text-[10px] leading-tight sm:block ${backNow ? 'font-semibold text-red-700 dark:text-red-300' : active ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>
+            <span className={`h-1.5 w-full rounded-full transition-colors ${done ? 'bg-[#2FA265]' : backNow ? 'bg-[#C2615A]' : active ? 'bg-primary' : 'bg-[#EAE2DE]'}`} />
+            <span className={`hidden text-[10px] leading-tight sm:block ${backNow ? 'font-semibold text-[#86352E]' : active ? 'font-semibold text-foreground' : done ? 'text-[#145C37]' : 'text-muted-foreground'}`}>
               {backNow ? sentBack.now : label}
             </span>
             {i === 0 && !backNow && sentBack.past && (
-              <span className="hidden text-[10px] leading-tight text-red-700 sm:block dark:text-red-300">{sentBack.past}</span>
+              <span className="hidden text-[10px] leading-tight text-[#86352E] sm:block">{sentBack.past}</span>
             )}
           </li>
         );
@@ -109,8 +119,8 @@ function ItemProgress({ item }) {
 
 function SubSection({ title, children }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-border pt-3">
-      <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</span>
+    <div className="flex flex-col gap-2 border-t border-(--pearl-edge) pt-3">
+      <span className="app-section-title">{title}</span>
       {children}
     </div>
   );
@@ -145,13 +155,13 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
   return (
     <section
       id={item.item_id}
-      className={`flex flex-col gap-3 app-card p-4 sm:p-5 ${cancelled ? 'border-dashed border-border opacity-75' : 'border-border'} ${canDecideG2d || canDecideDesign ? 'ring-2 ring-primary/40' : ''}`}
+      className={`app-card flex scroll-mt-4 flex-col gap-3 rounded-3xl p-4 sm:p-5 ${cancelled ? 'opacity-70 shadow-none' : ''} ${canDecideG2d || canDecideDesign ? 'shadow-[inset_0_0_0_1.5px_var(--pearl-edge-warm),0_10px_28px_-14px_rgba(176,132,60,0.45)]' : ''}`}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold text-foreground">{item.item_id}</h2>
-            <span className="text-sm text-muted-foreground">{requested.category ?? '—'}</span>
+            <h2 className="text-base font-semibold tracking-tight text-foreground">{item.item_id}</h2>
+            <span className="app-chip">{requested.category ?? '—'}</span>
             <TicketStatusBadge
               status={status}
               label={status === TICKET_STATUS.FINAL_RECEIVED && ticket.status !== TICKET_STATUS.FINAL_RECEIVED
@@ -159,7 +169,10 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
             />
           </div>
           {requested.budget != null && requested.budget !== '' && (
-            <span className="text-xs text-muted-foreground">Budget {formatAmountOrDash(requested.budget)}</span>
+            <span className="text-xs text-muted-foreground">Budget <span className="font-semibold text-foreground tabular-nums">{formatAmountOrDash(requested.budget)}</span></span>
+          )}
+          {(canDecideG2d || canDecideDesign) && (
+            <span className="app-chip-gold self-start">Customer decision due</span>
           )}
         </div>
         {!cancelled && (g2d.length > 0 || canChange) && (
@@ -180,7 +193,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
       </div>
 
       {cancelled ? (
-        <p className="rounded-lg bg-destructive/5 p-3 text-sm text-destructive">
+        <p className="rounded-2xl bg-[#FAE6E3] p-3 text-sm text-[#86352E]">
           Cancelled {formatDateTime(item.cancelled_at ?? ticket.cancelled_at)}{(item.cancelled_by ?? ticket.cancelled_by) ? ` by ${item.cancelled_by ?? ticket.cancelled_by}` : ''}
           {(item.cancel_reason ?? ticket.cancel_reason) && <><br />Reason: {item.cancel_reason ?? ticket.cancel_reason}</>}
         </p>
@@ -209,7 +222,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
           {g2d.length === 0 ? (
             <p className="text-sm text-muted-foreground">The CAD team hasn&apos;t shared the estimate yet.</p>
           ) : [...g2d].reverse().map((estimate) => (
-            <div key={estimate.round} className="flex flex-col gap-2 rounded-lg border border-border p-3">
+            <div key={estimate.round} className="flex flex-col gap-2 rounded-2xl bg-[#FBF8F6] shadow-[inset_0_0_0_1px_var(--pearl-edge)] p-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-semibold">Round {estimate.round}</span>
                 <span className="text-xs text-muted-foreground">{formatDateTime(estimate.at)} by {estimate.by}</span>
@@ -226,7 +239,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
                 <div className="flex flex-wrap gap-2">{designFiles(estimate).map((file) => <TicketFileThumb key={file.url} file={file} />)}</div>
               )}
               {estimate.customer_feedback && (
-                <p className="rounded-lg bg-muted/50 p-2 text-sm whitespace-pre-line">
+                <p className="rounded-xl bg-white p-2 text-sm whitespace-pre-line shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                   <span className="text-xs text-muted-foreground">Changes requested: </span>{estimate.customer_feedback}
                 </p>
               )}
@@ -234,12 +247,12 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
           ))}
           {canDecideG2d && (
             <>
-              <p className="rounded-lg bg-primary/5 p-3 text-sm">Show estimate round {latestG2d.round} to the customer and record their decision.</p>
+              <p className="rounded-2xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] p-3 text-sm font-medium text-[#7A5524]">Show estimate round {latestG2d.round} to the customer and record their decision.</p>
               {decisionButtons(() => setDialog('reject_g2d'), () => setDialog('approve_g2d'), 'Customer approved estimate')}
             </>
           )}
           {status === TICKET_STATUS.G2D_APPROVED && (
-            <p className="rounded-lg bg-violet-50 p-3 text-sm text-violet-900 dark:bg-violet-950/40 dark:text-violet-100">
+            <p className="rounded-2xl bg-[#E2F3E8] p-3 text-sm text-[#145C37]">
               Approved by the customer. CAD starts once the order is confirmed for every product (button at the top).
             </p>
           )}
@@ -264,7 +277,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
           {designs.length === 0 ? (
             <p className="text-sm text-muted-foreground">The CAD team is working on the design.</p>
           ) : [...designs].reverse().map((design) => (
-            <div key={design.version} className="flex flex-col gap-2 rounded-lg border border-border p-3">
+            <div key={design.version} className="flex flex-col gap-2 rounded-2xl bg-[#FBF8F6] shadow-[inset_0_0_0_1px_var(--pearl-edge)] p-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-semibold">{design.label}</span>
                 <span className="text-xs text-muted-foreground">{formatDateTime(design.uploaded_at)}{design.uploaded_by ? ` by ${design.uploaded_by}` : ''}</span>
@@ -275,7 +288,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
                 ? <div className="flex flex-wrap gap-2">{designFiles(design).map((file) => <TicketFileThumb key={file.url} file={file} />)}</div>
                 : <p className="text-xs text-muted-foreground">No design file attached to this version.</p>}
               {design.customer_feedback && (
-                <p className="rounded-lg bg-muted/50 p-2 text-sm whitespace-pre-line">
+                <p className="rounded-xl bg-white p-2 text-sm whitespace-pre-line shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
                   <span className="text-xs text-muted-foreground">Customer feedback: </span>{design.customer_feedback}
                 </p>
               )}
@@ -283,7 +296,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
           ))}
           {canDecideDesign && (
             <>
-              <p className="rounded-lg bg-primary/5 p-3 text-sm">Show design {latest.label} to the customer and record their decision.</p>
+              <p className="rounded-2xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] p-3 text-sm font-medium text-[#7A5524]">Show design {latest.label} to the customer and record their decision.</p>
               {decisionButtons(() => setDialog('reject_design'), () => setDialog('approve_design'), `Approve ${latest.label}`)}
             </>
           )}
@@ -299,7 +312,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
             onSave={(text, done) => run({ action: 'add_findings', item_id: item.item_id, text }, `Findings saved for ${item.item_id} and shared with the CAD team.`, done)}
           />
           {item.final_details ? (
-            <details className="rounded-lg border border-border p-3 text-sm" open={status === TICKET_STATUS.FINAL_RECEIVED}>
+            <details className="rounded-2xl bg-[#FBF8F6] shadow-[inset_0_0_0_1px_var(--pearl-edge)] p-3 text-sm" open={status === TICKET_STATUS.FINAL_RECEIVED}>
               <summary className="cursor-pointer font-medium text-foreground">
                 Net {formatAmountOrDash(item.final_details.netAmount)} · received {formatDateTime(item.final_details.received_at)}
               </summary>
@@ -315,7 +328,7 @@ function ProductCard({ ticket, item, partyId, run, isPending, canChange }) {
         </SubSection>
       )}
 
-      <details className="border-t border-border pt-3">
+      <details className="border-t border-(--pearl-edge) pt-3">
         <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Comments on this product ({commentCount})
         </summary>
@@ -601,7 +614,7 @@ function ConfirmTicketOrderDialog({ ticket, pendingItems, isOpen, onOpenChange, 
                 <NameSelect id={`mco-karat-${n}`} value={l.karat} onChange={setLine(n, 'karat')} options={karatOptions.map((o) => o.label)} placeholder="Select karat" />
               </FormField>
               <FormField label={`Gold rate (₹/g)${l.karat ? ` · today, ${l.karat}` : ''}`} htmlFor={`mco-rate-${n}`}>
-                <Input id={`mco-rate-${n}`} className="h-11 bg-muted/50" readOnly aria-readonly="true" value={rate ? formatAmountOrDash(rate) : l.karat ? 'Fetching / not available' : '—'} />
+                <Input id={`mco-rate-${n}`} className="h-11 bg-[#FBF8F6]" readOnly aria-readonly="true" value={rate ? formatAmountOrDash(rate) : l.karat ? 'Fetching / not available' : '—'} />
               </FormField>
               <FormField label="Metal" htmlFor={`mco-metal-${n}`}>
                 <NameSelect id={`mco-metal-${n}`} value={l.metal} onChange={setLine(n, 'metal')} options={metalOptions.map((o) => o.label)} placeholder="Select color" />
@@ -616,7 +629,7 @@ function ConfirmTicketOrderDialog({ ticket, pendingItems, isOpen, onOpenChange, 
           );
         })}
 
-        <div className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3 text-sm">
+        <div className="flex flex-col gap-1 rounded-2xl bg-[#FBF8F6] shadow-[inset_0_0_0_1px_var(--pearl-edge)] p-3 text-sm">
           <div className="flex justify-between"><span className="text-muted-foreground">Order amount (these products)</span><span className="tabular-nums">{formatAmountOrDash(newTotal)}</span></div>
           {!isFirstConfirmation && (
             <div className="flex justify-between"><span className="text-muted-foreground">Already confirmed on the ticket</span><span className="tabular-nums">{formatAmountOrDash(sumOrNull(ticket.items.filter((i) => isActive(i) && i.order_details).map((i) => i.order_details.order_amount)) ?? ticket.order_details.order_amount)}</span></div>
@@ -628,7 +641,7 @@ function ConfirmTicketOrderDialog({ ticket, pendingItems, isOpen, onOpenChange, 
 
         <FormSection title={isFirstConfirmation ? 'Advance payment (whole ticket, optional)' : 'Additional advance (optional)'}>
           {receiptLocked && (
-            <p className="rounded-lg bg-muted/50 p-2 text-xs text-muted-foreground sm:col-span-2">
+            <p className="rounded-xl bg-[#FBF8F6] p-2 text-xs text-muted-foreground sm:col-span-2">
               {advanceReceipt?.documentNo ? `Advance receipt ${advanceReceipt.documentNo}` : 'The advance receipt'} is linked in OrnaVerse — Submit attaches it to this ticket.
             </p>
           )}
@@ -643,11 +656,11 @@ function ConfirmTicketOrderDialog({ ticket, pendingItems, isOpen, onOpenChange, 
             />
           )}
           {!receiptLocked && !advanceCredit && unusedAdvances.length > 0 && (
-            <div className="flex flex-col gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-              <p className="font-medium">{ticket.customer_name} already has unused advance receipts. If the advance was already taken, link it here instead of booking it again:</p>
+            <div className="flex flex-col gap-2 rounded-2xl bg-[#FBF1DC] p-3 text-sm text-[#7A5524] sm:col-span-2">
+              <p className="font-medium">{ticket.customer_name} has advance receipts with money still left on them. If the advance was already taken, link it here instead of booking it again:</p>
               {unusedAdvances.map((r) => (
                 <div key={r.id} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-                  <span><strong>{r.documentNo}</strong> · {formatAmountOrDash(r.amount)} · {formatProfileDate(r.documentDate)}</span>
+                  <span><strong>{r.documentNo}</strong> · {formatAmountOrDash(r.amount)}{r.total - r.amount > 0.01 && ` left of ${formatAmountOrDash(r.total)}`} · {formatProfileDate(r.documentDate)}</span>
                   <Button type="button" size="sm" variant="outline" className="h-9 bg-background" onClick={() => linkExistingReceipt(r)}>Use this receipt</Button>
                 </div>
               ))}
@@ -748,7 +761,7 @@ function MultiOrderPanel({ ticket, partyId }) {
   if (!ready || query.isLoading) return <InlineLoader label="Building the order from the workflow team's final details…" />;
   if (query.isError) {
     return (
-      <div className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+      <div className="flex flex-col gap-2 rounded-2xl bg-[#FAE6E3] p-3 text-sm text-[#86352E]">
         <p>{query.error?.message ?? 'The order could not be built.'}</p>
         <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => query.refetch()}>Try again</Button>
       </div>
@@ -781,13 +794,13 @@ function MultiOrderPanel({ ticket, partyId }) {
   });
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5">
+    <div className="flex flex-col gap-4 rounded-3xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] p-4 shadow-[inset_0_0_0_1px_var(--pearl-edge-warm)] sm:p-5">
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Place the order · {products.length} product{products.length > 1 ? 's' : ''}</span>
+        <span className="app-section-title text-[#7A5524]">Place the order · {products.length} product{products.length > 1 ? 's' : ''}</span>
         <p className="text-sm">Every product has its final details. The order uses the workflow team&apos;s figures exactly · net total <strong>{formatAmountOrDash(netTotal)}</strong>.</p>
       </div>
       {results.map(({ item, result }) => (
-        <details key={item.item_id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3" open={!result.line || result.blockers?.length > 0}>
+        <details key={item.item_id} className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-[inset_0_0_0_1px_var(--pearl-edge)]" open={!result.line || result.blockers?.length > 0}>
           <summary className="cursor-pointer text-sm font-medium">
             {productName(item)}{result.summary ? ` · ${result.summary.itemName} · net ${formatAmountOrDash(result.summary.netAmount)}` : ' · cannot be built'}
           </summary>
@@ -811,7 +824,7 @@ function MultiOrderPanel({ ticket, partyId }) {
         </details>
       ))}
       {hasNotes && !blocked && (
-        <div className="flex flex-col gap-2 rounded-lg border border-amber-300 bg-background p-3 dark:border-amber-800">
+        <div className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-[inset_0_0_0_1px_var(--pearl-edge-warm)]">
           <Label htmlFor="multi-ack-note" className="text-xs text-muted-foreground">Note (optional, saved in the ticket history with the differences above)</Label>
           <Textarea id="multi-ack-note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
@@ -865,50 +878,48 @@ export default function TicketMultiDetail({ ticket, partyId }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 app-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-semibold text-foreground">{ticket.ticket_number}</h1>
-            <TicketStatusBadge status={status} />
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {ticket.customer_name} · {active.length} product{active.length === 1 ? '' : 's'}
-            {ticket.budget_total ? ` · total budget ${formatAmountOrDash(ticket.budget_total)}` : ''} · Raised {formatDateTime(ticket.created_at)}
-          </p>
-        </div>
-        {canChange && (
+      <TicketHero
+        ticket={ticket}
+        subtitle={`${active.length} product${active.length === 1 ? '' : 's'} · Raised ${formatDateTime(ticket.created_at)}`}
+        budget={ticket.budget_total}
+        facts={[
+          ['Products', productMix(active)],
+          ['Advance received', formatAmountOrDash(advanceTotal ?? orderDetails?.amount_received)],
+          ...(!isOrdered ? [['Order amount', formatAmountOrDash(confirmedAmount ?? orderDetails?.order_amount)]] : []),
+        ]}
+        actions={canChange && (
           <div className="flex flex-wrap gap-2">
             <HoldButton ticket={ticket} run={run} isPending={action.isPending} />
             {active.length < TICKET_MAX_ITEMS && (
-              <Button type="button" className="h-11 gap-1.5" onClick={() => setDialog('add')}>
+              <Button type="button" className="h-11 gap-1.5 rounded-xl shadow-[0_8px_20px_-10px_rgba(90,65,63,0.6)]" onClick={() => setDialog('add')}>
                 <Plus size={16} aria-hidden="true" /> Add product
               </Button>
             )}
-            <Button type="button" className="h-11 gap-1.5 bg-red-600 text-white hover:bg-red-700 hover:text-white" onClick={() => setDialog('cancel')}>
+            <Button type="button" variant="outline" className="h-11 gap-1.5 rounded-xl border-[#C2615A]/40 bg-white text-[#86352E] hover:bg-[#FAE6E3] hover:text-[#86352E]" onClick={() => setDialog('cancel')}>
               <XCircle size={16} aria-hidden="true" /> Cancel ticket
             </Button>
           </div>
         )}
-      </div>
+      />
 
-      {canChange && <ResponseStatusBar ticket={ticket} />}
+      {canChange && <ResponseStatusBar ticket={ticket} onlyWhenMore />}
 
       {isCancelled && (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm flex flex-col gap-1">
-          <p className="font-medium text-destructive">Cancelled {formatDateTime(ticket.cancelled_at)}{ticket.cancelled_by ? ` by ${ticket.cancelled_by}` : ''}</p>
+        <div className="flex flex-col gap-1 rounded-3xl bg-[#FAE6E3]/70 p-4 text-sm shadow-[inset_0_0_0_1px_rgba(194,97,90,0.25)]">
+          <p className="font-semibold text-[#86352E]">Cancelled {formatDateTime(ticket.cancelled_at)}{ticket.cancelled_by ? ` by ${ticket.cancelled_by}` : ''}</p>
           {ticket.cancel_reason && <p className="text-foreground whitespace-pre-line">Reason: {ticket.cancel_reason}</p>}
         </div>
       )}
 
       {canChange && pendingConfirmation.length > 0 && (
-        <div className="flex flex-col gap-3 rounded-xl border border-violet-300 bg-violet-50 p-4 text-sm text-violet-900 sm:flex-row sm:items-center sm:justify-between dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-100">
+        <div className="flex flex-col gap-3 rounded-3xl bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] p-4 text-sm font-medium text-[#7A5524] shadow-[inset_0_0_0_1px_var(--pearl-edge-warm)] sm:flex-row sm:items-center sm:justify-between">
           <p>
             {waitingG2d.length
               ? <>Estimate approved for {pendingConfirmation.map((i) => i.item_id).join(', ')}. The order can be confirmed once {waitingG2d.map((i) => i.item_id).join(', ')} {waitingG2d.length > 1 ? 'are' : 'is'} approved or cancelled.</>
               : <>All products are approved. Confirm the order and collect the advance to send {pendingConfirmation.length > 1 ? 'them' : 'it'} to CAD.</>}
           </p>
           {!waitingG2d.length && (
-            <Button type="button" className="h-11 shrink-0 gap-1.5" onClick={() => setDialog('confirm')}>
+            <Button type="button" className="h-11 shrink-0 gap-1.5 rounded-xl shadow-[0_8px_20px_-10px_rgba(90,65,63,0.6)]" onClick={() => setDialog('confirm')}>
               <ClipboardCheck size={16} aria-hidden="true" /> {orderDetails ? 'Confirm added products' : 'Confirm order & advance'}
             </Button>
           )}
@@ -924,12 +935,12 @@ export default function TicketMultiDetail({ ticket, partyId }) {
         />
       )}
       {canChange && status !== TICKET_STATUS.FINAL_RECEIVED && active.some((i) => i.status === TICKET_STATUS.FINAL_RECEIVED) && (
-        <p className="app-card p-4 text-sm text-muted-foreground">
+        <p className="app-card rounded-3xl p-4 text-sm text-muted-foreground">
           The order is placed once for the whole ticket. Still waiting on: {notFinal.map((i) => `${i.item_id} (${i.requested_specs?.category ?? 'product'})`).join(', ')}.
         </p>
       )}
       {isOrdered && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
+        <div className="flex items-center gap-2 rounded-3xl bg-[#E2F3E8] p-4 text-sm font-medium text-[#145C37]">
           <Check size={16} aria-hidden="true" /> Order {ticket.pos_order.document_no} placed {formatDateTime(ticket.pos_order.placed_at)} · {formatAmountOrDash(ticket.pos_order.net_amount)}
         </div>
       )}

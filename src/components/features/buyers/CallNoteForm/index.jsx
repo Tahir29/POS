@@ -12,7 +12,6 @@ import { cn } from '@/lib/utils';
 import { CALL_OUTCOMES } from '@/constants/buyerCalls';
 import { isSameJc, toLocalInputValue } from '@/lib/buyers/buyerCallDisplay';
 
-const JC_LIST_CACHE_MS = 10 * 60 * 1000;
 
 export function Field({ label, children, hint }) {
   return (
@@ -29,7 +28,7 @@ export function Field({ label, children, hint }) {
  * { jcEmployeeId, outcome, notes, followUpAt, visitAt } with ISO dates.
  */
 export default function CallNoteForm({ companyId, buyerJc, buyerJcId, taggedJc, isPending, onSubmit, submitLabel = 'Save call' }) {
-  const { salesPersons } = useSalesPersonOptions(companyId, { cacheMs: JC_LIST_CACHE_MS });
+  const { salesPersons } = useSalesPersonOptions(companyId);
   const [jcId, setJcId] = useState(null);
   const [outcome, setOutcome] = useState('');
   const [notes, setNotes] = useState('');
@@ -65,14 +64,14 @@ export default function CallNoteForm({ companyId, buyerJc, buyerJcId, taggedJc, 
   return (
     <div className="flex flex-col gap-5">
       <Field label="JC who called" hint={taggedJc ? `FreJun tag on this call: ${taggedJc}` : null}>
-        <SalesPersonSelect companyId={companyId} value={effectiveJcId} onChange={setJcId} placeholder="Select your name" cacheMs={JC_LIST_CACHE_MS} />
+        <SalesPersonSelect companyId={companyId} value={effectiveJcId} onChange={setJcId} placeholder="Select your name" />
         {chosenJc && (buyerJc || buyerJcId != null) && (
           isOwnJc ? (
-            <span className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+            <span className="flex items-center gap-1 text-xs text-[#145C37] ">
               <CheckCircle2 size={12} aria-hidden="true" /> Buyer&rsquo;s own JC
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+            <span className="flex items-center gap-1 text-xs text-[#7A5524] ">
               <AlertTriangle size={12} aria-hidden="true" /> Not the buyer&rsquo;s JC ({buyerJc ?? 'unknown'})
             </span>
           )
@@ -89,7 +88,7 @@ export default function CallNoteForm({ companyId, buyerJc, buyerJcId, taggedJc, 
               aria-pressed={outcome === o.value}
               className={cn(
                 'min-h-9 rounded-full border px-3 text-sm transition-colors',
-                outcome === o.value ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted',
+                outcome === o.value ? 'border-primary bg-primary text-primary-foreground' : 'border-(--pearl-edge) hover:bg-muted',
               )}
             >
               {o.label}

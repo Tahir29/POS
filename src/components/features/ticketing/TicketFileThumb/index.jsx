@@ -11,7 +11,7 @@ export default function TicketFileThumb({ file, onRemove }) {
   // Same-origin path: the stored absolute URL points at whichever deployment created the ticket, which the CSP blocks elsewhere.
   const src = file.id ? `/api/ticketing/files/${file.id}` : file.url;
   return (
-    <div className="relative size-24 shrink-0 overflow-hidden rounded-lg border border-border bg-muted/40">
+    <div className="relative size-24 shrink-0 overflow-hidden rounded-xl border border-(--pearl-edge) bg-[#FBF8F6]">
       {isPdf ? (
         <a href={src} target="_blank" rel="noopener noreferrer" className="block size-full" title={file.file_name}>
           <span className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground">
@@ -42,7 +42,7 @@ export default function TicketFileThumb({ file, onRemove }) {
               <DialogTitle className="truncate pr-8">{file.file_name}</DialogTitle>
             </DialogHeader>
             {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
-            <img src={src} alt={file.file_name} className="max-h-[75vh] w-full rounded-lg object-contain" />
+            <img src={src} alt={file.file_name} className="max-h-[75vh] w-full rounded-xl object-contain" />
           </DialogContent>
         </Dialog>
       )}

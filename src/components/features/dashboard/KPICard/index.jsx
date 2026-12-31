@@ -81,7 +81,7 @@ export default function KPICard({ label, value, trend, sparkline, icon: Icon, is
         // Accent (Today's Revenue): white with a faint champagne/blush glow from the corner (redesign 2026-12-26; was a beige tint).
         accent
           ? 'border-[#EFE3D0] bg-[radial-gradient(22rem_9rem_at_100%_0%,rgba(240,220,184,0.38),transparent_70%),radial-gradient(18rem_8rem_at_0%_100%,rgba(246,222,214,0.35),transparent_70%)] bg-card'
-          : 'border-border'
+          : 'border-(--pearl-edge)'
       )}
     >
       <div className="min-w-0 flex flex-col justify-between h-full">

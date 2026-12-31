@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import PageHeader from '@/components/shared/PageHeader';
 import { Bookmark, ChevronDown, Download, IndianRupee, Loader2, RefreshCw, ShoppingBag, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,7 @@ import { buildReceiptDetails } from '@/lib/checkout/documentFields';
 import { downloadDocumentList } from '@/lib/documentListExport';
 import APP_CONFIG from '@/constants/appConfig';
 import { selectActiveStoreId } from '@/store/slices/storeSlice';
+import { selectIsSuperAdmin } from '@/store/slices/authSlice';
 import { formatAmount } from '@/lib/priceUtils';
 
 const STATUS = {
@@ -67,7 +69,7 @@ function PayPanel({ r, onDone, onDismiss }) {
   };
 
   return (
-    <form onSubmit={submit} className="mt-3 flex flex-col gap-3 border-t border-border pt-3">
+    <form onSubmit={submit} className="mt-3 flex flex-col gap-3 border-t border-(--pearl-edge) pt-3">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold">Pay</p>
         <span className="text-xs text-muted-foreground">Balance {formatAmount(balance)}</span>
@@ -104,7 +106,7 @@ function ReserveItems({ id, cancelled }) {
   const advance = (data.receipt_details ?? []).map((r) => `${r.mode_name ?? r.mode_code} ${formatAmount(r.amount)}`).join(' · ');
   if (!lines.length) {
     return (
-      <div className="flex flex-col gap-1 rounded-lg bg-muted/40 p-3 text-sm">
+      <div className="flex flex-col gap-1 rounded-xl bg-[#FBF8F6] p-3 text-sm">
         <p className="font-medium text-foreground">No items to show</p>
         <p className="text-xs text-muted-foreground">
           {cancelled
@@ -136,7 +138,7 @@ function ReserveCard({ r, highlight, onCancel }) {
   const [paying, setPaying] = useState(false);
   const status = STATUS[r.document_status] ?? STATUS[0];
   return (
-    <div className={`app-card p-4 ${highlight ? 'border-accent' : 'border-border'}`}>
+    <div className={`app-card p-4 ${highlight ? 'border-accent' : 'border-(--pearl-edge)'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -163,13 +165,13 @@ function ReserveCard({ r, highlight, onCancel }) {
             <IndianRupee size={14} aria-hidden="true" /> Pay
           </Button>
         )}
-        {r.document_status === 1 && (
+        {r.document_status === 1 && onCancel && (
           <Button size="sm" variant="outline" className="gap-1 text-status-error" onClick={() => onCancel(r)}>
             <XCircle size={14} aria-hidden="true" /> Cancel reserve
           </Button>
         )}
       </div>
-      {open && <div className="mt-3 border-t border-border pt-3"><ReserveItems id={r.transaction_id} cancelled={r.document_status === 2} /></div>}
+      {open && <div className="mt-3 border-t border-(--pearl-edge) pt-3"><ReserveItems id={r.transaction_id} cancelled={r.document_status === 2} /></div>}
       {paying && <PayPanel r={r} onDone={() => setPaying(false)} onDismiss={() => setPaying(false)} />}
     </div>
   );
@@ -182,6 +184,8 @@ function ReservationsScreen() {
   const [filter, setFilter] = useState('active');
   const [search, setSearch] = useState('');
   const [toCancel, setToCancel] = useState(null);
+  // Cancelling is for the super admin login only (the proxy refuses it for store logins too).
+  const isSuperAdmin = useSelector(selectIsSuperAdmin);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState(() => isoDay(new Date()));
 
@@ -211,20 +215,24 @@ function ReservationsScreen() {
 
   return (
     <div className="flex w-full flex-col gap-4 p-4 pb-28 md:p-6 md:pb-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="min-w-0 flex-1 text-sm text-muted-foreground">Stock held for customers. To reserve a piece, open it in the catalog and tap Reserve.</p>
-        <div className="flex shrink-0 gap-2">
-          <Button size="sm" variant="outline" className="gap-1" onClick={() => downloadDocumentList({ kind: 'reserve', entities: rows })} disabled={!rows.length}>
-            <Download size={14} aria-hidden="true" /> Excel
-          </Button>
-          <Button size="sm" variant="outline" className="gap-1" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        icon={Bookmark}
+        title="Reservations"
+        description="Stock held for customers · to reserve a piece, open it in the catalog and tap Reserve"
+        actions={(
+          <>
+            <Button variant="outline" className="h-10 gap-1.5 rounded-xl bg-white" onClick={() => downloadDocumentList({ kind: 'reserve', entities: rows })} disabled={!rows.length}>
+              <Download size={14} aria-hidden="true" /> Excel
+            </Button>
+            <Button variant="outline" className="h-10 gap-1.5 rounded-xl bg-white" onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
+            </Button>
+          </>
+        )}
+      />
 
       <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 md:w-72" role="radiogroup" aria-label="Status">
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 md:w-72" role="radiogroup" aria-label="Status">
           {FILTERS.map(([id, label]) => (
             <button
               key={id}
@@ -251,7 +259,7 @@ function ReservationsScreen() {
       ) : isError ? (
         <p className="py-10 text-center text-sm text-status-error">Couldn’t load reserves. Try refreshing.</p>
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-(--pearl-edge) px-6 py-12 text-center">
           <Bookmark size={36} className="text-muted-foreground/50" aria-hidden="true" strokeWidth={1.5} />
           <p className="text-sm text-muted-foreground">{data.length ? 'No reserves match your filters.' : 'No reserves at this store yet.'}</p>
           {!data.length && (
@@ -263,7 +271,7 @@ function ReservationsScreen() {
       ) : (
         <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => (
-            <ReserveCard key={r.transaction_id} r={r} highlight={r.transaction_id === createdId} onCancel={setToCancel} />
+            <ReserveCard key={r.transaction_id} r={r} highlight={r.transaction_id === createdId} onCancel={isSuperAdmin ? setToCancel : undefined} />
           ))}
         </div>
       )}

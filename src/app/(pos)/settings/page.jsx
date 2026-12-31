@@ -51,7 +51,7 @@ const METAL_OPTIONS = [
 
 function SettingsRow({ title, subtitle, trailing }) {
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border last:border-0">
+    <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-(--pearl-edge) last:border-0">
       <div className="min-w-0">
         <p className="text-sm font-medium text-foreground truncate">{title}</p>
         {subtitle && <p className="text-xs text-muted-foreground truncate">{subtitle}</p>}
@@ -186,7 +186,7 @@ function MetalRateForm() {
       <button
         type="submit"
         disabled={mutation.isPending}
-        className="w-full h-11 rounded-lg bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+        className="w-full h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
       >
         {mutation.isPending ? 'Saving…' : 'Save Metal Rate'}
       </button>
@@ -306,7 +306,7 @@ function SettingsScreen() {
 
       {activeTab === 'metal-rates' && (
         <SettingsCard>
-          <div className="px-4 py-3 border-b border-border bg-muted/30">
+          <div className="px-4 py-3 border-b border-(--pearl-edge) bg-[#FBF8F6]">
             <h2 className="text-sm font-semibold text-foreground">Metal Rates</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
               Set purchase and sales rates per metal type

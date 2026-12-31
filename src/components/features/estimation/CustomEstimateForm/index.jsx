@@ -94,12 +94,12 @@ function TicketComparison({ ticketNumber, final, live, warnings }) {
     ['Net', final.netAmount, live.netAmount],
   ];
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-sky-300 bg-sky-50/60 p-4 dark:border-sky-800 dark:bg-sky-950/30">
+    <div className="flex flex-col gap-3 rounded-xl border border-(--pearl-edge) bg-[#F6EEEC]/60 p-4  ">
       <p className="text-sm text-foreground">
         Loaded from ticket <strong>{ticketNumber}</strong>. Prices are OrnaVerse&apos;s live rates; differences from the workflow team&apos;s figures are highlighted.
       </p>
       {warnings.length > 0 && (
-        <ul className="list-disc pl-5 text-sm text-amber-800 dark:text-amber-200">
+        <ul className="list-disc pl-5 text-sm text-[#7A5524] ">
           {warnings.map((w) => <li key={w}>{w}</li>)}
         </ul>
       )}
@@ -116,7 +116,7 @@ function TicketComparison({ ticketNumber, final, live, warnings }) {
             {rows.map(([label, theirs, ours]) => {
               const differs = theirs != null && Math.abs((Number(theirs) || 0) - (Number(ours) || 0)) > 1;
               return (
-                <tr key={label} className={differs ? 'text-amber-800 dark:text-amber-200' : ''}>
+                <tr key={label} className={differs ? 'text-[#7A5524] ' : ''}>
                   <td className="py-1">{label}</td>
                   <td className="py-1 text-right tabular-nums">{theirs != null ? formatINR(theirs) : '—'}</td>
                   <td className={`py-1 text-right tabular-nums ${differs ? 'font-semibold' : ''}`}>{formatINR(ours)}</td>
@@ -672,7 +672,7 @@ export default function CustomEstimateForm({ onDone, ticket = null }) {
                 <img
                   src={resolveImageSrc(imagePath)}
                   alt="Reference"
-                  className="h-10 w-10 rounded-lg border border-border object-cover"
+                  className="h-10 w-10 rounded-xl border border-(--pearl-edge) object-cover"
                 />
               </button>
               <div className="flex flex-col gap-1 min-w-0">
@@ -761,7 +761,7 @@ export default function CustomEstimateForm({ onDone, ticket = null }) {
             {stones.length > 0 && (
               <div className="flex flex-col gap-2">
                 {stones.map((s, i) => (
-                  <div key={i} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted px-3 py-2 text-sm">
+                  <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-(--pearl-edge) bg-muted px-3 py-2 text-sm">
                     <span className="truncate">
                       {s.itemGroupName} · {s.shapeName} · {s.colorName} · {s.qualityName} · {s.pieces}pc/{s.weight}ct
                     </span>
@@ -775,7 +775,7 @@ export default function CustomEstimateForm({ onDone, ticket = null }) {
                 ))}
               </div>
             )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 rounded-lg border border-dashed border-border p-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 rounded-xl border border-dashed border-(--pearl-edge) p-3">
               <FormField label="Item group">
                 <PickerSelect
                   value={stoneDraft.itemGroupId}
@@ -848,7 +848,7 @@ export default function CustomEstimateForm({ onDone, ticket = null }) {
             {appliedLabour ? (
               <p className="text-sm text-foreground">{appliedLabour[0]?.operation_name} — {formatINR(labourAmount)}</p>
             ) : labourProposal ? (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-border bg-muted px-3 py-2 text-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-(--pearl-edge) bg-muted px-3 py-2 text-sm">
                 <span>{labourProposal[0]?.operation_name} — {formatINR(labourProposal[0]?.amount)}</span>
                 <Button type="button" size="sm" disabled={isLabourBusy} onClick={handleApplyLabour} className="sm:shrink-0">
                   {isLabourBusy ? 'Applying…' : 'Confirm'}
@@ -865,7 +865,7 @@ export default function CustomEstimateForm({ onDone, ticket = null }) {
             <div className="flex flex-col gap-1.5 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatINR(subTotal)}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{formatINR(taxAmount)}</span></div>
-              <div className="flex justify-between font-semibold border-t border-border pt-1.5 mt-0.5"><span>Net</span><span>{formatINR(netAmount)}</span></div>
+              <div className="flex justify-between font-semibold border-t border-(--pearl-edge) pt-1.5 mt-0.5"><span>Net</span><span>{formatINR(netAmount)}</span></div>
             </div>
           </Section>
 
@@ -899,7 +899,7 @@ export default function CustomEstimateForm({ onDone, ticket = null }) {
           </DialogHeader>
           {imagePath && (
             // eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded file, not a next/image-optimizable asset
-            <img src={resolveImageSrc(imagePath)} alt="Reference" className="max-h-[75vh] w-full rounded-lg object-contain" />
+            <img src={resolveImageSrc(imagePath)} alt="Reference" className="max-h-[75vh] w-full rounded-xl object-contain" />
           )}
         </DialogContent>
       </Dialog>
@@ -960,7 +960,7 @@ export default function CustomEstimateForm({ onDone, ticket = null }) {
                   key={record.id}
                   type="button"
                   onClick={() => handleSelectHeld(record)}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-left hover:bg-muted/50"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-(--pearl-edge) px-3 py-2.5 text-left hover:bg-(--pearl-hover)"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{record.reason}</p>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Ban, Check, CheckCircle2, ClipboardPen, MessageSquareWarning, Pencil, Send, Undo2, XCircle } from 'lucide-react';
+import { ArrowRight, Ban, Check, CheckCircle2, ClipboardPen, MessageSquareWarning, Pencil, Send, Undo2, XCircle } from 'lucide-react';
 
 import TicketFileThumb from '@/components/features/ticketing/TicketFileThumb';
 import TicketOrderPanel from '@/components/features/ticketing/TicketOrderPanel';
@@ -10,8 +10,13 @@ import TicketComments from '@/components/features/ticketing/TicketComments';
 import TicketHistory from '@/components/features/ticketing/TicketHistory';
 import QuoteButton from '@/components/features/ticketing/TicketQuote';
 import {
-  HoldButton, ResponseStatusBar, ResponseTimesCard, RESPONSE_ACTION_LABELS,
+  HoldButton, ResponseBadge, ResponseStatusBar, ResponseTimesCard, RESPONSE_ACTION_LABELS, useNow,
 } from '@/components/features/ticketing/ResponseTimer';
+import { PendingPill, TicketJourneyBar } from '@/components/features/ticketing/TicketCard';
+import { initialsOf } from '@/components/features/workflow/WorkflowOrderListItem';
+import { TICKET_JOURNEY, journeyStep, nextStep } from '@/lib/ticketing/journey';
+import { ticketPendingSide } from '@/lib/ticketing/pendingSide';
+import { mostUrgentStep } from '@/lib/ticketing/responseTimer';
 import TicketRequestFields, { NameSelect, specsFromTicket } from '@/components/features/ticketing/TicketRequestFields';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import { Button } from '@/components/ui/button';
@@ -43,20 +48,27 @@ import { DESIGN_SPEC_KEYS, DESIGN_SPEC_LABELS, designSpecText } from '@/lib/tick
 import CheckoutPaymentSection from '@/components/features/checkout/CheckoutPaymentSection';
 import { roundTotal, workflowTotal, WORKFLOW_TOTAL_LABELS } from '@/lib/ticketing/quotePrefill';
 
+// Pearl tones (redesign 2026-12-31): gold = with the CAD team, cocoa = the store's move, green = done, red = sent back.
+const TONE = {
+  cad: 'bg-[#FBF1DC] text-[#7A5524] ring-1 ring-inset ring-[#E9D3A6]/70',
+  store: 'bg-[#F6EEEC] text-primary ring-1 ring-inset ring-primary/10',
+  done: 'bg-[#E2F3E8] text-[#145C37] ring-1 ring-inset ring-[#145C37]/10',
+  back: 'bg-[#FAE6E3] text-[#86352E] ring-1 ring-inset ring-[#86352E]/10',
+};
 export const STATUS_TONES = {
-  awaiting_g2d: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-  g2d_not_possible: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200',
-  g2d_returned: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200',
-  g2d_shared: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200',
-  awaiting_cad: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-  awaiting_customer_feedback: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200',
-  g2d_approved: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200',
-  ready_to_confirm: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200',
-  in_progress: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-  final_received: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
-  awaiting_final: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
-  order_placed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
-  cancelled: 'bg-destructive/10 text-destructive',
+  awaiting_g2d: TONE.cad,
+  g2d_not_possible: TONE.back,
+  g2d_returned: TONE.back,
+  g2d_shared: TONE.store,
+  awaiting_cad: TONE.cad,
+  awaiting_customer_feedback: TONE.store,
+  g2d_approved: TONE.store,
+  ready_to_confirm: TONE.store,
+  in_progress: TONE.cad,
+  final_received: TONE.store,
+  awaiting_final: TONE.cad,
+  order_placed: TONE.done,
+  cancelled: TONE.back,
 };
 
 const STAGES = [
@@ -142,7 +154,7 @@ export const versionText = (version) => `V${String(version).replace(/^v/i, '')}`
 
 export function TicketStatusBadge({ status, label }) {
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_TONES[status] ?? 'bg-muted text-muted-foreground'}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_TONES[status] ?? 'bg-[#F6EEEC] text-muted-foreground'}`}>
       {label ?? ticketStatusLabel(status)}
     </span>
   );
@@ -162,11 +174,85 @@ export function sendBackNote(unit) {
   return { now, past: past || null };
 }
 
-function StageTracker({ status, ticket }) {
+/**
+ * The top of a ticket (redesign 2026-12-31): customer, where the ticket is in its journey (step x of 6 + bar), who it
+ * is waiting on, what happens next, the response timer, budget and the order once placed — readable at a glance.
+ */
+export function TicketHero({ ticket, subtitle, budget, facts = [], actions, tracker = null }) {
+  const step = journeyStep(ticket);
+  const cancelled = ticket.status === TICKET_STATUS.CANCELLED;
+  const placed = ticket.status === TICKET_STATUS.ORDER_PLACED;
+  const next = nextStep(ticket);
+  const now = useNow(60 * 1000, ticket.updated_at);
+  const urgent = mostUrgentStep(ticket, now);
+  const glance = [
+    ['Budget', formatAmountOrDash(budget)],
+    ...(placed && ticket.pos_order ? [['Order', ticket.pos_order.document_no ?? '—'], ['Order value', formatAmountOrDash(ticket.pos_order.net_amount)]] : []),
+    ['Store', ticket.store_code ?? '—'],
+    ['Jewelry Consultant', ticket.sales_person_name ?? '—'],
+    ...facts,
+  ];
+  return (
+    <section className="app-card flex flex-col gap-4 overflow-hidden rounded-3xl p-4 sm:p-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="brand-coin size-12 text-sm font-semibold tracking-wide">{initialsOf(ticket.customer_name)}</span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-semibold tracking-tight text-foreground">{ticket.ticket_number}</h1>
+              <TicketStatusBadge status={ticket.status} />
+              <PendingPill side={ticketPendingSide(ticket)} />
+            </div>
+            <p className="truncate text-sm text-foreground/85">
+              <span className="font-semibold">{ticket.customer_name}</span>
+              {subtitle ? <span className="text-muted-foreground"> · {subtitle}</span> : null}
+            </p>
+          </div>
+        </div>
+        {actions}
+      </div>
+
+      {!cancelled && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-[#FBF8F6] p-3.5 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            {tracker ? (
+              <span className="text-sm font-semibold text-foreground">Now: {ticketStatusLabel(ticket.status)}</span>
+            ) : (
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground tabular-nums">
+                  Step {step + 1}/{TICKET_JOURNEY.length}
+                </span>
+                <span className={`text-sm font-semibold ${placed ? 'text-[#145C37]' : 'text-foreground'}`}>{TICKET_JOURNEY[step]?.label}</span>
+              </span>
+            )}
+            {urgent && <ResponseBadge timing={urgent.timing} label={urgent.step.label} />}
+          </div>
+          {tracker ?? <TicketJourneyBar step={step} />}
+          {next && (
+            <p className={`flex items-start gap-1.5 text-sm leading-snug ${next.store ? 'font-medium text-[#7A5524]' : 'text-muted-foreground'}`}>
+              <ArrowRight size={14} className="mt-0.5 shrink-0" aria-hidden="true" /> <span>Next: {next.text}</span>
+            </p>
+          )}
+        </div>
+      )}
+
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+        {glance.map(([label, value]) => (
+          <div key={label} className="flex min-w-0 flex-col gap-0.5 rounded-xl bg-white px-3 py-2 shadow-[inset_0_0_0_1px_var(--pearl-edge)]">
+            <dt className="text-[11px] font-medium text-muted-foreground">{label}</dt>
+            <dd className="truncate text-sm font-semibold tabular-nums text-foreground" title={typeof value === 'string' ? value : undefined}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function StageTracker({ status, ticket, bare = false }) {
   const current = STAGE_BY_STATUS[status] ?? 0;
   const sentBack = sendBackNote(ticket);
   return (
-    <ol className="flex items-start overflow-x-auto app-card p-4 sm:p-5">
+    <ol className={`flex items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${bare ? 'pt-1' : 'app-card rounded-3xl p-4 sm:p-5'}`}>
       {STAGES.map((stage, i) => {
         const done = i < current || (status === TICKET_STATUS.ORDER_PLACED && i === current);
         const active = i === current && !done;
@@ -174,21 +260,21 @@ function StageTracker({ status, ticket }) {
         return (
           <li key={stage.key} className="flex min-w-24 flex-1 flex-col items-center gap-1.5 text-center">
             <div className="flex w-full items-center">
-              <span className={`h-0.5 flex-1 ${i === 0 ? 'invisible' : i <= current ? 'bg-primary' : 'bg-border'}`} />
+              <span className={`h-1 flex-1 rounded-full ${i === 0 ? 'invisible' : i <= current ? 'bg-[#2FA265]' : 'bg-[#EAE2DE]'}`} />
               <span
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold ${done ? 'border-primary bg-primary text-primary-foreground'
-                  : backNow ? 'border-red-500 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300'
-                  : active ? 'border-primary bg-background text-primary'
-                    : 'border-border bg-background text-muted-foreground'}`}
+                className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${done ? 'bg-[#2FA265] text-white shadow-[0_6px_14px_-8px_rgba(47,162,101,0.9)]'
+                  : backNow ? 'bg-[#FAE6E3] text-[#86352E] ring-2 ring-[#C2615A]/40'
+                  : active ? 'bg-primary text-primary-foreground ring-4 ring-primary/12 shadow-[0_8px_18px_-10px_rgba(90,65,63,0.9)]'
+                    : 'bg-white text-muted-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]'}`}
                 aria-current={active ? 'step' : undefined}
               >
                 {done ? <Check size={14} aria-hidden="true" /> : backNow ? <Undo2 size={14} aria-hidden="true" /> : i + 1}
               </span>
-              <span className={`h-0.5 flex-1 ${i === STAGES.length - 1 ? 'invisible' : i < current ? 'bg-primary' : 'bg-border'}`} />
+              <span className={`h-1 flex-1 rounded-full ${i === STAGES.length - 1 ? 'invisible' : i < current ? 'bg-[#2FA265]' : 'bg-[#EAE2DE]'}`} />
             </div>
-            <span className={`px-1 text-xs ${active ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{stage.label}</span>
+            <span className={`px-1 text-xs leading-tight ${active ? 'font-semibold text-foreground' : done ? 'text-[#145C37]' : 'text-muted-foreground'}`}>{stage.label}</span>
             {i === 0 && (backNow || sentBack.past) && (
-              <span className="px-1 text-[11px] leading-tight text-red-700 dark:text-red-300">
+              <span className="px-1 text-[11px] font-medium leading-tight text-[#86352E]">
                 {backNow ? sentBack.now : sentBack.past}
               </span>
             )}
@@ -201,9 +287,9 @@ function StageTracker({ status, ticket }) {
 
 export function Card({ title, action, children, className = '' }) {
   return (
-    <section className={`app-card p-4 sm:p-5 flex flex-col gap-3 ${className}`}>
+    <section className={`app-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</h2>
+        <h2 className="app-section-title">{title}</h2>
         {action}
       </div>
       {children}
@@ -215,9 +301,9 @@ export function InfoGrid({ items, columns = 'sm:grid-cols-2 lg:grid-cols-3' }) {
   return (
     <dl className={`grid grid-cols-1 gap-x-6 gap-y-3 text-sm ${columns}`}>
       {items.map(([label, value]) => (
-        <div key={label} className="flex flex-col min-w-0">
-          <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="text-foreground wrap-break-word whitespace-pre-line">{value}</dd>
+        <div key={label} className="flex min-w-0 flex-col gap-0.5">
+          <dt className="text-[11px] font-medium text-muted-foreground">{label}</dt>
+          <dd className="font-medium text-foreground wrap-break-word whitespace-pre-line">{value}</dd>
         </div>
       ))}
     </dl>
@@ -227,8 +313,8 @@ export function InfoGrid({ items, columns = 'sm:grid-cols-2 lg:grid-cols-3' }) {
 export function TextBlock({ label, children }) {
   return (
     <div className="flex flex-col gap-1 text-sm">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <p className="rounded-lg bg-muted/50 p-3 text-foreground whitespace-pre-line wrap-break-word">{children}</p>
+      <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+      <p className="rounded-xl bg-[#FBF8F6] p-3 text-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)] whitespace-pre-line wrap-break-word">{children}</p>
     </div>
   );
 }
@@ -265,20 +351,29 @@ export function ReasonDialog({ isOpen, onOpenChange, title, description, label, 
 
 function StepCard({ step, title, isCurrent, prompt, actions, children }) {
   return (
-    <Card
-      title={`${step} · ${title}`}
-      className={isCurrent ? 'ring-2 ring-primary/40' : ''}
-      action={isCurrent && actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+    <section
+      aria-current={isCurrent ? 'step' : undefined}
+      className={`app-card flex flex-col gap-3 rounded-3xl p-4 sm:p-5 ${isCurrent ? 'border-(--pearl-edge-warm) shadow-[0_0_0_3px_rgba(217,181,122,0.18),var(--pearl-shadow-hover)]' : ''}`}
     >
-      {isCurrent && prompt && <p className="rounded-lg bg-primary/5 p-3 text-sm text-foreground">{prompt}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2.5 app-section-title">
+          <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${isCurrent ? 'bg-primary text-primary-foreground' : 'bg-[#F6EEEC] text-primary'}`}>{step}</span>
+          {title}
+          {isCurrent && <span className="app-chip-gold">Current step</span>}
+        </h2>
+        {isCurrent && actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      </div>
+      {isCurrent && prompt && (
+        <p className="rounded-2xl bg-[linear-gradient(135deg,#FDF8EF,#F8EEDD)] p-3 text-sm text-[#5C3F1A] shadow-[inset_0_0_0_1px_rgba(201,162,107,0.3)]">{prompt}</p>
+      )}
       {children}
-    </Card>
+    </section>
   );
 }
 
 export function DecisionTag({ decision }) {
-  if (decision === 'approved') return <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Approved</span>;
-  if (decision === 'rejected') return <span className="text-xs font-medium text-destructive">Changes requested</span>;
+  if (decision === 'approved') return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONE.done}`}>Approved</span>;
+  if (decision === 'rejected') return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONE.back}`}>Changes requested</span>;
   return null;
 }
 
@@ -299,8 +394,8 @@ export function FormField({ label, htmlFor, required, children, className = '' }
 
 export function FormSection({ title, children }) {
   return (
-    <fieldset className="flex flex-col gap-3 rounded-lg border border-border p-3 sm:p-4">
-      <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</legend>
+    <fieldset className="flex flex-col gap-3 rounded-2xl bg-[#FBF8F6] p-3 shadow-[inset_0_0_0_1px_var(--pearl-edge)] sm:p-4">
+      <legend className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-foreground shadow-[inset_0_0_0_1px_var(--pearl-edge)]">{title}</legend>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
@@ -328,7 +423,7 @@ export function FindingsPanel({ unit, canAdd, onSave, isPending }) {
   const remarks = storeFindings(unit);
   const save = () => onSave(text.trim(), () => setText(''));
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border p-3 text-sm">
+    <div className="flex flex-col gap-2 rounded-xl border border-(--pearl-edge) p-3 text-sm">
       <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         <ClipboardPen size={14} aria-hidden="true" /> Findings
       </span>
@@ -339,7 +434,7 @@ export function FindingsPanel({ unit, canAdd, onSave, isPending }) {
       {remarks.length > 0 && (
         <ul className="flex flex-col gap-1.5">
           {remarks.map((r, i) => (
-            <li key={`${r.at}-${i}`} className="rounded-md bg-muted/50 p-2">
+            <li key={`${r.at}-${i}`} className="rounded-md bg-[#FBF8F6] p-2">
               <p className="whitespace-pre-line">{r.text}</p>
               <p className="text-xs text-muted-foreground">Store remark · {r.by}{r.store_code ? ` (${r.store_code})` : ''} · {formatDateTime(r.at)}</p>
             </li>
@@ -418,7 +513,7 @@ export function FinalDetails({ details }) {
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Diamonds / stones</span>
           {stones.map((s, i) => (
-            <div key={s.id ?? i} className="rounded-lg border border-border p-3">
+            <div key={s.id ?? i} className="rounded-xl border border-(--pearl-edge) p-3">
               <InfoGrid
                 items={[
                   ['Group', s.group ?? '—'],
@@ -463,7 +558,7 @@ export function FinalDetails({ details }) {
         </div>
       )}
 
-      <div className="flex flex-col gap-1.5 rounded-lg bg-muted/50 p-3 text-sm">
+      <div className="flex flex-col gap-1.5 rounded-xl bg-[#FBF8F6] p-3 text-sm">
         {[
           ['Sub total (excl. GST)', details.subTotal],
           ['Tax', details.taxAmount],
@@ -472,7 +567,7 @@ export function FinalDetails({ details }) {
           ['Amount received', details.amountReceived],
           ['Balance', details.balanceAmount],
         ].map(([label, value]) => (
-          <div key={label} className={`flex justify-between ${label === 'Net amount' ? 'border-t border-border pt-1.5 font-semibold' : ''}`}>
+          <div key={label} className={`flex justify-between ${label === 'Net amount' ? 'border-t border-(--pearl-edge) pt-1.5 font-semibold' : ''}`}>
             <span className="text-muted-foreground">{label}</span>
             <span className="tabular-nums">{formatAmountOrDash(value)}</span>
           </div>
@@ -635,7 +730,7 @@ function ConfirmOrderDialog({ ticket, isOpen, onOpenChange, isPending, onSave, a
           <DialogDescription>{ticket.ticket_number} · {ticket.customer_name} · {ticket.store_name}</DialogDescription>
         </DialogHeader>
         <p className="text-sm text-foreground">Moves to <strong>CAD design in progress</strong> – goes to <strong>CAD</strong>.</p>
-        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+        <p className="rounded-xl border border-[#E9D3A6] bg-[#FBF1DC] p-3 text-sm text-[#7A5524]">
           After this, product and commercial details are locked.
         </p>
 
@@ -652,7 +747,7 @@ function ConfirmOrderDialog({ ticket, isOpen, onOpenChange, isPending, onSave, a
           <FormField label={`Gold rate (₹/g)${order.karat ? ` · today, ${order.karat}` : ''}`} htmlFor="co-rate" required>
             <Input
               id="co-rate"
-              className="h-11 bg-muted/50"
+              className="h-11 bg-[#FBF8F6]"
               readOnly
               aria-readonly="true"
               value={goldRate ? formatAmountOrDash(goldRate) : isRateLoading ? 'Fetching today’s rate…' : 'Not available for this karat'}
@@ -680,7 +775,7 @@ function ConfirmOrderDialog({ ticket, isOpen, onOpenChange, isPending, onSave, a
 
         <FormSection title="Advance payment (optional)">
           {receiptLocked && (
-            <p className="rounded-lg bg-muted/50 p-2 text-xs text-muted-foreground sm:col-span-2">
+            <p className="rounded-xl bg-[#FBF8F6] p-2 text-xs text-muted-foreground sm:col-span-2">
               {advanceReceipt?.documentNo ? `Advance receipt ${advanceReceipt.documentNo}` : 'The advance receipt'} is linked
               in OrnaVerse — Submit attaches it to this ticket.
             </p>
@@ -695,15 +790,15 @@ function ConfirmOrderDialog({ ticket, isOpen, onOpenChange, isPending, onSave, a
             />
           )}
           {!receiptLocked && !advanceCredit && (existingAdvances.data ?? []).length > 0 && (
-            <div className="flex flex-col gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+            <div className="flex flex-col gap-2 rounded-xl border border-[#E9D3A6] bg-[#FBF1DC] p-3 text-sm text-[#7A5524] sm:col-span-2">
               <p className="font-medium">
-                {ticket.customer_name} already has unused advance receipts. If the advance was already taken, link it here
+                {ticket.customer_name} has advance receipts with money still left on them. If the advance was already taken, link it here
                 instead of booking it again:
               </p>
               {existingAdvances.data.map((r) => (
                 <div key={r.id} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
                   <span>
-                    <strong>{r.documentNo}</strong> · {formatAmountOrDash(r.amount)} · {formatProfileDate(r.documentDate)}
+                    <strong>{r.documentNo}</strong> · {formatAmountOrDash(r.amount)}{r.total - r.amount > 0.01 && ` left of ${formatAmountOrDash(r.total)}`} · {formatProfileDate(r.documentDate)}
                     {r.details.length > 0 && ` · ${r.details.map((d) => `${d.modeName}${d.refNo ? ` ref ${d.refNo}` : ''}`).join(', ')}`}
                   </span>
                   <Button type="button" size="sm" variant="outline" className="h-9 bg-background" onClick={() => linkExistingReceipt(r)}>
@@ -776,7 +871,7 @@ export function ReopenFinalDialog({ isOpen, onOpenChange, isPending, onConfirm }
           {REOPEN_TARGETS.map((t) => (
             <label
               key={t.value}
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm ${target === t.value ? 'border-primary bg-primary/5' : 'border-border'}`}
+              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${target === t.value ? 'border-primary bg-[#F6EEEC]' : 'border-(--pearl-edge)'}`}
             >
               <input type="radio" name="reopen-target" className="mt-1" value={t.value} checked={target === t.value} onChange={() => setTarget(t.value)} />
               <span className="flex flex-col">
@@ -803,11 +898,11 @@ export function ReopenFinalDialog({ isOpen, onOpenChange, isPending, onConfirm }
 
 export function PreviousFinalDetails({ revisions }) {
   return (
-    <details className="rounded-lg border border-border p-3 text-sm">
+    <details className="rounded-xl border border-(--pearl-edge) p-3 text-sm">
       <summary className="cursor-pointer font-medium text-foreground">Previous final details ({revisions.length})</summary>
       <div className="mt-3 flex flex-col gap-4">
         {[...revisions].reverse().map((r, i) => (
-          <div key={i} className="flex flex-col gap-3 border-t border-border pt-3 first:border-0 first:pt-0">
+          <div key={i} className="flex flex-col gap-3 border-t border-(--pearl-edge) pt-3 first:border-0 first:pt-0">
             <p className="text-xs text-muted-foreground">
               Sent back {formatDateTime(r.requested_at)} by {r.requested_by} · {r.target === 'cad' ? 'design changes' : 'final details only'}
               {r.design_version ? ` · design ${versionText(r.design_version)}` : ''}
@@ -828,7 +923,7 @@ export const sentBackInfo = (unit) => (unit?.status === TICKET_STATUS.G2D_RETURN
 export function NotPossibleNotice({ info, onResubmit, canResubmit = true }) {
   const returned = info?.kind === 'returned';
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-100">
+    <div className="flex flex-col gap-2 rounded-xl border border-[#EBC3BE] bg-[#FAE6E3] p-3 text-sm text-[#86352E]">
       <p className="flex items-center gap-1.5 font-semibold">
         {returned
           ? <><Undo2 size={16} aria-hidden="true" /> The CAD team returned this request to the store to correct</>
@@ -879,7 +974,7 @@ export function EditRequestDialog({ ticket, isOpen, onOpenChange, isPending, onS
           </DialogDescription>
         </DialogHeader>
         {resubmit && sentBackInfo(ticket)?.reason && (
-          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950/40 dark:text-red-100">
+          <p className="rounded-xl bg-[#FAE6E3] p-3 text-sm text-[#86352E]">
             CAD team&apos;s reason: {sentBackInfo(ticket).reason}
           </p>
         )}
@@ -960,41 +1055,39 @@ export default function TicketDetail({ ticket, partyId }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 app-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex flex-col gap-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-semibold text-foreground">{ticket.ticket_number}</h1>
-            <TicketStatusBadge status={status} />
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {ticket.customer_name} · {requested.category ?? '—'} · Raised {formatDateTime(ticket.created_at)}
-          </p>
-        </div>
-        {(isLive || (g2d.length > 0 && !isCancelled)) && (
+      <TicketHero
+        ticket={ticket}
+        subtitle={[requested.category ?? 'Custom piece', `Raised ${formatDateTime(ticket.created_at)}`].join(' · ')}
+        budget={requested.budget}
+        tracker={isCancelled ? null : <StageTracker status={status} ticket={ticket} bare />}
+        facts={[
+          ['Design', latest ? latest.label : '—'],
+          ['Estimate rounds', g2d.length || '—'],
+          ['Gold rate locked', orderDetails?.gold_rate ? `${formatAmountOrDash(orderDetails.gold_rate)}/g` : '—'],
+        ]}
+        actions={(isLive || (g2d.length > 0 && !isCancelled)) && (
           <div className="flex flex-wrap gap-2">
             {g2d.length > 0 && !isCancelled && <QuoteButton product={ticket} productId={ticket.ticket_number} className="h-11" />}
             {isLive && <HoldButton ticket={ticket} run={run} isPending={action.isPending} />}
             {isLive && (
-              <Button type="button" className="h-11 gap-1.5 bg-red-600 text-white hover:bg-red-700 hover:text-white" onClick={() => setDialog('cancel')}>
+              <Button type="button" variant="outline" className="h-11 gap-1.5 rounded-xl border-[#C2615A]/40 bg-white text-[#86352E] hover:bg-[#FAE6E3] hover:text-[#86352E]" onClick={() => setDialog('cancel')}>
                 <XCircle size={16} aria-hidden="true" /> Cancel ticket
               </Button>
             )}
           </div>
         )}
-      </div>
+      />
 
-      {isLive && <ResponseStatusBar ticket={ticket} />}
+      {isLive && <ResponseStatusBar ticket={ticket} onlyWhenMore />}
 
       {isCancelled ? (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm flex flex-col gap-1">
-          <p className="font-medium text-destructive">
+        <div className="flex flex-col gap-1 rounded-3xl bg-[#FAE6E3]/70 p-4 text-sm shadow-[inset_0_0_0_1px_rgba(194,97,90,0.25)]">
+          <p className="font-semibold text-[#86352E]">
             Cancelled {formatDateTime(ticket.cancelled_at)}{ticket.cancelled_by ? ` by ${ticket.cancelled_by}` : ''}
           </p>
           {ticket.cancel_reason && <p className="text-foreground whitespace-pre-line">Reason: {ticket.cancel_reason}</p>}
         </div>
-      ) : (
-        <StageTracker status={status} ticket={ticket} />
-      )}
+      ) : null}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
@@ -1041,10 +1134,10 @@ export default function TicketDetail({ ticket, partyId }) {
             {g2d.length === 0 ? (
               <p className="text-sm text-muted-foreground">The CAD team hasn&apos;t shared the estimate yet.</p>
             ) : [...g2d].reverse().map((estimate) => (
-              <div key={estimate.round} className="flex flex-col gap-3 border-t border-border pt-3 first:border-0 first:pt-0">
+              <div key={estimate.round} className="flex flex-col gap-3 border-t border-(--pearl-edge) pt-3 first:border-0 first:pt-0">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-semibold">Round {estimate.round}</span>
-                  {estimate === latestG2d && g2d.length > 1 && <span className="text-xs font-medium text-violet-700 dark:text-violet-300">Latest</span>}
+                  {estimate === latestG2d && g2d.length > 1 && <span className="app-chip">Latest</span>}
                   <span className="text-xs text-muted-foreground">{formatDateTime(estimate.at)} by {estimate.by}</span>
                   <DecisionTag decision={estimate.customer_decision} />
                 </div>
@@ -1066,15 +1159,15 @@ export default function TicketDetail({ ticket, partyId }) {
                   </div>
                 )}
                 {estimate.customer_feedback && (
-                  <p className="rounded-lg bg-muted/50 p-2 text-sm whitespace-pre-line">
+                  <p className="rounded-xl bg-[#FBF8F6] p-2.5 text-sm shadow-[inset_0_0_0_1px_var(--pearl-edge)] whitespace-pre-line">
                     <span className="text-xs text-muted-foreground">Changes requested: </span>{estimate.customer_feedback}
                   </p>
                 )}
               </div>
             ))}
             {orderDetails && (
-              <div className="flex flex-col gap-2 rounded-lg border border-emerald-300 bg-emerald-50/60 p-3 dark:border-emerald-800 dark:bg-emerald-950/30">
-                <span className="text-xs font-medium uppercase tracking-wide text-emerald-800 dark:text-emerald-200">Order confirmed by customer</span>
+              <div className="flex flex-col gap-2 rounded-2xl bg-[#F1F8F3] p-3.5 shadow-[inset_0_0_0_1px_rgba(20,92,55,0.15)]">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#145C37]"><CheckCircle2 size={13} aria-hidden="true" /> Order confirmed by customer</span>
                 <InfoGrid
                   items={[
                     ['Order date', formatProfileDate(orderDetails.order_date)],
@@ -1115,10 +1208,10 @@ export default function TicketDetail({ ticket, partyId }) {
                 {status === TICKET_STATUS.AWAITING_CAD ? 'The CAD team is working on the design.' : 'The CAD design follows once the estimate is approved.'}
               </p>
             ) : [...designs].reverse().map((design) => (
-              <div key={design.version} className="flex flex-col gap-2 border-t border-border pt-3 first:border-0 first:pt-0">
+              <div key={design.version} className="flex flex-col gap-2 border-t border-(--pearl-edge) pt-3 first:border-0 first:pt-0">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-semibold">{design.label}</span>
-                  {design === latest && designs.length > 1 && <span className="text-xs font-medium text-sky-700 dark:text-sky-300">Latest</span>}
+                  {design === latest && designs.length > 1 && <span className="app-chip">Latest</span>}
                   <span className="text-xs text-muted-foreground">
                     {formatDateTime(design.uploaded_at)}{design.uploaded_by ? ` by ${design.uploaded_by}` : ''}
                   </span>
@@ -1131,7 +1224,7 @@ export default function TicketDetail({ ticket, partyId }) {
                   </div>
                 ) : <p className="text-xs text-muted-foreground">No design file attached to this version.</p>}
                 {design.customer_feedback && (
-                  <p className="rounded-lg bg-muted/50 p-2 text-sm whitespace-pre-line">
+                  <p className="rounded-xl bg-[#FBF8F6] p-2.5 text-sm shadow-[inset_0_0_0_1px_var(--pearl-edge)] whitespace-pre-line">
                     <span className="text-xs text-muted-foreground">Customer feedback: </span>{design.customer_feedback}
                   </p>
                 )}

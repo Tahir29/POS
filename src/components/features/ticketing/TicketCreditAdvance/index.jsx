@@ -35,7 +35,7 @@ export default function TicketCreditAdvance({ partyId, customerName, enabled, us
 
   if (selected) {
     return (
-      <div className="flex flex-col gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+      <div className="flex flex-col gap-1.5 rounded-xl border border-[#BFE3CC] bg-[#E2F3E8] p-3 text-sm text-[#145C37] sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <span className="flex items-start gap-2">
           <Wallet size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
@@ -52,7 +52,7 @@ export default function TicketCreditAdvance({ partyId, customerName, enabled, us
 
   if (!credits.length) return null;
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-sky-300 bg-sky-50 p-3 text-sm text-sky-900 sm:col-span-2 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200">
+    <div className="flex flex-col gap-2 rounded-xl border border-sky-300 bg-sky-50 p-3 text-sm text-sky-900 sm:col-span-2 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200">
       <p className="font-medium">{customerName ?? 'This customer'} has credit available. It can be used as the advance:</p>
       {credits.map((c) => (
         <div key={`${c.documentId}:${c.id}`} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">

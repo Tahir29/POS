@@ -129,7 +129,7 @@ export default function WalkInPrompt({ customer, onClose }) {
         </div>
 
         {registering && customer && (
-          <div className="border-t border-border pt-4">
+          <div className="border-t border-(--pearl-edge) pt-4">
             <WalkInRegisterForm
               defaultMobile={tenDigits(customer.customerMobile)}
               defaultName={customer.customerName ?? ''}

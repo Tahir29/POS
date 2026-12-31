@@ -158,9 +158,9 @@ export default function InsuranceSection({ raw, autoOpen = false }) {
       )}
 
       {unattributed && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-          <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-600" />
-          <p className="text-sm text-amber-700 dark:text-amber-500">
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#E9D3A6]/30 bg-[#FBF1DC]0/5 p-4">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[#7A5524]" />
+          <p className="text-sm text-[#7A5524] ">
             {unattributedReason === 'timeout'
               ? 'Olocker did not confirm the last insurance request for this invoice, so policies may have been issued without being recorded here. Check the Olocker dashboard before generating any more.'
               : 'A policy on this invoice could not be matched to an item. Check it in Olocker before generating any more.'}

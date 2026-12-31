@@ -28,23 +28,23 @@ const LONG_MESSAGE = 220;        // characters before "Read more"
 const TONES = {
   info: {
     label: null,
-    card: 'border-brand-blush bg-brand-cream dark:border-border dark:bg-card',
+    card: 'border-brand-blush bg-brand-cream dark:border-(--pearl-edge) dark:bg-card',
     rail: 'bg-brand-primary text-primary-foreground',
     eyebrow: 'text-brand-accent',
     header: 'bg-brand-primary text-primary-foreground',
   },
   important: {
     label: 'Important',
-    card: 'border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/30',
-    rail: 'bg-amber-500 text-white',
-    eyebrow: 'text-amber-700 dark:text-amber-300',
-    header: 'bg-amber-500 text-white',
+    card: 'border-[#E9D3A6] bg-[#FBF1DC]  ',
+    rail: 'bg-[#FBF1DC]0 text-white',
+    eyebrow: 'text-[#7A5524] ',
+    header: 'bg-[#FBF1DC]0 text-white',
   },
   urgent: {
     label: 'Urgent',
-    card: 'border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/30',
+    card: 'border-[#EBC3BE] bg-[#FAE6E3]  ',
     rail: 'bg-red-600 text-white',
-    eyebrow: 'text-red-700 dark:text-red-300',
+    eyebrow: 'text-[#86352E] ',
     header: 'bg-red-600 text-white',
   },
 };
@@ -66,7 +66,7 @@ function UrgentDot() {
   return (
     <span className="relative flex size-2" aria-hidden="true">
       <span className="absolute inline-flex size-full rounded-full bg-red-400 opacity-75 motion-safe:animate-ping" />
-      <span className="relative inline-flex size-2 rounded-full bg-red-500" />
+      <span className="relative inline-flex size-2 rounded-full bg-[#FAE6E3]0" />
     </span>
   );
 }

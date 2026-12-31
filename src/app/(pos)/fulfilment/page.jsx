@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PackageCheck, Search, RefreshCw } from 'lucide-react';
+import PageHeader from '@/components/shared/PageHeader';
 
 import FulfilmentLineSheet from '@/components/features/fulfilment/FulfilmentLineSheet';
 import { useFulfilmentLines, useFulfilmentStatusCounts } from '@/hooks/orders/useFulfilmentConsole';
@@ -40,10 +41,10 @@ function useDebounced(value, delay = 350) {
 
 function LineRow({ line, onSelect }) {
   return (
-    <button type="button" onClick={onSelect} className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left last:border-0 hover:bg-muted/40">
+    <button type="button" onClick={onSelect} className="flex w-full items-center gap-3 border-b border-(--pearl-edge) px-4 py-3 text-left last:border-0 hover:bg-(--pearl-hover)">
       {line.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={resolveImageSrc(line.image)} alt="" className="h-12 w-12 shrink-0 rounded-md border border-border object-cover" />
+        <img src={resolveImageSrc(line.image)} alt="" className="h-12 w-12 shrink-0 rounded-md border border-(--pearl-edge) object-cover" />
       ) : <span className="h-12 w-12 shrink-0 rounded-md bg-muted" aria-hidden="true" />}
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
@@ -77,8 +78,12 @@ function FulfilmentScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 pb-8 md:px-6">
-      <p className="text-sm text-muted-foreground">Every order line moving through fulfilment: route it, raise a work or purchase order, allocate stock and bill it when it is ready.</p>
+    <div className="flex flex-col gap-4 p-4 pb-8 md:p-6">
+      <PageHeader
+        icon={PackageCheck}
+        title="Fulfilment"
+        description="Every order line moving through fulfilment: route it, raise a work or purchase order, allocate stock and bill it when it is ready"
+      />
       <PillTabs tabs={VIEWS} value={view} onChange={setView} getKey={(t) => t.key} getLabel={(t) => t.label} variant="pill" />
       {view === 'all' && (
         <PillTabs

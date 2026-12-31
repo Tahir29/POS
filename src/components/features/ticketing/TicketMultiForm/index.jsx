@@ -26,9 +26,9 @@ import { TICKET_ITEM_MAX_FILES, TICKET_MAX_ITEMS } from '@/lib/ticketing/constan
 
 function Section({ title, children, action }) {
   return (
-    <div className="app-card p-4 sm:p-5 flex flex-col gap-3">
+    <div className="app-card flex flex-col gap-3 rounded-3xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{title}</p>
+        <h2 className="app-section-title">{title}</h2>
         {action}
       </div>
       {children}
@@ -206,7 +206,7 @@ export default function TicketMultiForm({ onCreated }) {
         ) : (
           <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {products.map((p, i) => (
-              <li key={p.key} className={`flex flex-col gap-2 rounded-lg border p-3 ${editingKey === p.key ? 'border-primary ring-2 ring-primary/30' : 'border-border'}`}>
+              <li key={p.key} className={`flex flex-col gap-2 rounded-xl border p-3 ${editingKey === p.key ? 'border-primary ring-2 ring-primary/30' : 'border-(--pearl-edge)'}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground">Product {i + 1} · {p.specs.category}</p>

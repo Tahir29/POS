@@ -81,7 +81,7 @@ export default function FulfillOrderAction({ raw, autoCheck = false }) {
           Fulfill from Order
         </Button>
       ) : isLoading ? (
-        <div className="flex items-center justify-center gap-2 rounded-lg border border-border bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-(--pearl-edge) bg-muted px-3 py-2.5 text-sm text-muted-foreground">
           <Loader2 size={14} className="animate-spin" aria-hidden="true" />
           Checking fulfillment status…
         </div>
@@ -91,7 +91,7 @@ export default function FulfillOrderAction({ raw, autoCheck = false }) {
           Bill now · load {thisOrderReady.length} item{thisOrderReady.length > 1 ? 's' : ''} to invoice
         </Button>
       ) : (
-        <div className="rounded-lg border border-border bg-muted px-3 py-2.5 flex flex-col gap-1.5">
+        <div className="rounded-xl border border-(--pearl-edge) bg-muted px-3 py-2.5 flex flex-col gap-1.5">
           <p className="text-xs text-muted-foreground">
             Not ready to invoice yet
             {thisOrderStatus?.reason_status_description

@@ -44,7 +44,7 @@ const diffText = (c) => {
 
 function CheckIcon({ ok }) {
   return ok
-    ? <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-600" aria-label="Matches" />
+    ? <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#145C37]" aria-label="Matches" />
     : <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-label="Mismatch" />;
 }
 
@@ -54,7 +54,7 @@ export function ChecksList({ checks }) {
       {checks.map((c) => (
         <li
           key={c.label}
-          className={`flex flex-col gap-1.5 rounded-lg border p-3 text-sm ${c.ok ? 'border-border bg-background' : 'border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200'}`}
+          className={`flex flex-col gap-1.5 rounded-xl border p-3 text-sm ${c.ok ? 'border-(--pearl-edge) bg-background' : 'border-[#EBC3BE] bg-[#FAE6E3] text-[#86352E]'}`}
         >
           <span className="flex items-start gap-1.5 font-medium">
             <CheckIcon ok={c.ok} />
@@ -73,9 +73,9 @@ export function ChecksList({ checks }) {
 
 export function ChecksTable({ checks }) {
   return (
-    <div className="hidden overflow-x-auto rounded-lg border border-border sm:block">
+    <div className="hidden overflow-x-auto rounded-xl border border-(--pearl-edge) sm:block">
       <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-xs text-muted-foreground">
+        <thead className="bg-[#FBF8F6] text-xs text-muted-foreground">
           <tr>
             <th className="px-3 py-2 text-left font-medium">Check</th>
             <th className="px-3 py-2 text-right font-medium">Workflow team</th>
@@ -85,7 +85,7 @@ export function ChecksTable({ checks }) {
         </thead>
         <tbody>
           {checks.map((c) => (
-            <tr key={c.label} className={`border-t border-border ${c.ok ? '' : 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200'}`}>
+            <tr key={c.label} className={`border-t border-(--pearl-edge) ${c.ok ? '' : 'bg-[#FAE6E3] text-[#86352E]'}`}>
               <td className="px-3 py-2">
                 <span className="inline-flex items-start gap-1.5">
                   <CheckIcon ok={c.ok} />
@@ -296,13 +296,13 @@ export function OrderLineReview({ result, overrides, onChoose }) {
   return (
     <>
       {blockers.length > 0 && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+        <div className="rounded-xl border border-[#EBC3BE] bg-[#FAE6E3] p-3 text-sm text-destructive">
           <p className="font-medium">The order can&apos;t be placed until the workflow team corrects:</p>
           <ul className="mt-1 list-disc pl-5">{blockers.map((b) => <li key={b}>{b}</li>)}</ul>
         </div>
       )}
       {unresolved.length > 0 && !blockers.length && (
-        <div className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="flex flex-col gap-3 rounded-xl border border-[#E9D3A6] bg-[#FBF1DC] p-3 text-sm text-[#7A5524]">
           <p className="font-medium">
             These values don&apos;t exist in OrnaVerse — choose the correct one for each before ordering
             {pendingChoices ? ` (${pendingChoices} left)` : ''}:
@@ -326,18 +326,18 @@ export function OrderLineReview({ result, overrides, onChoose }) {
         </div>
       )}
       {review.length > 0 && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="rounded-xl border border-[#E9D3A6] bg-[#FBF1DC] p-3 text-sm text-[#7A5524]">
           <p className="font-medium">These values didn&apos;t match OrnaVerse exactly and were mapped as below — for information:</p>
           <ul className="mt-1 list-disc pl-5">{review.map((r) => <li key={r}>{r}</li>)}</ul>
         </div>
       )}
       {warnings.length > 0 && (
-        <ul className="list-disc pl-5 text-sm text-amber-800 dark:text-amber-200">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+        <ul className="list-disc pl-5 text-sm text-[#7A5524]">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
       )}
 
       {checks.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className={`text-sm font-medium ${mismatches.length ? 'text-amber-800 dark:text-amber-200' : 'text-emerald-700 dark:text-emerald-300'}`}>
+          <p className={`text-sm font-medium ${mismatches.length ? 'text-[#7A5524]' : 'text-[#145C37]'}`}>
             {mismatches.length
               ? `${mismatches.length} figure${mismatches.length > 1 ? 's' : ''} differ from today's OrnaVerse reference (the rate was locked when the ticket was created) — for information only; the order uses the workflow figures.`
               : 'All figures match OrnaVerse.'}
@@ -348,7 +348,7 @@ export function OrderLineReview({ result, overrides, onChoose }) {
       )}
 
       {summary && (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-lg bg-background p-3 text-sm sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-xl bg-background p-3 text-sm sm:grid-cols-3">
           {[
             ['Metal', `${formatAmountOrDash(summary.metalAmount)} @ ${formatAmountOrDash(summary.metalRate)}/g`],
             ['Diamonds / stones', formatAmountOrDash(summary.stonesTotal)],
@@ -392,7 +392,7 @@ export default function TicketOrderPanel({ ticket, partyId, onRequestChanges }) 
   if (!lookupsReady || query.isLoading) return <InlineLoader label="Building the order from the workflow team's final details…" />;
   if (query.isError) {
     return (
-      <div className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+      <div className="flex flex-col gap-2 rounded-xl border border-[#EBC3BE] bg-[#FAE6E3] p-3 text-sm text-destructive">
         <p>{query.error?.message ?? 'The order could not be built.'}</p>
         <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => query.refetch()}>Try again</Button>
       </div>
@@ -432,7 +432,7 @@ export default function TicketOrderPanel({ ticket, partyId, onRequestChanges }) 
   });
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-primary/30 bg-primary/5 p-3 sm:p-4">
+    <div className="flex flex-col gap-4 rounded-xl border border-(--pearl-edge-warm) bg-[linear-gradient(135deg,#FDF8EF,#F6E9D0)] p-3 sm:p-4">
       <div className="flex flex-col gap-1">
         <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Order from the workflow team&apos;s final details</span>
         <p className="text-sm text-foreground">
@@ -445,7 +445,7 @@ export default function TicketOrderPanel({ ticket, partyId, onRequestChanges }) 
       <OrderLineReview result={query.data} overrides={overrides} onChoose={chooseOverride} />
 
       {hasNotes && !blockers.length && (
-        <div className="flex flex-col gap-2 rounded-lg border border-amber-300 bg-background p-3 dark:border-amber-800">
+        <div className="flex flex-col gap-2 rounded-xl border border-[#E9D3A6] bg-background p-3">
           <Label htmlFor="ack-note" className="text-xs text-muted-foreground">Note (optional, saved in the ticket history with the differences above)</Label>
           <Textarea id="ack-note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>

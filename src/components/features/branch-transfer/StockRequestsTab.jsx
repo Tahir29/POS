@@ -147,7 +147,7 @@ function RequestCard({ r, companyId, isApprover, onAction, onCreateTransfer }) {
         ))}
       </ul>
 
-      <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-foreground"><span className="font-medium">Reason:</span> {r.reason}</p>
+      <p className="rounded-xl bg-[#FBF8F6] px-3 py-2 text-xs text-foreground"><span className="font-medium">Reason:</span> {r.reason}</p>
       {lastNote && lastNote.action !== 'requested' && (
         <p className="text-xs text-muted-foreground">{HISTORY_LABELS[lastNote.action] ?? lastNote.action} by {lastNote.by}: {lastNote.reason}</p>
       )}

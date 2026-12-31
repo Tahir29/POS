@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { ListChecks, PhoneCall, RefreshCw } from 'lucide-react';
+import PageHeader from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import ErrorState from '@/components/shared/ErrorState';
@@ -19,9 +20,9 @@ import { cn } from '@/lib/utils';
 
 const STATUS = {
   to_call:     { label: 'To call',     cls: 'bg-primary/10 text-primary' },
-  retry:       { label: 'Try again',   cls: 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200' },
-  in_progress: { label: 'In progress', cls: 'bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200' },
-  converted:   { label: 'Bought',      cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' },
+  retry:       { label: 'Try again',   cls: 'bg-[#FBF1DC] text-[#7A5524]  ' },
+  in_progress: { label: 'In progress', cls: 'bg-[#F6EEEC] text-[#5A413F]  ' },
+  converted:   { label: 'Bought',      cls: 'bg-[#E2F3E8] text-[#145C37]  ' },
   closed:      { label: 'Closed',      cls: 'bg-muted text-muted-foreground' },
 };
 const TABS = [
@@ -43,7 +44,7 @@ function ItemRow({ item, onLog }) {
           <span className="font-medium text-foreground">{item.customerName || 'Customer'}</span>
           <span className="text-sm"><PhoneLink phone={item.mobile} /></span>
           <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap', st.cls)}>{st.label}</span>
-          {item.due && <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300">Due now</span>}
+          {item.due && <span className="rounded-full bg-[#FAE6E3] px-2 py-0.5 text-xs font-medium text-[#86352E]  ">Due now</span>}
         </div>
         <p className="mt-1 text-sm text-foreground/90">{item.reasonText}</p>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -79,15 +80,16 @@ export default function HqFollowUpsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-275 flex-col gap-4 px-4 py-4 md:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 font-heading text-xl text-foreground"><ListChecks size={20} className="text-primary" aria-hidden="true" /> Head office follow-ups</h1>
-          <p className="text-sm text-muted-foreground">Customers head office asked this store to call. Call, then log how it went — the list updates itself.</p>
-        </div>
-        <Button variant="outline" size="sm" className="gap-2" onClick={() => refetch()} disabled={isFetching}>
-          <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
-        </Button>
-      </div>
+      <PageHeader
+        icon={ListChecks}
+        title="Head office follow-ups"
+        description="Customers head office asked this store to call · call, then log how it went — the list updates itself"
+        actions={(
+          <Button variant="outline" className="h-10 gap-1.5 rounded-xl bg-white" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
+          </Button>
+        )}
+      />
 
       {data?.summary?.total > 0 && (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Show">
@@ -96,7 +98,7 @@ export default function HqFollowUpsPage() {
               {t.label} {t.key === 'todo' ? data.summary.toCall + data.summary.inProgress : data.summary.total - data.summary.toCall - data.summary.inProgress}
             </Button>
           ))}
-          {data.summary.dueNow > 0 && <span className="self-center text-sm text-red-700 dark:text-red-300">{data.summary.dueNow} due now</span>}
+          {data.summary.dueNow > 0 && <span className="self-center text-sm text-[#86352E] ">{data.summary.dueNow} due now</span>}
         </div>
       )}
 
@@ -112,9 +114,9 @@ export default function HqFollowUpsPage() {
             <h2 id={`list-${l.id}`} className="font-heading text-base text-foreground">{l.title}</h2>
             <span className="text-xs text-muted-foreground">{l.reasonLabel} · call by {dateOnly(l.dueDate)} · {l.todo} to do of {l.items.length}</span>
           </div>
-          {l.note && <p className="mt-2 whitespace-pre-wrap rounded-lg border-l-4 border-primary bg-primary/5 px-3 py-2 text-sm text-foreground">{l.note}</p>}
+          {l.note && <p className="mt-2 whitespace-pre-wrap rounded-xl border-l-4 border-primary bg-[#F6EEEC] px-3 py-2 text-sm text-foreground">{l.note}</p>}
           {l.shown.length ? (
-            <ul className="mt-1 divide-y divide-border">
+            <ul className="mt-1 divide-y divide-(--pearl-edge)">
               {l.shown.map((i) => <ItemRow key={i.id} item={i} onLog={(item) => setLogging({ ...item, listNote: l.note })} />)}
             </ul>
           ) : (
