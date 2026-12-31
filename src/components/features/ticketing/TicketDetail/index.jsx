@@ -34,7 +34,7 @@ import { createAdvanceReceipt, listUnusedAdvanceReceipts, findReusedPaymentRefs 
 import AdvanceReceiptLink from '@/components/features/ticketing/AdvanceReceiptLink';
 import TicketCreditAdvance from '@/components/features/ticketing/TicketCreditAdvance';
 import TicketWorkflowStatus from '@/components/features/ticketing/TicketWorkflowStatus';
-import { validatePayments, toStoredPayment } from '@/lib/checkout/paymentModeRules';
+import { validatePayments, toStoredPayment, capPaymentsTo } from '@/lib/checkout/paymentModeRules';
 import { resolveDocumentDateTime } from '@/lib/dateUtils';
 import { selectActiveStoreId } from '@/store/slices/storeSlice';
 import PhoneLink from '@/components/shared/PhoneLink';
@@ -549,7 +549,7 @@ function ConfirmOrderDialog({ ticket, isOpen, onOpenChange, isPending, onSave, a
     gcTime: 0,
   });
   const linkExistingReceipt = (r) => {
-    const payments = r.details.map(toStoredPayment);
+    const payments = capPaymentsTo(r.details ?? [], r.amount);
     const date = String(r.documentDate ?? '').slice(0, 10) || todayIso();
     setOrder({ ...order, amount_received: r.amount, advance_received_on: date });
     setAdvancePayments(payments);

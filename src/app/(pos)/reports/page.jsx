@@ -240,7 +240,8 @@ function schemeNote(data) {
 const formatCountOrDash = (value) => (value == null ? '—' : String(value));
 
 const SUMMARY_NOTES = [
-  ['Source', 'Amounts come straight from OrnaVerse’s POS Dashboard for the selected stores and dates.'],
+  ['Source', 'Amounts come straight from OrnaVerse’s POS Dashboard (Reports → POS → Sales Summary) for the selected stores and dates, so they match it exactly. Press Refresh to re-read OrnaVerse now.'],
+  ['Store-wise total', 'Each row is OrnaVerse’s figure for that store alone. When several stores are asked together, OrnaVerse can split Closed MTO and RTS slightly differently (an order closed at a different store), so those two totals can differ a little from the cards; RTS / MTO and every other amount add up exactly.'],
   ['RTS / MTO', 'All posted bills in the range, valued at taxable amount (after discount, before GST).'],
   ['Closed MTO', 'The part of those bills that fulfilled a customer or website order. Excl. GST.'],
   ['RTS', 'RTS / MTO minus Closed MTO — items sold from store stock. Excl. GST.'],
@@ -248,7 +249,7 @@ const SUMMARY_NOTES = [
   ['Total Sales', 'OrnaVerse’s own figure: RTS / MTO + New MTO − Return/Exchange, so it mixes amounts with and without GST.'],
   ['Bills', 'Every posted invoice counts as a bill, the same as OrnaVerse — including a ₹0 bill issued only for a free gift. A bill with both order and in-stock items counts under both MTO and RTS, so MTO + RTS bills can exceed Total Bills.'],
   ['Pending MTO', 'All open orders, not limited to the date range.'],
-  ['Schemes', 'Booked value of new scheme enrolments in the range (instalment × tenure), cancelled ones excluded. Your logged-in store’s figure is live from OrnaVerse; other stores’ come from each store’s own POS, refreshed every 15 minutes while it’s in use. “—” means that store’s POS hasn’t synced its schemes yet.'],
+  ['Schemes', 'Booked value of new scheme enrolments in the range (instalment × tenure), cancelled ones excluded. OrnaVerse’s dashboard shows Schemes only for the store you are logged into (₹0 for every other store), so here your logged-in store’s figure is live from OrnaVerse and other stores’ come from each store’s own POS, refreshed every 15 minutes while it’s in use. “—” means that store’s POS hasn’t synced its schemes yet.'],
   ['Scheme Count', 'Number of those same enrolments, so it always matches the Schemes amount. Your logged-in store’s count is read live from OrnaVerse’s enrolment list.'],
 ];
 
@@ -725,6 +726,12 @@ export default function ReportsPage() {
   const summaryReport = usePosDashboardReport({ ...range, enabled: activeTab === 'summary' });
   const summaryBills = useSummaryBillCounts({ ...range, enabled: activeTab === 'summary' });
   const summaryStores = useSummaryByStore({ ...range, enabled: activeTab === 'summary' });
+  // Refresh on Sales Summary: re-read the cards, the store-wise table and the bill counts from OrnaVerse now.
+  const refreshSummary = () => {
+    summaryReport.refresh();
+    summaryBills.refresh();
+    summaryStores.refresh();
+  };
   const atvReport = useAtvReport({ ...range, enabled: activeTab === 'atv' });
   const storeReportDef = STORE_REPORTS[activeTab] ?? null;
   const isCurrentPosition = storeReportDef?.dates === 'current';
@@ -1305,7 +1312,7 @@ export default function ReportsPage() {
                 isError={summaryReport.isError}
                 onRetry={summaryReport.refetch}
                 billsState={summaryBills}
-                liveStatus={{ updatedAt: summaryReport.updatedAt, isRefreshing: summaryReport.isRefreshing, isLive: isLiveRange }}
+                liveStatus={{ updatedAt: summaryReport.updatedAt, isRefreshing: summaryReport.isRefreshing, isLive: isLiveRange, onRefresh: refreshSummary }}
                 storeTable={showStoreSummary ? {
                   rows: storeSummaryRows,
                   isLoading: summaryStores.isLoading,

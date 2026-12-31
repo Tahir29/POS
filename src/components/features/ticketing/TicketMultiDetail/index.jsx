@@ -40,7 +40,7 @@ import { useOrderHeaderConfig } from '@/hooks/checkout/useOrderHeaderConfig';
 import { createAdvanceReceipt, listUnusedAdvanceReceipts, findReusedPaymentRefs } from '@/services/advanceReceiptService';
 import { createEstimationTempVoucher } from '@/services/customEstimateService';
 import { buildOrderFromFinal } from '@/lib/ticketing/orderFromFinal';
-import { validatePayments, toStoredPayment } from '@/lib/checkout/paymentModeRules';
+import { validatePayments, toStoredPayment, capPaymentsTo } from '@/lib/checkout/paymentModeRules';
 import { resolveDocumentDateTime } from '@/lib/dateUtils';
 import { formatAmountOrDash } from '@/lib/priceUtils';
 import { selectActiveStoreId } from '@/store/slices/storeSlice';
@@ -495,7 +495,7 @@ function ConfirmTicketOrderDialog({ ticket, pendingItems, isOpen, onOpenChange, 
   const attachedIds = new Set((ticket.advances ?? []).map((a) => a.transaction_id));
   const unusedAdvances = (existingAdvances.data ?? []).filter((r) => !attachedIds.has(r.id));
   const linkExistingReceipt = (r) => {
-    const payments = r.details.map(toStoredPayment);
+    const payments = capPaymentsTo(r.details ?? [], r.amount);
     const date = String(r.documentDate ?? '').slice(0, 10) || todayIso();
     setAmountReceived(r.amount);
     setAdvanceOn(date);

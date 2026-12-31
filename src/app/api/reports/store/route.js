@@ -508,7 +508,7 @@ export async function POST(request) {
   }
 
   try {
-    return Response.json(await cachedReport(session, `store:${report}`, { companyIds, fromDate, toDate }, () => run(session, { companyIds, fromDate, toDate })));
+    return Response.json(await cachedReport(session, `store:${report}`, { companyIds, fromDate, toDate }, () => run(session, { companyIds, fromDate, toDate }), { fresh: body.fresh === true }));
   } catch (err) {
     console.error(`[api/reports/store] ${report} failed`, err);
     return Response.json({ error: 'Report failed' }, { status: err.status === 401 ? 401 : 502 });

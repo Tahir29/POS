@@ -54,17 +54,22 @@ export function toRfc1123(dateOnlyString) {
 const REPORT_TTL_TODAY_MS = 2 * 60 * 1000;
 const REPORT_TTL_PAST_MS = 15 * 60 * 1000;
 const reportCache = new Map();
+// A Refresh press re-reads OrnaVerse, except within this long of the last read: repeated presses share one read.
+const FRESH_MIN_AGE_MS = 20 * 1000;
 
-/** Shares one OrnaVerse run of a report between everyone asking for the same thing within a short window. */
-export function cachedReport(session, name, { companyIds, fromDate, toDate }, run) {
+/**
+ * Shares one OrnaVerse run of a report between everyone asking for the same thing within a short window.
+ * fresh: the operator pressed Refresh, so a cached result older than FRESH_MIN_AGE_MS is not reused.
+ */
+export function cachedReport(session, name, { companyIds, fromDate, toDate }, run, { fresh = false } = {}) {
   const key = [session.env, session.companyId ?? '', name, [...companyIds].sort((a, b) => a - b).join(','), fromDate, toDate].join('|');
   const now = Date.now();
   const hit = reportCache.get(key);
-  if (hit && hit.expiresAt > now) return hit.promise;
+  if (hit && hit.expiresAt > now && !(fresh && now - hit.startedAt > FRESH_MIN_AGE_MS)) return hit.promise;
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   const ttl = toDate >= today ? REPORT_TTL_TODAY_MS : REPORT_TTL_PAST_MS;
   const promise = run();
-  reportCache.set(key, { promise, expiresAt: now + ttl });
+  reportCache.set(key, { promise, startedAt: now, expiresAt: now + ttl });
   promise.catch(() => reportCache.delete(key));
   if (reportCache.size > 500) {
     for (const [k, v] of reportCache) if (v.expiresAt <= now) reportCache.delete(k);

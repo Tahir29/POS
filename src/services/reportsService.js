@@ -16,21 +16,22 @@ async function postReport(path, body) {
   return res.json();
 }
 
-const runSalesReport = (report, params) => postReport('/api/reports/sales', { report, ...params });
+// fresh: the operator pressed Refresh — the server re-reads OrnaVerse instead of reusing its short-lived copy.
+const runSalesReport = (report, params, { fresh = false } = {}) => postReport('/api/reports/sales', { report, ...params, ...(fresh && { fresh: true }) });
 
 /** POS Dashboard KPIs + payment-mode breakdown, aggregated across companyIds. */
-export async function getPosDashboard(params) {
-  return (await runSalesReport('summary', params)).data ?? null;
+export async function getPosDashboard(params, opts) {
+  return (await runSalesReport('summary', params, opts)).data ?? null;
 }
 
 /** @returns {Promise<object[]>} one POS Dashboard row per store */
-export async function getSummaryByStore(params) {
-  return (await runSalesReport('summaryStores', params)).rows ?? [];
+export async function getSummaryByStore(params, opts) {
+  return (await runSalesReport('summaryStores', params, opts)).rows ?? [];
 }
 
 /** Total / MTO / RTS bill counts for the Sales Summary. */
-export async function getSummaryBillCounts(params) {
-  return (await runSalesReport('summaryBills', params)).data ?? null;
+export async function getSummaryBillCounts(params, opts) {
+  return (await runSalesReport('summaryBills', params, opts)).data ?? null;
 }
 
 /**

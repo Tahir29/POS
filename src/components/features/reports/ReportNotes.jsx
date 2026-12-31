@@ -1,3 +1,4 @@
+import { RefreshCw } from 'lucide-react';
 import { LIVE_REPORT_REFRESH_MS } from '@/hooks/reports/liveReportOptions';
 
 /** "How these numbers are calculated" panel: notes is [term, explanation][]. */
@@ -18,13 +19,27 @@ export function ReportNotes({ notes, title = 'How these numbers are calculated' 
   );
 }
 
-export function LiveStatus({ updatedAt, isRefreshing, isLive, refreshMs = LIVE_REPORT_REFRESH_MS }) {
+/** "Updated 18:04 · refreshes every …" line. onRefresh adds a Refresh button that re-reads OrnaVerse now. */
+export function LiveStatus({ updatedAt, isRefreshing, isLive, refreshMs = LIVE_REPORT_REFRESH_MS, onRefresh }) {
   if (!updatedAt) return null;
   const time = new Date(updatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   return (
-    <p className="text-xs text-muted-foreground" aria-live="polite">
-      {isRefreshing ? 'Refreshing…' : `Updated ${time}`}
-      {isLive && ` · refreshes every ${refreshMs / 60000} minutes while open`}
-    </p>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {isRefreshing ? 'Refreshing…' : `Updated ${time}`}
+        {isLive && ` · refreshes every ${refreshMs / 60000} minutes while open`}
+      </p>
+      {onRefresh && (
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <RefreshCw size={13} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+          Refresh
+        </button>
+      )}
+    </div>
   );
 }

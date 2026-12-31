@@ -53,3 +53,17 @@ export function toStoredPayment(p) {
     refNo:     p.refNo?.trim() || '',
   };
 }
+
+// A receipt's payment lines cut down to what is taken from it: when part of a receipt already went to
+// another bill, only its open balance is used, so the lines must add up to that balance, not the receipt total.
+export function capPaymentsTo(lines, amount) {
+  let left = Math.round((Number(amount) || 0) * 100) / 100;
+  const out = [];
+  for (const line of lines.map(toStoredPayment)) {
+    if (left <= 0) break;
+    const take = Math.min(line.amount, left);
+    if (take > 0) out.push({ ...line, amount: take });
+    left = Math.round((left - take) * 100) / 100;
+  }
+  return out;
+}
