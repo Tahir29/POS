@@ -731,7 +731,9 @@ export default function ReportsPage() {
   const storeRange = isCurrentPosition
     ? { companyIds: range.companyIds, fromDate: ALL_HISTORY_FROM, toDate: todayDateString() }
     : range;
-  const storeReport = useStoreReport(storeReportDef ? activeTab : null, { ...storeRange, enabled: !!storeReportDef });
+  const storeReport = useStoreReport(storeReportDef ? activeTab : null, {
+    ...storeRange, enabled: !!storeReportDef, refreshMs: storeReportDef?.liveRefreshMs, refetchOnFocus: !!storeReportDef?.liveRefreshMs,
+  });
   const isLiveRange = isCurrentPosition || toDate >= todayDateString();
   const categoryReport = useCategoryWiseSalesReport({ ...range, enabled: activeTab === 'category' });
   const salesPersonReport = useSalesPersonWiseSalesReport({ ...range, enabled: activeTab === 'salesperson' });
@@ -1349,7 +1351,7 @@ export default function ReportsPage() {
               onViewChange={handleViewChange}
               {...filterBar}
               tableKey={tableKey}
-              liveStatus={{ updatedAt: storeReport.updatedAt, isRefreshing: storeReport.isRefreshing, isLive: isLiveRange }}
+              liveStatus={{ updatedAt: storeReport.updatedAt, isRefreshing: storeReport.isRefreshing, isLive: isLiveRange, refreshMs: storeReportDef?.liveRefreshMs }}
             />
           )}
 

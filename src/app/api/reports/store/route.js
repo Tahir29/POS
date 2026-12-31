@@ -1,6 +1,6 @@
 import { getSessionFromRequest } from '@/lib/ornaverse/session';
 import {
-  DATE_RE, isValidCompanyIds, getAuthorizedStores, postUpstream, toRfc1123, cachedReport,
+  DATE_RE, isValidCompanyIds, getAuthorizedStores, getUserStoresCached, postUpstream, toRfc1123, cachedReport,
 } from '@/lib/reports/serverAccess';
 
 export const maxDuration = 60;
@@ -53,12 +53,36 @@ const rupees = (v) => `₹${inr.format(v)}`;
 const INVOICE_DOC = 54;
 // Payments whose reference number is worth reading off the bill: card swipes (slip no.), EMI and Razorpay (payment id).
 const REF_MODES = /^(credit card|debit card|emi|razorpay)$/i;
-// Reading reference numbers means opening each such bill; past a month that is too many calls for one report.
+// Reference numbers are read for ranges up to a month.
 const REF_MAX_DAYS = 31;
+// Bills per receipts call when reading reference numbers.
+const REF_CHUNK = 200;
 
-// Retries once when the connection itself failed (no HTTP answer); an HTTP error from OrnaVerse is not retried.
-const postWithRetry = (session, path, body) => postUpstream(session, path, body)
+// OrnaVerse answers these calls in well under a second, so the first try gives up after 6 s (a stalled connection
+// otherwise waits ~10 s before failing) and is retried once with the usual 25 s. An HTTP error is not retried.
+const FIRST_TRY_MS = 6_000;
+const postWithRetry = (session, path, body) => postUpstream(session, path, body, { timeoutMs: FIRST_TRY_MS })
   .catch((err) => (err.status ? Promise.reject(err) : postUpstream(session, path, body)));
+
+/** Net Sales rows for the chosen stores. One store: OrnaVerse's company_id filter. Several: one call for every store
+ *  (company_id left out), each bill matched to its store by the invoice prefix (PN1-LJ-… → PN1), which is the
+ *  store's company_code; bills of stores not chosen are dropped. */
+async function netSalesRows(session, companyIds, fromDate, toDate) {
+  if (companyIds.length === 1) {
+    const data = await postWithRetry(session, 'Services/POS/NetSalesReport/List', { company_id: companyIds[0], from_date: fromDate, to_date: toDate });
+    return entities(data).map((r) => ({ ...r, company_id: companyIds[0] }));
+  }
+  const [data, stores] = await Promise.all([
+    postWithRetry(session, 'Services/POS/NetSalesReport/List', { from_date: fromDate, to_date: toDate }),
+    getUserStoresCached(session),
+  ]);
+  const chosen = new Set(companyIds);
+  const idByCode = new Map(stores.filter((s) => chosen.has(s.company_id)).map((s) => [String(s.company_code).toUpperCase(), s.company_id]));
+  return entities(data).flatMap((r) => {
+    const companyId = idByCode.get(String(r.document_no ?? '').split('-')[0].toUpperCase());
+    return companyId == null ? [] : [{ ...r, company_id: companyId }];
+  });
+}
 
 /** The bill's own payment lines (OrnaVerse "Receipts (Detailed)"), by invoice number. Throws if they can't be
  *  read, so the report fails (and is not cached) rather than quietly showing less. */
@@ -76,16 +100,29 @@ async function invoicePaymentLines(session, companyIds, fromDate, toDate) {
   return byBill;
 }
 
-/** Reference numbers typed on the bill's card / EMI / Razorpay payments (POS/Invoice/Retrieve), per bill. Throws
- *  if a bill can't be read, so the report fails (and is not cached) rather than showing some references missing. */
+/** Reference numbers typed on the bill's card / EMI / Razorpay payments, per bill: the bill's receipt lines
+ *  (POS/InvoiceReceipt/List — the same lines POS/Invoice/Retrieve shows as receipt_details), up to REF_CHUNK bills
+ *  per call. Throws if they can't be read, so the report fails (and is not cached) rather than showing some
+ *  references missing. */
 async function invoiceReferences(session, transactionIds) {
-  const pairs = await mapWithConcurrency(transactionIds, async (id) => {
-    const doc = (await postWithRetry(session, 'Services/POS/Invoice/Retrieve', { EntityId: id }))?.Entity;
-    return [id, (doc?.receipt_details ?? []).filter((r) => REF_MODES.test(r.mode_name ?? '')).map((r) => ({
+  const chunks = [];
+  for (let i = 0; i < transactionIds.length; i += REF_CHUNK) chunks.push(transactionIds.slice(i, i + REF_CHUNK));
+  const parts = await mapWithConcurrency(chunks, async (ids) => entities(await postWithRetry(session, 'Services/POS/InvoiceReceipt/List', {
+    Take: 0, Criteria: [['transaction_id'], 'in', [ids]],
+  })), 2);
+  const byId = new Map(transactionIds.map((id) => [id, []]));
+  const seen = new Set();
+  for (const r of parts.flat()) {
+    if (!byId.has(r.transaction_id) || !REF_MODES.test(r.mode_name ?? '')) continue;
+    if (r.receipt_id != null) {
+      if (seen.has(r.receipt_id)) continue;
+      seen.add(r.receipt_id);
+    }
+    byId.get(r.transaction_id).push({
       mode: r.mode_name, bank: r.code || null, amount: num(r.amount), ref: String(r.ref_no ?? '').trim() || null,
-    }))];
-  }, 8);
-  return new Map(pairs);
+    });
+  }
+  return byId;
 }
 
 const modeLabel = (mode, bank) => (bank ? `${mode} (${bank})` : mode);
@@ -109,8 +146,8 @@ function describePayments(lines, advance, balance) {
 const ADMIN_ONLY_REPORTS = new Set(['netSales']);
 
 const REPORTS = {
-  // OrnaVerse "Net Sales" (POS/NetSalesReport/List): one row per bill, one call per store (company_id), bills dated
-  // in the range. Checked live 2026-12-31 against OrnaVerse's own screen and totals.
+  // OrnaVerse "Net Sales" (POS/NetSalesReport/List): one row per bill, bills dated in the range (see netSalesRows).
+  // Checked live 2026-12-31 against OrnaVerse's own screen and totals.
   //
   // Mode of payment: Net Sales folds modes into a few columns (Razorpay and Zomato under RTGS, COD-Amazon under
   // Cash, credit and debit both under Card) and has no EMI column. So the text comes from the bill's own payment
@@ -120,15 +157,11 @@ const REPORTS = {
   async netSales(session, { companyIds, fromDate, toDate }) {
     const withRefs = daysBetween(fromDate, toDate) < REF_MAX_DAYS;
     const [rows, linesByBill] = await Promise.all([
-      perStore(companyIds, async (companyId) => {
-        // One call per store, so a single network blip would fail the whole report: retried once.
-        const data = await postWithRetry(session, 'Services/POS/NetSalesReport/List', { company_id: companyId, from_date: fromDate, to_date: toDate });
-        return entities(data);
-      }),
+      netSalesRows(session, companyIds, fromDate, toDate),
       invoicePaymentLines(session, companyIds, fromDate, toDate),
     ]);
 
-    // Reference numbers: one read per bill that has a card / EMI / Razorpay payment, only for ranges up to a month.
+    // Reference numbers for bills with a card / EMI / Razorpay payment, only for ranges up to a month.
     const refBills = withRefs
       ? [...new Set(rows.flatMap((r) => (linesByBill.get(r.document_no) ?? [])
         .filter((l) => REF_MODES.test(l.mode) && l.transaction_id != null).map((l) => l.transaction_id)))]

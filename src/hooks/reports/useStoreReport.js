@@ -3,13 +3,13 @@ import { getStoreReport } from '@/services/reportsService';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { liveReportOptions, isFirstLoad } from '@/hooks/reports/liveReportOptions';
 
-export function useStoreReport(report, { companyIds, fromDate, toDate, enabled = true }) {
+export function useStoreReport(report, { companyIds, fromDate, toDate, enabled = true, refreshMs, refetchOnFocus }) {
   const params = { companyIds, fromDate, toDate };
   const query = useQuery({
     queryKey: QUERY_KEYS.REPORTS.STORE_REPORT(report, params),
     queryFn:  () => getStoreReport(report, params),
     enabled:  enabled && !!report && !!companyIds?.length && !!fromDate && !!toDate,
-    ...liveReportOptions(toDate),
+    ...liveReportOptions(toDate, { refreshMs, refetchOnFocus }),
     retry: false,
   });
 

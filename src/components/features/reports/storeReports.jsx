@@ -35,6 +35,8 @@ export const STORE_REPORTS = {
     label: 'Net Sales',
     // Admin (super admin) logins only — hidden from store logins, and refused by /api/reports/store for them.
     adminOnly: true,
+    // Range including today: re-read every 2 min (the server keeps today's result 2 min) and when the window regains focus.
+    liveRefreshMs: 2 * 60 * 1000,
     dates: 'range',
     filenamePrefix: 'net-sales',
     // Store name and number are part of this report, so the page doesn't add its own store columns.
