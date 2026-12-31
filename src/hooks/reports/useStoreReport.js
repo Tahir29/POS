@@ -16,6 +16,7 @@ export function useStoreReport(report, { companyIds, fromDate, toDate, enabled =
   return {
     rows:         query.data?.rows ?? [],
     sessionStoreOnly: query.data?.sessionStoreOnly ?? false,
+    notice:       query.data?.notice ?? null,
     isLoading:    isFirstLoad(query),
     isRefreshing: query.isFetching && query.data !== undefined,
     updatedAt:    query.dataUpdatedAt,
