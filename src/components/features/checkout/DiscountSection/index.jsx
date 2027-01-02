@@ -5,6 +5,7 @@ import { useCart } from '@/hooks/cart/useCart';
 import { useCheckoutPricing } from '@/hooks/checkout/useCheckoutPricing';
 import { usePromoValidation } from '@/hooks/checkout/usePromoValidation';
 import { getPromoBreakdown } from '@/services/checkoutPricingService';
+import { billRatioOf } from '@/lib/offers/estimateOffers';
 import PromoCodeInput from '@/components/features/checkout/PromoCodeInput';
 import PromoCodeSheet from '@/components/features/checkout/PromoCodeSheet';
 import AppliedPromoTag from '@/components/shared/AppliedPromoTag';
@@ -39,6 +40,10 @@ export default function DiscountSection({ compact = false, onViewCart }) {
     : 'Still pricing your cart — promo codes can be applied once that’s done.';
   const breakdown = getPromoBreakdown(appliedPromos, promotionDetails);
   const breakdownByCode = new Map(breakdown.map((b) => [b.promoCode, b]));
+  // Offers like DiamondMG2D pick their % from the WHOLE cart's diamond ÷ gold ratio (kept bill-wide by decision,
+  // 2027-01-02), so clubbing pieces can change it. Say so under the offer, with the ratio it used.
+  const pricedLines = [...(invoice?.lineItems ?? []), ...(order?.lineItems ?? [])];
+  const percentByCode = new Map(promotionDetails.map((p) => [p.promotion_code, Number(p.promotion_percent) || 0]));
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -99,6 +104,17 @@ export default function DiscountSection({ compact = false, onViewCart }) {
               hasEffect={!declined}
               onRemove={isBillingOrder && promo.fromOrder ? undefined : () => removePromo(promo.promoCode)}
             />
+            {!declined && !isPricing && (() => {
+              const r = billRatioOf(promo.promoDetails, pricedLines);
+              if (!r) return null;
+              const pct = percentByCode.get(promo.promoCode);
+              return (
+                <p className="px-1 text-[11px] leading-snug text-muted-foreground">
+                  Worked out on the whole cart: {r.diamond.toFixed(2)} ct diamond ÷ {r.gold.toFixed(2)} g gold = {r.ratio.toFixed(2)}
+                  {pct > 0 ? ` → ${pct}%` : ''}. Billed separately, a piece can get a different %.
+                </p>
+              );
+            })()}
           </div>
         );
       })}

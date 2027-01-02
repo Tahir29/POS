@@ -238,3 +238,29 @@ export function estimateOffers(priced, promotions, { itemGroupId } = {}) {
   };
   return { offers, withOffers, saving };
 }
+
+/**
+ * For an offer whose tier is chosen by the diamond ÷ gold ratio AND is worked out on the whole bill
+ * (applicable_on 0, e.g. DiamondMG2D), the ratio OrnaVerse used for this cart: every priced line's
+ * diamond ct over every line's gold weight, plain gold pieces included. Tested live 2027-01-02: LJ-BR0042
+ * alone gets 100% off making (ratio 0.89); with a plain gold chain the cart's ratio drops and both get 50%.
+ * The business keeps this bill-wide (decision 2027-01-02), so the cart only explains it. `applicable_on` is the
+ * switch, not promotion_scope (tested 2027-01-02 in ApplyPromotions, calculation only: DiamondMG2D with
+ * applicable_on 1 gives each piece its own %, one row per piece; scope 1 alone changes nothing). If HQ sets it
+ * to 1 in OrnaVerse, this returns null and the note goes away by itself.
+ *
+ * @param {object} promo  the applied offer (promoDetails: applicable_on, promotion_rules)
+ * @param {object[]} lineItems  the priced cart lines sent to ApplyPromotions
+ * @returns {{ diamond: number, gold: number, ratio: number }|null}  null when not such an offer or one piece only
+ */
+export function billRatioOf(promo, lineItems) {
+  if (!promo || num(promo.applicable_on) === 1) return null;
+  const ratioRule = (promo.promotion_rules ?? []).find((r) => num(r.eligibility_calc_on) === CALC_ON.RATIO);
+  if (!ratioRule || num(ratioRule.discount_factor) !== 2) return null;
+  const pieces = (lineItems ?? []).filter((l) => num(l.net_weight) > 0 || num(l.diamond_weight) > 0);
+  if (pieces.length < 2) return null;
+  const diamond = pieces.reduce((sum, l) => sum + num(l.diamond_weight), 0);
+  const gold = pieces.reduce((sum, l) => sum + num(l.net_weight), 0);
+  if (!(gold > 0)) return null;
+  return { diamond, gold, ratio: diamond / gold };
+}

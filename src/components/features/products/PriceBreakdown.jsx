@@ -179,9 +179,32 @@ function offerSplit(priced) {
   return { byTile, unplaced, bill: bill > 0.009 ? bill : 0 };
 }
 
-/** The applied offers on one price part, with the % OrnaVerse used and their amount (whole document). */
-function partOffers(promotions, part) {
-  const rows = (promotions ?? []).filter((p) => CALC_ON_PART[p.discount_calc_on] === part && num(p.promotion_amount) > 0);
+const near = (a, b) => Math.abs(num(a) - num(b)) <= 1;
+
+/**
+ * The applied offers on one price part, with the % OrnaVerse used and their amount.
+ *
+ * A per-piece offer (promotion_scope 1, e.g. DIADIS30) comes back as one row PER PIECE in the cart, each with
+ * that piece's own base (`amount`) and % but no reference to the piece. Read live 2027-01-02 on a two-piece
+ * cart: the bracelet's breakdown said "DIADIS30 · 30% + DIADIS30 · 20%", the 20% being the necklace's. So when
+ * an offer has several rows, only the row whose base or amount matches THIS piece is kept (`line.bases` /
+ * `line.discounts`); if none matches, all are kept as before. A bill-wide offer (scope 0, e.g. DiamondMG2D)
+ * has one row, which is kept as it is.
+ */
+function partOffers(promotions, part, line = {}) {
+  const all = (promotions ?? []).filter((p) => CALC_ON_PART[p.discount_calc_on] === part && num(p.promotion_amount) > 0);
+  const bases = (line.bases ?? []).filter((b) => num(b) > 0);
+  const discounts = (line.discounts ?? []).filter((d) => num(d) > 0);
+  const byCode = new Map();
+  for (const p of all) {
+    const k = p.promotion_code || p.promotion_name || p.promotion_id;
+    byCode.set(k, [...(byCode.get(k) ?? []), p]);
+  }
+  const rows = [...byCode.values()].flatMap((group) => {
+    if (group.length < 2) return group;
+    const mine = group.filter((p) => bases.some((b) => near(p.amount, b)) || discounts.some((d) => near(p.promotion_amount, d)));
+    return mine.length ? mine : group;
+  });
   const label = rows
     .map((p) => [p.promotion_code || p.promotion_name, num(p.promotion_percent) > 0 ? `${num(p.promotion_percent)}%` : null].filter(Boolean).join(' · '))
     .filter(Boolean);
@@ -247,18 +270,29 @@ export default function PriceBreakdown({ priced, showComponents = false }) {
 
   // The bill, top to bottom: original subtotal, each offer (which part, which offer and its %), then what is taxed.
   const stoneTileKeys = materialSegments.filter((s) => s.key !== 'metal_amount');
+  // This piece's own bases and discounts, so a per-piece offer is named with this piece's % only (see partOffers).
+  const stoneBases = [...stoneTileKeys.map((s) => s.value), stoneTileKeys.reduce((sum, s) => sum + num(s.value), 0)];
+  const stoneDiscounts = [...stoneTileKeys.map((s) => split.byTile[s.key] ?? 0), Object.entries(split.byTile)
+    .filter(([k]) => k !== 'metal_amount' && k !== 'item_labour').reduce((sum, [, v]) => sum + num(v), 0) + split.unplaced];
+  const stoneOffers = partOffers(priced.promotions, 'stones', { bases: stoneBases, discounts: stoneDiscounts });
+  const makingBase = Array.isArray(priced.item_operations)
+    ? priced.item_operations.reduce((sum, o) => sum + num(o.amount), 0)
+    : 0;
+  const makingOffers = partOffers(priced.promotions, 'making', {
+    bases: [makingBase, priced.item_labour], discounts: [split.byTile.item_labour],
+  });
   const offerRows = [
     ...(split.byTile.metal_amount > 0.009
       ? [{ key: 'metal', label: 'Metal offer', note: null, value: split.byTile.metal_amount }]
       : []),
     // One stone kind (the usual case): named and checked against the offers; several kinds: one row each.
     ...(stoneTileKeys.length === 1
-      ? partRows('stones', `${stoneTileKeys[0].label} offer`, (split.byTile[stoneTileKeys[0].key] ?? 0) + split.unplaced, partOffers(priced.promotions, 'stones'))
+      ? partRows('stones', `${stoneTileKeys[0].label} offer`, (split.byTile[stoneTileKeys[0].key] ?? 0) + split.unplaced, stoneOffers)
       : [
-        ...stoneTileKeys.map((s) => ({ key: s.key, label: `${s.label} offer`, note: partOffers(priced.promotions, 'stones').label || null, value: split.byTile[s.key] ?? 0 })),
+        ...stoneTileKeys.map((s) => ({ key: s.key, label: `${s.label} offer`, note: stoneOffers.label || null, value: split.byTile[s.key] ?? 0 })),
         { key: 'stones', label: 'Stone offer', note: null, value: split.unplaced },
       ]),
-    ...partRows('making', 'Making charges offer', split.byTile.item_labour, partOffers(priced.promotions, 'making')),
+    ...partRows('making', 'Making charges offer', split.byTile.item_labour, makingOffers),
     ...partRows('bill', 'Offer on bill value', split.bill, partOffers(priced.promotions, 'bill')),
   ].filter((r) => r && r.value > 0.009);
   const totalOff = offerRows.reduce((sum, r) => sum + r.value, 0);
